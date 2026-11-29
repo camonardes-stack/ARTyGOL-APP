@@ -255,16 +255,32 @@ const I={dist:'M5 19h.01M19 5h.01M7 18c7 0 3-12 10-12',speed:'M4 17a8 8 0 1 1 16
  dash:'M3 11l9-7 9 7M5 9.5V20h14V9.5',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',rank:'M6 20V11M12 20V4M18 20v-6',user:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 8 0 0 1 16 0',ball:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z',swap:'M4 8h14l-3-3M20 16H6l3 3',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',gear:'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'};
 const ic=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+I[k]+'"/></svg>';
 const LOGO='<svg viewBox="0 0 48 56" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M24 3C13 3 5 11 5 21c0 13 19 32 19 32s19-19 19-32C43 11 35 3 24 3z"/><circle cx="24" cy="21" r="10"/><circle cx="24" cy="21" r="3.5" fill="currentColor"/><path d="M24 6v7M24 29v7M9 21h7M32 21h7"/></svg>';
-const DEF={brand:'ARTyGOL',tag:'GPS Football Tracker',team:'Avidela Sport',sub:'Serie Súper Senior',acc:'#f47b20',sec:'#111111',tier:'pro',roster:'',planName:'4-3-3',plan:null,logo:'club/escudo.png',spr:25.2,hsr:19.8,acc2:3};
+const DEF={brand:'ARTyGOL',tag:'GPS Football Tracker',team:'Avidela Sport',sub:'Serie Súper Senior',acc:'#f47b20',sec:'#111111',tier:'pro',roster:`1, Cardenas, Arquero, Derecho
+14, Sánchez, Lateral derecho, Derecho
+6, Estro, Defensa central, Derecho
+3, Fabián, Defensa central, Derecho
+25, Juanjo, Lateral izquierdo, Izquierdo
+9, Mauro, Mediocampista de creación, Derecho
+8, Artigas, Mediocampista, Derecho
+5, Gino, Mediocampista de creación, Izquierdo
+24, Santibañez, Delantero, Derecho
+10, Rios, Delantero, Derecho
+7, Orvenes, Delantero, Izquierdo
+18, Herrera, Mediocampista, Derecho
+21, Rondón, Volante, Derecho
+13, Villa, Lateral derecho / volante, Derecho
+17, Palomera, Mediocampista / delantero, Derecho
+23, Hans, Mediocampista, Derecho
+11, Kun Agüelo, Lateral izquierdo / volante, Izquierdo`,planName:'4-3-3',plan:null,logo:'club/escudo.png',spr:25.2,hsr:19.8,acc2:3};
 let cfg={...DEF};
-try{Object.assign(cfg,JSON.parse(localStorage.getItem('artygol-cfg-v2')||'{}'))}catch(e){}
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('artygol-cfg-v3')||'{}'))}catch(e){}
 
 /* ---------- datos simulados: se reemplazan por los de los pods ---------- */
 const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const LAT0=-33,LON0=-71,COS=Math.cos(LAT0*Math.PI/180),M=111320,L=100,W=64;
 const ROSTER=[['Matías Rojas','Arquero',6,32,1],['Diego Fuentes','Defensa',24,10,4],['Tomás Vera','Defensa',20,26,2],['Bruno Silva','Defensa',20,40,3],['Ignacio Mora','Defensa',24,54,6],['Lucas Pérez','Volante',44,18,8],['Felipe Soto','Volante',40,32,5],['Joaquín Díaz','Volante',44,46,10],['Martín Castro','Delantero',64,12,7],['Sebastián Ruiz','Delantero',68,32,9],['Vicente Muñoz','Delantero',64,52,11],
- ['Benjamín Lagos','Volante',44,18,14],['Cristóbal Pino','Volante',44,46,16],['Agustín Reyes','Defensa',20,26,13],['Nicolás Tapia','Delantero',64,12,17]];
-const SUBS={11:[5,30],12:[7,30],13:[2,40],14:[8,45]}; // suplente: [reemplaza a, minuto]
+ ['Benjamín Lagos','Volante',44,18,14],['Cristóbal Pino','Volante',44,46,16],['Agustín Reyes','Defensa',20,26,13],['Nicolás Tapia','Delantero',64,12,17],['Ramiro Núñez','Volante',40,32,15],['Pablo Lagos','Defensa',24,54,18]];
+const SUBS={11:[5,30],12:[7,30],13:[2,40],14:[8,45],15:[6,45],16:[4,50]}; // suplente: [reemplaza a, minuto]
 const ROLE={Arquero:{w:[.5,.42,.07,.01,0],r:6,k:.12},Defensa:{w:[.22,.45,.23,.07,.03],r:12,k:.45},Volante:{w:[.14,.42,.3,.1,.04],r:16,k:.6},Delantero:{w:[.22,.42,.22,.09,.05],r:14,k:.5}};
 const SP=[.4,1.5,3.3,4.9,7.6];
 const ball=(t,s)=>[50+30*Math.sin(t/97+s)+12*Math.sin(t/23+s*2),32+14*Math.sin(t/61+1+s)];
@@ -293,7 +309,7 @@ function simulate(seed,i,t0,t1,boost){
 }
 const SESS=[{name:'Partido vs Deportivo Norte',date:'sáb 28 nov',dur:60,match:true,seed:3,boost:1.15,rival:'Deportivo Norte',half:1800,events:[
   {t:760,type:'gol',p:'Sebastián Ruiz',a:'Felipe Soto',msg:'Golazo',snap:1},{t:1630,type:'golr'},{t:1800,type:'ht'},{t:1800,type:'cambio',p:'Lucas Pérez',a:'Benjamín Lagos'},{t:1800,type:'cambio',p:'Joaquín Díaz',a:'Cristóbal Pino'},
-  {t:1985,type:'ama',p:'Diego Fuentes'},{t:2400,type:'cambio',p:'Tomás Vera',a:'Agustín Reyes'},{t:2700,type:'cambio',p:'Martín Castro',a:'Nicolás Tapia'},{t:3060,type:'gol',p:'Vicente Muñoz',a:'Benjamín Lagos',msg:'Buen gol en equipo',snap:1},{t:3380,type:'nota',p:'Matías Rojas',msg:'Gran atajada'}]},{name:'Entrenamiento jueves',date:'jue 26 nov',dur:45,seed:2,boost:.9},{name:'Entrenamiento martes',date:'mar 24 nov',dur:40,seed:1,boost:.8}];
+  {t:1985,type:'ama',p:'Diego Fuentes'},{t:2400,type:'cambio',p:'Tomás Vera',a:'Agustín Reyes'},{t:2700,type:'cambio',p:'Martín Castro',a:'Nicolás Tapia'},{t:2700,type:'cambio',p:'Felipe Soto',a:'Ramiro Núñez'},{t:3000,type:'cambio',p:'Ignacio Mora',a:'Pablo Lagos'},{t:3060,type:'gol',p:'Vicente Muñoz',a:'Benjamín Lagos',msg:'Buen gol en equipo',snap:1},{t:3380,type:'nota',p:'Matías Rojas',msg:'Gran atajada'}]},{name:'Entrenamiento jueves',date:'jue 26 nov',dur:45,seed:2,boost:.9},{name:'Entrenamiento martes',date:'mar 24 nov',dur:40,seed:1,boost:.8}];
 function teamOf(i){const r=liveRoster()[i];return r?{name:r[1],num:r[0],pos:r[2]||ROSTER[i][1]}:{name:ROSTER[i][0],num:ROSTER[i][4],pos:ROSTER[i][1]}}
 function build(s){
   if(s.players)return s;const D=s.dur*60;
@@ -797,7 +813,7 @@ $('#fbMic').addEventListener('click',()=>{if(!DICT)return;if(dictOn){DICT.stop()
 
 /* ---------- ajustes ---------- */
 function fillCfg(){$('#cBrand').value=cfg.brand;$('#cTag').value=cfg.tag;$('#cTeam').value=cfg.team;$('#cSub').value=cfg.sub||'';$('#cC1').value=cfg.acc;$('#cC2').value=cfg.sec;$('#cRoster').value=cfg.roster||ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n');$('#cSpr').value=cfg.spr;$('#cHsr').value=cfg.hsr;$('#cAcc').value=cfg.acc2}
-const save=()=>{try{localStorage.setItem('artygol-cfg-v2',JSON.stringify(cfg))}catch(e){}};
+const save=()=>{try{localStorage.setItem('artygol-cfg-v3',JSON.stringify(cfg))}catch(e){}};
 const applied=msg=>{save();SESS.forEach(x=>{if(!x.imported)x.players=null});brand();recompute();render();$('#cMsg').textContent=msg};
 $('#cfg').addEventListener('submit',e=>{e.preventDefault();
   Object.assign(cfg,{brand:$('#cBrand').value.trim()||DEF.brand,tag:$('#cTag').value.trim(),team:$('#cTeam').value.trim()||DEF.team,sub:$('#cSub').value.trim(),acc:$('#cC1').value,sec:$('#cC2').value,roster:$('#cRoster').value.trim()==ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n')?'':$('#cRoster').value,spr:+$('#cSpr').value||DEF.spr,hsr:+$('#cHsr').value||DEF.hsr,acc2:+$('#cAcc').value||DEF.acc2});
