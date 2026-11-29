@@ -69,6 +69,7 @@ th{font-weight:600;color:var(--mut)}th[data-k]{cursor:pointer}td{font-variant-nu
 form.cfg{display:grid;gap:14px;max-width:560px}form.cfg label{display:grid;gap:4px;font-weight:600;font-size:14px}
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.flow div{background:var(--card2);border-radius:12px;padding:14px;font-size:15px}.flow b{font:700 22px "Barlow Condensed";display:block;color:var(--acc)}
 .radar{max-width:420px;margin:4px auto 0}.radar svg{width:100%;height:auto;display:block}.radar text{font:600 13px Inter,sans-serif;fill:var(--ink)}.radar .sc{font:800 17px 'Barlow Condensed',sans-serif;fill:var(--acc)}
+.fxl{display:grid;gap:10px}.fx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px;border:1px solid var(--rule);border-radius:12px}.fx input,.fx select{min-width:0}.fx [data-k=d]{flex:1 1 140px}.fx [data-k=rival]{flex:2 1 160px}.fx [data-k=lv]{flex:0 0 92px}.fx [data-k=gf],.fx [data-k=ga]{width:56px;text-align:center}.fx button{margin-left:auto}
 .replay{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:10px;font-size:14px}.replay b{font-variant-numeric:tabular-nums;min-width:7.5em;text-align:right}
 .win{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin-top:8px}
 input[type=range]{padding:0;background:none;border:0;accent-color:var(--acc);width:100%;min-height:24px}
@@ -146,7 +147,7 @@ ul.conc{margin:10px 0;padding-left:20px}
     <p class="note">Usa el plan elegido en Ranking (formación) y el orden del plantel: los 11 primeros son titulares. Las fotos se cargan en Ajustes.</p>
     <img id="luImg" alt="Alineación del equipo con fotos" style="width:100%;max-width:540px;display:block;margin:10px auto;border-radius:12px">
     <p class="note" id="luMsg" role="status"></p></div>
-  <div class="card"><div class="score"><h3 id="lvUs"></h3><b id="lvScore">0 – 0</b><input id="lvRival" aria-label="Nombre del rival" style="text-align:center"></div>
+  <div class="card"><div class="score"><h3 id="lvUs"></h3><b id="lvScore">0 – 0</b><input id="lvRival" list="lgList" aria-label="Nombre del rival" style="text-align:center"><datalist id="lgList"></datalist></div>
     <div class="clock" id="lvClock">0:00</div>
     <div class="bar" style="justify-content:center"><button class="pri" id="lvStart">Iniciar reloj</button><button id="lvMin">Ajustar minuto</button><button id="lvNew">Nuevo partido</button></div></div>
   <div class="ev" id="lvBtns"><button class="pri" data-e="gol">Gol nuestro</button><button data-e="golr">Gol rival</button><button data-e="nota">Destacar jugada</button><button data-e="ama">Tarjeta amarilla</button><button data-e="roja">Tarjeta roja</button><button data-e="cambio">Cambio</button><button data-e="ht">Empieza 2º tiempo</button></div>
@@ -160,6 +161,13 @@ ul.conc{margin:10px 0;padding-left:20px}
   <h2>Sesiones</h2>
   <p class="note">Toca una sesión para abrirla en el Dashboard y en el Ranking. Las tres primeras son de ejemplo.</p>
   <div class="sess" id="sessList" style="margin:14px 0 22px"></div>
+  <div class="card" id="lgCard"><h3>Liga y calendario</h3>
+    <p class="note">Carga los equipos de tu liga y las fechas. El próximo rival aparece automáticamente en <b>En vivo</b>, en la imagen de la alineación y al cargar los datos del partido.</p>
+    <form class="cfg" id="lgForm"><label>Nombre de la liga<input id="lgName" autocomplete="off" placeholder="Ej.: Liga Súper Senior 2026"></label>
+    <label>Equipos rivales (uno por línea)<textarea id="lgTeams" placeholder="Deportivo Norte&#10;Club Los Andes"></textarea></label>
+    <div class="bar"><button type="submit">Guardar equipos</button></div></form>
+    <h4 style="margin:18px 0 8px">Calendario</h4><div id="lgFx" class="fxl"></div>
+    <div class="bar"><button type="button" class="pri" id="lgAdd">Agregar partido</button></div><p class="note" id="lgSum" role="status"></p></div>
   <div class="card">
     <h3>Descargar los pods por Bluetooth</h3>
     <p>Al terminar, con los pods en la base de carga, conéctalos uno a uno. La app baja la sesión, revisa que llegó completa y la asigna al jugador de ese chaleco. La app recuerda qué pod es de quién.</p>
@@ -176,6 +184,7 @@ ul.conc{margin:10px 0;padding-left:20px}
       <label>Nombre de la sesión<input id="impName" value="Prueba de campo" autocomplete="off"></label>
       <label>Modalidad<select id="impMod"><option value="F11">Fútbol 11</option><option value="F7">Fútbol 7</option></select></label>
       <div class="bar"><label>Largo de la cancha (m)<input type="number" id="impL" min="20" max="120" step="1"></label><label>Ancho (m)<input type="number" id="impW" min="15" max="90" step="1"></label></div>
+      <label>Partido del calendario (opcional)<select id="impFx"></select></label>
       <label>¿De quién es el archivo? (si subes uno solo)<select id="impWho"></select></label>
       <label>Archivos de los pods (uno por jugador)<input type="file" id="impFile" accept=".csv,.bin,.gpx,.tcx,.txt,text/csv,application/octet-stream,application/gpx+xml" multiple></label>
       <label>…o pega el contenido de un CSV<textarea id="impText" placeholder="t_ms,lat,lon,speed_kmh,sats,hdop"></textarea></label>
@@ -410,6 +419,25 @@ function pitchSVG(p,t0,t1,m,cell){
   return{vb:'-2 -2 '+(l+4)+' '+(w+4),g};
 }
 
+/* ---------- liga y calendario ---------- */
+let LG={name:'',teams:[],fx:[]};try{Object.assign(LG,JSON.parse(localStorage.getItem('artygol-liga')||'{}'))}catch(e){}
+const saveLG=()=>{try{localStorage.setItem('artygol-liga',JSON.stringify(LG))}catch(e){}};
+const fxDate=f=>f.d?new Date(f.d+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}):'Sin fecha';
+const nextFx=()=>{const t=new Date().toISOString().slice(0,10);return LG.fx.filter(f=>f.rival&&f.d&&f.d>=t&&(f.gf===''||f.gf==null)).sort((a,b)=>a.d<b.d?-1:1)[0]};
+function liga(){$('#lgName').value=LG.name||'';$('#lgTeams').value=LG.teams.join('\n');
+  const opts=v=>'<option value="">Rival…</option>'+LG.teams.concat(v&&!LG.teams.includes(v)?[v]:[]).map(t=>'<option'+(t==v?' selected':'')+'>'+esc(t)+'</option>').join('');
+  const L=LG.fx.slice().sort((a,b)=>(a.d||'9')<(b.d||'9')?-1:1);
+  $('#lgFx').innerHTML=L.length?L.map(f=>'<div class="fx" data-id="'+esc(f.id)+'"><input type="date" data-k="d" value="'+esc(f.d||'')+'" aria-label="Fecha"><select data-k="rival" aria-label="Rival">'+opts(f.rival)+'</select><select data-k="lv" aria-label="Local o visita"><option value="L"'+(f.lv!='V'?' selected':'')+'>Local</option><option value="V"'+(f.lv=='V'?' selected':'')+'>Visita</option></select><input type="number" min="0" data-k="gf" value="'+esc(f.gf??'')+'" aria-label="Goles nuestros" placeholder="–"><span>–</span><input type="number" min="0" data-k="ga" value="'+esc(f.ga??'')+'" aria-label="Goles del rival" placeholder="–"><button type="button" data-del aria-label="Borrar partido">✕</button></div>').join(''):'<p class="note">Todavía no hay partidos. Primero guarda los equipos y luego agrega cada fecha.</p>';
+  lgSum()}
+function lgSum(){
+  const J=LG.fx.filter(f=>f.gf!==''&&f.gf!=null&&f.ga!==''&&f.ga!=null).map(f=>[+f.gf,+f.ga]),pg=J.filter(x=>x[0]>x[1]).length,pe=J.filter(x=>x[0]==x[1]).length,pp=J.length-pg-pe,nx=nextFx();
+  $('#lgSum').textContent=(J.length?'Jugados '+J.length+': '+pg+' ganados, '+pe+' empatados, '+pp+' perdidos · goles '+J.reduce((a,x)=>a+x[0],0)+' a favor y '+J.reduce((a,x)=>a+x[1],0)+' en contra · '+(pg*3+pe)+' puntos. ':'')+(nx?'Próximo: vs '+nx.rival+', '+fxDate(nx)+'.':'');
+  $('#lgList').innerHTML=LG.teams.map(t=>'<option value="'+esc(t)+'">').join('')}
+$('#lgForm').addEventListener('submit',e=>{e.preventDefault();LG.name=$('#lgName').value.trim();LG.teams=[...new Set($('#lgTeams').value.split(/\n/).map(x=>x.trim()).filter(Boolean))];saveLG();liga();impUI();$('#lgSum').textContent='Equipos guardados: '+LG.teams.length+'.'});
+$('#lgAdd').addEventListener('click',()=>{LG.fx.push({id:Date.now().toString(36),d:'',rival:'',lv:'L',gf:'',ga:''});saveLG();liga();const r=$('#lgFx').lastElementChild;if(r&&r.querySelector)r.querySelector('input').focus()});
+$('#lgFx').addEventListener('change',e=>{const row=e.target.closest('.fx'),k=e.target.dataset.k;if(!row||!k)return;const f=LG.fx.find(x=>x.id==row.dataset.id);if(!f)return;f[k]=e.target.value;saveLG();lgSum();impUI()});
+$('#lgFx').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const id=e.target.closest('.fx').dataset.id;LG.fx=LG.fx.filter(x=>x.id!=id);saveLG();liga();impUI()});
+
 /* ---------- informe del partido (gráfico de araña) ---------- */
 // Puntaje 0-100 de cada aspecto frente a una referencia amateur; los totales se llevan a 60 minutos.
 const AX=[['Volumen','m por minuto',p=>p.mpm,110],['Intensidad','metros a alta intensidad cada 60 min',p=>p.hsr/(p.dur/3600||1),700],['Sprints','sprints cada 60 min',p=>p.sprints.length/(p.dur/3600||1),12],['Velocidad','velocidad máxima',p=>Math.max(0,p.vmax*3.6-15),17],['Explosividad','arranques y frenadas cada 60 min',p=>(p.acc+p.dec)/(p.dur/3600||1),40]];
@@ -556,14 +584,15 @@ function addSession(files,name,opt={}){
   if(!ok.length){$('#impMsg').textContent='No se pudo leer. '+bad.join(' ');return}
   if(ok.length==1&&opt.who){const R=liveRoster(),w=R.find(r=>r[0]+'|'+r[1]==opt.who);if(w)Object.assign(ok[0],{name:w[1],num:+w[0]||0,pos:w[2]||'Jugador'})}
   else{const R=liveRoster();ok.forEach(p=>{const w=R.find(r=>p.name.toLowerCase().includes(r[1].toLowerCase()));if(w)Object.assign(p,{name:w[1],num:+w[0]||0,pos:w[2]||'Jugador'})})}
-  const S={name,mod:opt.mod||'F11',date:new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:ok};attachLive(S);fitTeam(ok,opt.size);SESS.unshift(S);
+  const fx=opt.fx&&LG.fx.find(f=>f.id==opt.fx);if(fx&&(!name||name=='Prueba de campo'||name=='Sesión importada'))name='vs '+fx.rival;
+  const S={name,rival:fx?fx.rival:undefined,fx:fx?fx.id:undefined,mod:opt.mod||'F11',date:new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:ok};attachLive(S);fitTeam(ok,opt.size);SESS.unshift(S);
   cs=0;sel=0;$('#impMsg').textContent='Listo: '+ok.length+' jugador(es) cargados.'+(bad.length?' No se pudieron leer: '+bad.join(' '):'');location.hash='dashboard';render();
 }
 $('#imp').addEventListener('submit',e=>{e.preventDefault();const f=[...$('#impFile').files],nm=$('#impName').value.trim()||'Sesión importada';
   if(f.length)Promise.all(f.map(fl=>/\.bin$/i.test(fl.name)?fl.arrayBuffer().then(b=>({bin:new Uint8Array(b),name:fl.name.replace(/\.bin$/i,'')})):fl.text().then(txt=>({txt,name:fl.name.replace(/\.(csv|gpx|tcx|txt)$/i,'')})))).then(a=>addSession(a,nm,impOpt()));
   else if($('#impText').value.trim())addSession([{txt:$('#impText').value,name:'Jugador 1'}],nm,impOpt());else $('#impMsg').textContent='Elige un archivo o pega el contenido.'});
-const impOpt=()=>({mod:$('#impMod').value,size:{L:+$('#impL').value,W:+$('#impW').value},who:$('#impWho').value});
-function impUI(){const m=MODS[cfg.mod]?cfg.mod:'F11';$('#impMod').value=m;$('#impL').value=MODS[m].L;$('#impW').value=MODS[m].W;
+const impOpt=()=>({fx:$('#impFx').value,mod:$('#impMod').value,size:{L:+$('#impL').value,W:+$('#impW').value},who:$('#impWho').value});
+function impUI(){$('#impFx').innerHTML='<option value="">(ninguno)</option>'+LG.fx.filter(f=>f.rival).map(f=>'<option value="'+esc(f.id)+'">'+esc(fxDate(f)+' · vs '+f.rival+' ('+(f.lv=='V'?'visita':'local')+')')+'</option>').join('');const m=MODS[cfg.mod]?cfg.mod:'F11';$('#impMod').value=m;$('#impL').value=MODS[m].L;$('#impW').value=MODS[m].W;
   const R=liveRoster(),cur=$('#impWho').value;$('#impWho').innerHTML='<option value="">(usar el nombre del archivo)</option>'+R.map(r=>'<option value="'+esc(r[0]+'|'+r[1])+'">'+esc(r[0]+' · '+r[1])+'</option>').join('');if(cur)$('#impWho').value=cur}
 $('#impMod').addEventListener('change',e=>{const m=MODS[e.target.value];$('#impL').value=m.L;$('#impW').value=m.W});
 $('#sample').addEventListener('click',()=>{const p=build(SESS.find(s=>!s.imported)).players[6],r=p.raw;let o='t_ms,lat,lon,speed_kmh,sats,hdop\n';for(let i=0;i<3000;i++)o+=Math.round(r.t[i]*1000)+','+r.lat[i].toFixed(7)+','+r.lon[i].toFixed(7)+','+(r.spd[i]*3.6).toFixed(2)+',14,0.8\n';
@@ -688,7 +717,7 @@ let live={rival:'Rival',t0:0,acc:0,ev:[]};try{Object.assign(live,JSON.parse(loca
 const saveLive=()=>{try{localStorage.setItem('artygol-live',JSON.stringify(live))}catch(e){}};
 const clock=()=>live.acc+(live.t0?(Date.now()-live.t0)/1000:0);
 let flow=null,confirmNew=false;
-function envivo(){
+function envivo(){{const nx=nextFx();if(nx&&(!live.rival||live.rival=='Rival')&&!live.ev.length){live.rival=nx.rival;saveLive()}$('#lgList').innerHTML=LG.teams.map(t=>'<option value="'+esc(t)+'">').join('')}
   const us=live.ev.filter(e=>e.type=='gol').length,th=live.ev.filter(e=>e.type=='golr').length;
   $('#lvUs').textContent=cfg.team;$('#lvRival').value=live.rival;$('#lvScore').textContent=us+' – '+th;$('#lvClock').textContent=mmss(clock());
   $('#lvStart').textContent=live.t0?'Pausar reloj':live.acc?'Seguir reloj':'Iniciar reloj';
@@ -960,7 +989,7 @@ function render(){
   const h=location.hash.slice(1),v=VIEWS.some(x=>x[0]==h)?h:'dashboard';
   if(sel>=pl().length)sel=0;
   VIEWS.forEach(x=>$('#v-'+x[0]).classList.toggle('on',x[0]==v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+v));
-  ({dashboard,envivo:()=>{envivo();lineup()},sesiones:()=>{sesiones();impUI()},ranking:()=>{ranking();summary();formation()},jugador,ajustes:()=>{defs();photosUI()}})[v]();
+  ({dashboard,envivo:()=>{envivo();lineup()},sesiones:()=>{sesiones();liga();impUI()},ranking:()=>{ranking();summary();formation()},jugador,ajustes:()=>{defs();photosUI()}})[v]();
 }
 const openP=i=>{sel=+i;location.hash='dashboard';render();scrollTo(0,0)};
 $('#rkList').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)openP(b.dataset.p)});
