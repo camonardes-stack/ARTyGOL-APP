@@ -28,8 +28,8 @@ h3{font-size:22px;margin:0 0 10px;font-weight:700}
 .fig{position:relative;min-height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;color:var(--acc)}
 header .wrap{display:flex;align-items:center;gap:12px;padding-top:16px;padding-bottom:12px}
-.logo{width:46px;height:54px;flex:none;color:#b6ff2e}.logo img{width:100%;height:100%;object-fit:contain}
-.brand .by{color:#fff;font-weight:600}.brand b{display:block;font:800 34px/0.95 "Barlow Condensed";color:#b6ff2e;letter-spacing:.5px}.brand small{color:var(--mut);font-size:13px}
+.logo{width:58px;height:47px;flex:none;color:#fff}.logo img{width:100%;height:100%;object-fit:contain}
+.brand .by{font-size:1.12em}.brand b{display:block;font:500 25px/1.1 Inter,sans-serif;color:#fff;letter-spacing:3px}.brand small{color:var(--mut);font-size:13px}
 .team{margin-left:auto;display:flex;align-items:center;gap:10px;text-align:right;font-size:13px;color:var(--mut)}.team strong{display:block;color:var(--ink);font-size:16px;line-height:1.2}.team img{width:52px;height:52px;object-fit:contain;flex:none}
 .card{background:var(--card);border:1px solid var(--accd);border-radius:14px;padding:clamp(12px,2vw,18px);margin-bottom:14px}
 .head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
@@ -88,7 +88,7 @@ nav.tabs a svg{width:24px;height:24px}nav.tabs a[aria-current]{color:var(--acc);
 ul.conc{margin:10px 0;padding-left:20px}
 [data-locked]>:not(.lockmsg){display:none!important}.lockmsg{display:none}.ph{width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--shirt);display:grid;place-items:center;color:var(--shirt2);font:700 18px "Barlow Condensed"}.ph img{width:100%;height:100%;object-fit:cover}[data-locked]>.lockmsg{display:block}.lockmsg{border:1px dashed var(--accd);border-radius:14px;padding:16px;margin-bottom:14px}.lockmsg b{color:var(--acc)}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.plans button{text-align:left;font-weight:400;display:grid;gap:6px;align-content:start;padding:14px;border-radius:14px;background:var(--card2)}.plans button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.plans b{font:700 24px/1 "Barlow Condensed";color:var(--acc)}.plans ul{margin:0;padding-left:18px;font-size:14px}ul.conc li{margin:4px 0}
-@media(max-width:600px){table{font-size:13px}.brand b{font-size:28px}.team{gap:8px}.team strong{font-size:14px}.team img{width:42px;height:42px}#tSub{display:none}.k3 b{font-size:17px}.row{grid-template-columns:78px minmax(0,1fr) 54px}}
+@media(max-width:600px){table{font-size:13px}.brand b{font-size:21px;letter-spacing:2px}.team{gap:8px}.team strong{font-size:14px}.team img{width:42px;height:42px}#tSub{display:none}.k3 b{font-size:17px}.row{grid-template-columns:78px minmax(0,1fr) 54px}}
 @media(prefers-reduced-motion:no-preference){.track span,.cols div{transition:width .4s,height .4s}}
 </style>
 </head>
@@ -260,7 +260,9 @@ const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const I={dist:'M5 19h.01M19 5h.01M7 18c7 0 3-12 10-12',speed:'M4 17a8 8 0 1 1 16 0M12 17l4-5',bolt:'M13 3L5 14h6l-1 7 8-11h-6z',acc:'M4 18l6-6 4 4 6-8M15 8h5v5',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2',pace:'M3 12h4l3-7 4 14 3-7h4',load:'M4 16a8 8 0 0 1 16 0M12 16l3-4M12 5v2M5 9l1.5 1M19 9l-1.5 1',run:'M14 4h.01M9 20l3-6 3 2 1 4M6 12l4-4 4 1 2 3h3',
  dash:'M3 11l9-7 9 7M5 9.5V20h14V9.5',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',rank:'M6 20V11M12 20V4M18 20v-6',user:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 8 0 0 1 16 0',ball:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z',swap:'M4 8h14l-3-3M20 16H6l3 3',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',gear:'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'};
 const ic=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+I[k]+'"/></svg>';
-const LOGO='<svg viewBox="0 0 48 56" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M24 3C13 3 5 11 5 21c0 13 19 32 19 32s19-19 19-32C43 11 35 3 24 3z"/><circle cx="24" cy="21" r="10"/><circle cx="24" cy="21" r="3.5" fill="currentColor"/><path d="M24 6v7M24 29v7M9 21h7M32 21h7"/></svg>';
+const MARK={"net": "M26.5 43.9Q83.5 25.9 138.5 25.5M29.0 52.8Q80.0 37.4 127.0 37.0M31.5 61.6Q76.5 48.8 115.5 48.5M34.0 70.5Q73.0 60.2 104.0 60.0M36.5 79.4Q69.5 71.7 92.5 71.5M39.0 88.2Q66.0 83.1 81.0 83.0M41.5 97.1Q62.5 94.6 69.5 94.5M36.6 29.8Q42.5 71.2 36.4 100.6M49.2 24.9Q50.0 69.1 38.8 101.2M61.8 20.6Q57.5 67.2 41.2 101.8M74.4 17.1Q65.0 65.7 43.6 102.4M87.0 14.5Q72.5 64.8 46.0 103.0M99.6 12.9Q80.0 64.2 48.4 103.6M112.2 12.2Q87.5 64.2 50.8 104.2M124.8 12.3Q95.0 64.6 53.2 104.8M137.4 13.0Q102.5 65.2 55.6 105.4", "clip": "M22 34Q84 14 150 14C132 56 98 92 50 110C34 90 26 64 22 34Z", "lip": "M6 29Q80 6 158 7Q153 12 150 15Q84 16 24 35C26 64 34 90 46 113C18 92 4 62 6 29Z", "sw": "M18 133C92 128 152 84 166 2C150 56 106 104 18 133Z"};
+const LOGO='<svg viewBox="0 0 170 136" aria-hidden="true"><defs><clipPath id="mkc"><path d="'+MARK.clip+'"/></clipPath></defs><g clip-path="url(#mkc)" fill="none" stroke="currentColor" stroke-width="2.4"><path d="'+MARK.net+'"/></g><path fill="currentColor" d="'+MARK.lip+'"/><path fill="currentColor" d="'+MARK.sw+'"/></svg>';
+function drawMark(g,x,y,s,col){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle=col;g.strokeStyle=col;g.fill(new Path2D(MARK.lip));g.fill(new Path2D(MARK.sw));g.clip(new Path2D(MARK.clip));g.lineWidth=1.9;g.stroke(new Path2D(MARK.net));g.restore()}
 const DEF={brand:'ARTyGOL',tag:'GPS Football Tracker',team:'Avidela Sport',sub:'Serie Súper Senior',acc:'#f47b20',sec:'#111111',tier:'pro',roster:`1, Cardenas, Arquero, Derecho
 13, Villa, Lateral derecho / volante, Derecho
 6, Estro, Defensa central, Derecho
@@ -871,7 +873,7 @@ async function drawLineup(){
     g.restore();g.lineWidth=5;g.strokeStyle=shirt;g.beginPath();g.arc(cx,cy,rd,0,7);g.stroke();
     g.textAlign='right';g.fillStyle='#93a38e';g.font='600 26px '+F;g.fillText('DIRECTOR TÉCNICO',cx-rd-18,cy-8);
     g.fillStyle='#fff';g.font='700 34px '+F;g.fillText(cfg.dt,cx-rd-18,cy+30);g.textAlign='left'}
-  g.fillStyle='#b6ff2e';g.font='800 40px '+F;g.fillText('ARTyGOL',60,H-40);const bw2=g.measureText('ARTyGOL').width;g.fillStyle='#93a38e';g.font='500 26px '+F;g.fillText('GPS Football Tracker',60+bw2+16,H-42);
+  drawMark(g,60,H-82,.36,'#fff');g.fillStyle='#fff';g.font='500 34px Inter,sans-serif';const wm='ARTyGOL';let wx=132;for(const ch of wm){g.fillText(ch,wx,H-42);wx+=g.measureText(ch).width+4}g.fillStyle='#93a38e';g.font='500 24px '+F;g.fillText('GPS Football Tracker',wx+14,H-43);
   return cv;
 }
 let luBlob=null;
