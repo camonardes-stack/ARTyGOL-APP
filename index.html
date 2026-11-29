@@ -170,6 +170,9 @@ ul.conc{margin:10px 0;padding-left:20px}
     <p class="note">Sube archivos .bin del pod (por cable USB-C), o exportaciones de otros GPS en formato GPX, TCX o CSV.</p>
     <form class="cfg" id="imp">
       <label>Nombre de la sesión<input id="impName" value="Prueba de campo" autocomplete="off"></label>
+      <label>Modalidad<select id="impMod"><option value="F11">Fútbol 11</option><option value="F7">Fútbol 7</option></select></label>
+      <div class="bar"><label>Largo de la cancha (m)<input type="number" id="impL" min="20" max="120" step="1"></label><label>Ancho (m)<input type="number" id="impW" min="15" max="90" step="1"></label></div>
+      <label>¿De quién es el archivo? (si subes uno solo)<select id="impWho"></select></label>
       <label>Archivos de los pods (uno por jugador)<input type="file" id="impFile" accept=".csv,.bin,.gpx,.tcx,.txt,text/csv,application/octet-stream,application/gpx+xml" multiple></label>
       <label>…o pega el contenido de un CSV<textarea id="impText" placeholder="t_ms,lat,lon,speed_kmh,sats,hdop"></textarea></label>
       <div class="bar"><button class="pri" type="submit">Analizar sesión</button><button type="button" id="sample">Copiar CSV de ejemplo</button></div>
@@ -229,6 +232,7 @@ ul.conc{margin:10px 0;padding-left:20px}
     </div>
     <label>Serie o categoría<input id="cSub" autocomplete="off"></label>
     <label>Director técnico<input id="cDt" autocomplete="off"></label>
+    <label>Modalidad que juega el equipo<select id="cMod"><option value="F11">Fútbol 11</option><option value="F7">Fútbol 7</option></select></label>
     <label>Escudo del club (PNG o SVG)<input type="file" id="cLogo" accept="image/*"></label>
     <label>Umbral de sprint (km/h)<input type="number" id="cSpr" min="15" max="35" step="0.1"></label>
     <label>Umbral de alta intensidad (km/h)<input type="number" id="cHsr" min="12" max="30" step="0.1"></label>
@@ -279,7 +283,7 @@ const DEF={brand:'ARTyGOL',tag:'GPS Football Tracker',team:'Avidela Sport',sub:'
 10, Rios, Delantero, Derecho
 18, Herrera, Mediocampista, Derecho
 21, Rondón, Volante, Derecho
-23, Hans, Mediocampista, Derecho`,dt:'Edgar González',planName:'4-2-1-3',plan:null,logo:'club/escudo.png',spr:25.2,hsr:19.8,acc2:3};
+23, Hans, Mediocampista, Derecho`,dt:'Edgar González',mod:'F11',planName:'4-2-1-3',plan:null,logo:'club/escudo.png',spr:25.2,hsr:19.8,acc2:3};
 let cfg={...DEF};
 try{const v4=localStorage.getItem('artygol-cfg-v4');if(v4)Object.assign(cfg,JSON.parse(v4));else{const o=JSON.parse(localStorage.getItem('artygol-cfg-v3')||'{}');delete o.roster;delete o.planName;delete o.plan;Object.assign(cfg,o)}}catch(e){}
 
@@ -397,7 +401,7 @@ function pitchSVG(p,t0,t1,m,cell){
     if(m=='track'){let pts='';for(let i=0;i<tt.length;i+=p.st||5)if(inW(i))pts+=p.X[i].toFixed(1)+','+yy(p.Y[i]).toFixed(1)+' ';g+='<polyline points="'+pts+'" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1" vector-effect="non-scaling-stroke"/>'}
     p.sprints.filter(q=>inW(q.i0)).forEach(q=>{let pts='';for(let i=q.i0;i<=q.i1;i+=Math.max(1,(p.st||5)>>1))pts+=p.X[i].toFixed(1)+','+yy(p.Y[i]).toFixed(1)+' ';g+='<polyline points="'+pts+'" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="'+p.X[q.i1].toFixed(1)+'" cy="'+yy(p.Y[q.i1]).toFixed(1)+'" r=".9" fill="#fff"/>'});
   }
-  g+='<rect x="0" y="0" width="'+l+'" height="'+w+'" '+s+'/><line x1="'+l/2+'" y1="0" x2="'+l/2+'" y2="'+w+'" '+s+'/><circle cx="'+l/2+'" cy="'+mid+'" r="9.15" '+s+'/>'+
+  g+='<rect x="0" y="0" width="'+l+'" height="'+w+'" '+s+'/><line x1="'+l/2+'" y1="0" x2="'+l/2+'" y2="'+w+'" '+s+'/><circle cx="'+l/2+'" cy="'+mid+'" r="'+Math.min(9.15,w*.143).toFixed(2)+'" '+s+'/>'+
    [0,1].map(e=>'<rect x="'+(e?l-16.5:0)+'" y="'+(mid-pb/2)+'" width="16.5" height="'+pb+'" '+s+'/><rect x="'+(e?l-5.5:0)+'" y="'+(mid-ga/2)+'" width="5.5" height="'+ga+'" '+s+'/>').join('');
   return{vb:'-2 -2 '+(l+4)+' '+(w+4),g};
 }
@@ -505,19 +509,27 @@ function parseXMLTrack(txt){
 function rawFrom(t,lat,lon,spd){
   if(t.length<50)throw new Error('tiene muy pocas lecturas válidas ('+t.length+').');
   const t0=t[0];for(let i=0;i<t.length;i++)t[i]-=t0;
-  if(spd.some(v=>!isFinite(v))){const c=Math.cos(lat[0]*Math.PI/180);spd[0]=0;for(let i=1;i<t.length;i++)spd[i]=Math.hypot((lon[i]-lon[i-1])*M*c,(lat[i]-lat[i-1])*M)/((t[i]-t[i-1])||.1);
-    for(let i=1;i<spd.length-1;i++)spd[i]=Math.min(spd[i],12)}
+  if(spd.some(v=>!isFinite(v))){// sin velocidad en el archivo: se calcula desde posiciones suavizadas (quita el temblor del GPS del celular)
+    const c=Math.cos(lat[0]*Math.PI/180),n=t.length,E=lon.map(v=>(v-lon[0])*M*c),N=lat.map(v=>(v-lat[0])*M),hz=(n-1)/((t[n-1]-t[0])||1),k=Math.max(1,Math.round(hz*1.5)),sE=[],sN=[];
+    for(let i=0;i<n;i++){let a=0,b=0,m=0;for(let j=Math.max(0,i-k);j<=Math.min(n-1,i+k);j++){a+=E[j];b+=N[j];m++}sE.push(a/m);sN.push(b/m)}
+    for(let i=0;i<n;i++){const i0=Math.max(0,i-1),i1=Math.min(n-1,i+1);spd[i]=Math.min(12,Math.hypot(sE[i1]-sE[i0],sN[i1]-sN[i0])/((t[i1]-t[i0])||1))}}
   const raw={t:Float64Array.from(t),lat:Float64Array.from(lat),lon:Float64Array.from(lon),spd:Float64Array.from(spd)};return{raw,pitch:fitPitch(raw),start:t0>1e9?t0:0}}
-function addSession(files,name){
+function addSession(files,name,opt={}){
   const ok=[],bad=[];
   files.forEach(f=>{try{const s=f.bin?decodeSession(f.bin):/^\s*</.test(f.txt)?parseXMLTrack(f.txt):parseCSV(f.txt);ok.push(analyze(Object.assign(s,{name:f.name,pos:'Jugador',num:0})))}catch(e){bad.push(f.name+': '+e.message)}});
   if(!ok.length){$('#impMsg').textContent='No se pudo leer. '+bad.join(' ');return}
-  const S={name,date:new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:ok};attachLive(S);fitTeam(ok);SESS.unshift(S);
+  if(ok.length==1&&opt.who){const R=liveRoster(),w=R.find(r=>r[0]+'|'+r[1]==opt.who);if(w)Object.assign(ok[0],{name:w[1],num:+w[0]||0,pos:w[2]||'Jugador'})}
+  else{const R=liveRoster();ok.forEach(p=>{const w=R.find(r=>p.name.toLowerCase().includes(r[1].toLowerCase()));if(w)Object.assign(p,{name:w[1],num:+w[0]||0,pos:w[2]||'Jugador'})})}
+  const S={name,mod:opt.mod||'F11',date:new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:ok};attachLive(S);fitTeam(ok,opt.size);SESS.unshift(S);
   cs=0;sel=0;$('#impMsg').textContent='Listo: '+ok.length+' jugador(es) cargados.'+(bad.length?' No se pudieron leer: '+bad.join(' '):'');location.hash='dashboard';render();
 }
 $('#imp').addEventListener('submit',e=>{e.preventDefault();const f=[...$('#impFile').files],nm=$('#impName').value.trim()||'Sesión importada';
-  if(f.length)Promise.all(f.map(fl=>/\.bin$/i.test(fl.name)?fl.arrayBuffer().then(b=>({bin:new Uint8Array(b),name:fl.name.replace(/\.bin$/i,'')})):fl.text().then(txt=>({txt,name:fl.name.replace(/\.(csv|gpx|tcx|txt)$/i,'')})))).then(a=>addSession(a,nm));
-  else if($('#impText').value.trim())addSession([{txt:$('#impText').value,name:'Jugador 1'}],nm);else $('#impMsg').textContent='Elige un archivo o pega el contenido.'});
+  if(f.length)Promise.all(f.map(fl=>/\.bin$/i.test(fl.name)?fl.arrayBuffer().then(b=>({bin:new Uint8Array(b),name:fl.name.replace(/\.bin$/i,'')})):fl.text().then(txt=>({txt,name:fl.name.replace(/\.(csv|gpx|tcx|txt)$/i,'')})))).then(a=>addSession(a,nm,impOpt()));
+  else if($('#impText').value.trim())addSession([{txt:$('#impText').value,name:'Jugador 1'}],nm,impOpt());else $('#impMsg').textContent='Elige un archivo o pega el contenido.'});
+const impOpt=()=>({mod:$('#impMod').value,size:{L:+$('#impL').value,W:+$('#impW').value},who:$('#impWho').value});
+function impUI(){const m=MODS[cfg.mod]?cfg.mod:'F11';$('#impMod').value=m;$('#impL').value=MODS[m].L;$('#impW').value=MODS[m].W;
+  const R=liveRoster(),cur=$('#impWho').value;$('#impWho').innerHTML='<option value="">(usar el nombre del archivo)</option>'+R.map(r=>'<option value="'+esc(r[0]+'|'+r[1])+'">'+esc(r[0]+' · '+r[1])+'</option>').join('');if(cur)$('#impWho').value=cur}
+$('#impMod').addEventListener('change',e=>{const m=MODS[e.target.value];$('#impL').value=m.L;$('#impW').value=m.W});
 $('#sample').addEventListener('click',()=>{const p=build(SESS.find(s=>!s.imported)).players[6],r=p.raw;let o='t_ms,lat,lon,speed_kmh,sats,hdop\n';for(let i=0;i<3000;i++)o+=Math.round(r.t[i]*1000)+','+r.lat[i].toFixed(7)+','+r.lon[i].toFixed(7)+','+(r.spd[i]*3.6).toFixed(2)+',14,0.8\n';
   const fb=()=>{$('#impText').value=o;$('#impMsg').textContent='Dejé 5 minutos de ejemplo en el cuadro. Pulsa Analizar sesión.'};
   try{navigator.clipboard.writeText(o).then(()=>{$('#impMsg').textContent='Copiados 5 minutos de '+p.name+'. Pégalos en el cuadro y pulsa Analizar.'},fb)}catch(e){fb()}});
@@ -717,17 +729,23 @@ const PLANS={'4-2-1-3':{r:'PDDDDMMMAAA',p:[[6,32],[18,6],[18,24],[18,40],[18,58]
  '5-3-2':{r:'PDDDDDMMMAA',p:[[6,32],[26,6],[18,18],[16,32],[18,46],[26,58],[42,18],[40,32],[42,46],[64,25],[64,40]]}};
 const LINE={P:'Arquero',D:'Defensa',M:'Mediocampo',A:'Delanteros'};
 let fmHalf='all',drag=null;
-function slots(S){const m={};S.players.slice(0,11).forEach((p,i)=>m[p.name]=i);(S.events||[]).filter(e=>e.type=='cambio').sort((a,b)=>a.t-b.t).forEach(e=>{if(m[e.p]!=null&&m[e.a]==null)m[e.a]=m[e.p]});return m}
+function slots(S){const m={},n=(MODS[S.mod]||MODS.F11).n;if(S.imported){const R=liveRoster();S.players.forEach(p=>{const k=R.findIndex(r=>r[1]==p.name);if(k>=0&&k<n)m[p.name]=k})}else S.players.slice(0,n).forEach((p,i)=>m[p.name]=i);(S.events||[]).filter(e=>e.type=='cambio').sort((a,b)=>a.t-b.t).forEach(e=>{if(m[e.p]!=null&&m[e.a]==null)m[e.a]=m[e.p]});return m}
 function realPos(p,t0,t1){const c=4,P=p.pitch,gx=Math.ceil(P.L/c),gy=Math.ceil(P.W/c),H=new Float32Array(gx*gy);let n=0;
   for(let i=0;i<p.raw.t.length;i+=p.st||5){const t=p.raw.t[i];if(t<t0||t>t1)continue;const a=Math.floor(p.X[i]/c),b=Math.floor(p.Y[i]/c);if(a>=0&&a<gx&&b>=0&&b<gy){H[b*gx+a]++;n++}}
   if(n<Math.max(8,40/(p.st||5)))return null;let best=-1,bi=0;
   for(let b=0;b<gy;b++)for(let a=0;a<gx;a++){let s=0;for(let db=-1;db<=1;db++)for(let da=-1;da<=1;da++){const aa=a+da,bb=b+db;if(aa>=0&&aa<gx&&bb>=0&&bb<gy)s+=H[bb*gx+aa]*(da||db?.5:1)}if(s>best){best=s;bi=b*gx+a}}
   return[(bi%gx+.5)*c,(Math.floor(bi/gx)+.5)*c]}
-const planKey=()=>cfg.planName&&(PLANS[cfg.planName]||cfg.planName=='Personalizado'&&cfg.plan)?cfg.planName:'4-2-1-3';
-const curPlan=()=>planKey()=='Personalizado'?cfg.plan:PLANS[planKey()];
+const PLANS7={'2-3-1':{r:'PDDMMMA',p:[[6,32],[26,18],[26,46],[48,10],[44,32],[48,54],[70,32]]},
+ '3-2-1':{r:'PDDDMMA',p:[[6,32],[24,12],[22,32],[24,52],[46,22],[46,42],[70,32]]},
+ '3-1-2':{r:'PDDDMAA',p:[[6,32],[24,12],[22,32],[24,52],[44,32],[68,20],[68,44]]},
+ '2-1-2-1':{r:'PDDMMMA',p:[[6,32],[24,20],[24,44],[38,32],[54,14],[54,50],[72,32]]}};
+const MODS={F11:{name:'Fútbol 11',n:11,L:100,W:64,def:'4-2-1-3'},F7:{name:'Fútbol 7',n:7,L:60,W:40,def:'2-3-1'}};
+const modP=m=>m=='F7'?PLANS7:PLANS,sm=()=>{const m=sess().mod;return MODS[m]?m:'F11'};
+const planKey=(m=cfg.mod)=>{m=MODS[m]?m:'F11';const P=modP(m);return cfg.planName&&(P[cfg.planName]||cfg.planName=='Personalizado'&&cfg.plan&&cfg.plan.p.length==MODS[m].n)?cfg.planName:MODS[m].def};
+const curPlan=(m=cfg.mod)=>planKey(m)=='Personalizado'?cfg.plan:modP(MODS[m]?m:'F11')[planKey(m)];
 function conclusions(rows,plan){
   const out=[],avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0,of=l=>rows.filter(r=>r.line==l&&r.real&&r.pl);
-  const dx=l=>avg(of(l).map(r=>r.real[0]-r.pl[0])),field=rows.filter(r=>r.line&&r.line!='P'&&r.real&&r.pl);if(field.length<4)return['Faltan datos de jugadores para comparar la formación.'];
+  const dx=l=>avg(of(l).map(r=>r.real[0]-r.pl[0])),field=rows.filter(r=>r.line&&r.line!='P'&&r.real&&r.pl);if(field.length<4)return['Con menos de 4 jugadores grabados no se puede comparar la formación del equipo. En la pestaña Jugador ves dónde estuvo cada uno respecto a su puesto.'];
   const team=avg(field.map(r=>r.real[0]-r.pl[0]));
   if(team>6)out.push('El equipo jugó '+fmt(team)+' m más adelantado de lo planificado: presionó arriba, pero dejó más espacio a la espalda de la defensa.');
   else if(team<-6)out.push('El equipo jugó '+fmt(-team)+' m más atrás de lo planificado: estuvo más defensivo y replegado de lo previsto.');
@@ -744,8 +762,8 @@ function conclusions(rows,plan){
 }
 function formation(){
   const S=sess(),P=S.players,F=P[0].pitch,sx=F.L/100,sy=F.W/64,half=S.half||S.dur*30,yy=v=>F.W-v;
-  const[t0,t1]=fmHalf=='1'?[-1,half]:fmHalf=='2'?[half,1e9]:[-1,1e9],plan=curPlan(),key=planKey();
-  $('#fmPlan').innerHTML=Object.keys(PLANS).concat(cfg.plan?['Personalizado']:[]).map(k=>'<option'+(k==key?' selected':'')+'>'+k+'</option>').join('');
+  const[t0,t1]=fmHalf=='1'?[-1,half]:fmHalf=='2'?[half,1e9]:[-1,1e9],plan=curPlan(sm()),key=planKey(sm());
+  $('#fmPlan').innerHTML=Object.keys(modP(sm())).concat(cfg.plan&&cfg.plan.p.length==MODS[sm()].n?['Personalizado']:[]).map(k=>'<option'+(k==key?' selected':'')+'>'+k+'</option>').join('');
   const svg=$('#fm'),base=pitchSVG(P[0],0,-1,'blank',4);svg.setAttribute('viewBox',base.vb);let g=base.g,marks='';const rows=[];
   const SL=slots(S);P.forEach((p,i)=>{const k=SL[p.name],real=realPos(p,t0,t1),pl=k!=null&&plan.p[k]?[plan.p[k][0]*sx,plan.p[k][1]*sy]:null,line=k!=null?plan.r[k]:'';
     if(pl&&real)g+='<line x1="'+pl[0]+'" y1="'+yy(pl[1])+'" x2="'+real[0]+'" y2="'+yy(real[1])+'" stroke="#fff" stroke-opacity=".5" stroke-width="1" vector-effect="non-scaling-stroke"/>';
@@ -764,7 +782,7 @@ $('#fmMirror').addEventListener('click',()=>{sess().players.forEach(p=>{p.mir=!p
 const fmSvg=$('#fm');
 fmSvg.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-pl]');if(!c)return;drag={c,i:+c.dataset.pl};c.setPointerCapture(e.pointerId);e.preventDefault()});
 fmSvg.addEventListener('pointermove',e=>{if(!drag)return;const pt=fmSvg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=pt.matrixTransform(fmSvg.getScreenCTM().inverse());drag.c.setAttribute('cx',m.x);drag.c.setAttribute('cy',m.y);drag.m=m});
-fmSvg.addEventListener('pointerup',()=>{if(!drag)return;if(drag.m){const F=sess().players[0].pitch,base=curPlan();cfg.plan={r:base.r,p:base.p.map(q=>q.slice())};
+fmSvg.addEventListener('pointerup',()=>{if(!drag)return;if(drag.m){const F=sess().players[0].pitch,base=curPlan(sm());cfg.plan={r:base.r,p:base.p.map(q=>q.slice())};
   cfg.plan.p[drag.i]=[Math.max(0,Math.min(100,drag.m.x/(F.L/100))),Math.max(0,Math.min(64,(F.W-drag.m.y)/(F.W/64)))];cfg.planName='Personalizado';save()}drag=null;formation()});
 
 /* ---------- colores del equipo ---------- */
@@ -781,17 +799,17 @@ const PRESETS=[['Verde ARTyGOL','#b6ff2e','#0a0c0a'],['Rojo','#d0021b','#ffffff'
 $('#cPre').innerHTML=PRESETS.map((p,i)=>'<button type="button" data-i="'+i+'"><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:'+p[1]+';border:2px solid '+p[2]+';vertical-align:-2px;margin-right:6px"></i>'+p[0]+'</button>').join('');
 $('#plans').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;cfg.tier=b.dataset.t;save();brand();gate()});
 $('#cPre').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=PRESETS[+b.dataset.i];$('#cC1').value=p[1];$('#cC2').value=p[2]});
-function fitTeam(P){const n=P.reduce((s,p)=>s+Math.ceil(p.raw.t.length/5),0),raw={t:new Float64Array(n),lat:new Float64Array(n),lon:new Float64Array(n)};let k=0;
-  P.forEach(p=>{for(let i=0;i<p.raw.t.length;i+=5){raw.t[k]=p.raw.t[i];raw.lat[k]=p.raw.lat[i];raw.lon[k]=p.raw.lon[i];k++}});const pitch=fitPitch(raw);P.forEach(p=>{p.pitch=pitch;analyze(p)})}
+function fitTeam(P,size){const n=P.reduce((s,p)=>s+Math.ceil(p.raw.t.length/5),0),raw={t:new Float64Array(n),lat:new Float64Array(n),lon:new Float64Array(n)};let k=0;
+  P.forEach(p=>{for(let i=0;i<p.raw.t.length;i+=5){raw.t[k]=p.raw.t[i];raw.lat[k]=p.raw.lat[i];raw.lon[k]=p.raw.lon[i];k++}});const pitch=fitPitch(raw);if(size&&size.L>0&&size.W>0){const cx=pitch.x0+pitch.L/2,cy=pitch.y0+pitch.W/2,L=Math.max(size.L,pitch.L-4),W=Math.max(size.W,pitch.W-4);Object.assign(pitch,{L,W,x0:cx-L/2,y0:cy-W/2,sized:true})}P.forEach(p=>{p.pitch=pitch;analyze(p)})}
 
 /* ---------- mensaje del DT a cada jugador (dictado a texto) ---------- */
 const GOALS=['Mantener la posición','Más compromiso defensivo','Pisar más el área rival','Dar más amplitud','Cerrar más por dentro','Más sprints de recuperación','Hablar más en la cancha','Cuidar la pelota'];
 let FB={};try{FB=JSON.parse(localStorage.getItem('artygol-fb')||'{}')}catch(e){}
 const fbKey=()=>sess().name+'|'+pl()[sel].name,saveFB=()=>{try{localStorage.setItem('artygol-fb',JSON.stringify(FB))}catch(e){}};
-function reading(S,j){const p=S.players[j],plan=curPlan(),i=slots(S)[p.name];if(i==null||!plan.p[i])return'';const F=p.pitch,real=realPos(p,-1,1e9);if(!real)return'';
+function reading(S,j){const p=S.players[j],plan=curPlan(S.mod||'F11'),i=slots(S)[p.name];if(i==null||!plan.p[i])return'';const F=p.pitch,real=realPos(p,-1,1e9);if(!real)return'';
   const pl=[plan.p[i][0]*F.L/100,plan.p[i][1]*F.W/64],dx=real[0]-pl[0],dy=real[1]-pl[1],d=Math.hypot(dx,dy),a=[];
   if(Math.abs(dx)>4)a.push(fmt(Math.abs(dx))+' m más '+(dx>0?'adelantado':'atrás'));if(Math.abs(dy)>4)a.push(fmt(Math.abs(dy))+' m más a la '+(dy>0?'izquierda':'derecha'));
-  return'Según el GPS, donde más estuviste fue '+(a.length?a.join(' y '):'justo en tu puesto')+' respecto al puesto planificado ('+LINE[plan.r[i]].toLowerCase()+', '+planKey()+'). '+(d<10?'Respetaste tu posición.':d<18?'Estuviste algo corrido.':'Estuviste fuera de tu posición buena parte del partido.')}
+  return'Según el GPS, donde más estuviste fue '+(a.length?a.join(' y '):'justo en tu puesto')+' respecto al puesto planificado ('+LINE[plan.r[i]].toLowerCase()+', '+planKey(S.mod||'F11')+'). '+(d<10?'Respetaste tu posición.':d<18?'Estuviste algo corrido.':'Estuviste fuera de tu posición buena parte del partido.')}
 function feedback(){
   const S=sess(),p=S.players[sel],f=FB[fbKey()]||{txt:'',g:[]};
   $('#fbTitle').textContent='Mensaje del DT para '+first(p.name);
@@ -836,7 +854,7 @@ async function drawLineup(){
   // cabecera
   const cr=await crest();if(cr)g.drawImage(cr,50,40,150,150);
   g.fillStyle='#fff';g.font='700 68px '+F;g.fillText(cfg.team,cr?220:50,108);
-  g.fillStyle='#93a38e';g.font='500 36px '+F;g.fillText((cfg.sub?cfg.sub+' · ':'')+'Alineación '+key,cr?220:50,156);
+  g.fillStyle='#93a38e';g.font='500 36px '+F;g.fillText((cfg.sub?cfg.sub+' · ':'')+(cfg.mod=='F7'?'Fútbol 7 · ':'')+'Alineación '+key,cr?220:50,156);
   if(live.rival&&live.rival!='Rival'){g.fillStyle=acc;g.font='700 40px '+F;g.fillText('vs '+live.rival,cr?220:50,200)}
   // cancha vertical
   const px=60,py=240,pw=W-120,ph=860;
@@ -853,7 +871,7 @@ async function drawLineup(){
   const rowY={};rows.forEach((r,k)=>{const f=rows.length>1?k/(rows.length-1):0,mean=r.m.reduce((a,x)=>a+x[0],0)/r.m.length;r.m.forEach(x=>rowY[x[1]]=(rows.length>=4?.68:.655)-f*(rows.length>=4?.54:.515)-(x[0]-mean)*.004)});
   const pos=plan.p.map((q,i)=>[px+pw*(1-q[1]/64)*.84+pw*.08,py+ph*(q[0]<12?.9:rowY[i])]);
   const rr=rows.length>=4?56:64;
-  for(let i=0;i<11&&i<R.length;i++){const[x,y0]=pos[i],y=Math.max(py+rr+10,Math.min(py+ph-rr-40,y0)),r=R[i],im=await photo(r[0]);
+  for(let i=0;i<plan.p.length&&i<R.length;i++){const[x,y0]=pos[i],y=Math.max(py+rr+10,Math.min(py+ph-rr-40,y0)),r=R[i],im=await photo(r[0]);
     g.save();g.beginPath();g.arc(x,y,rr,0,7);g.closePath();g.fillStyle='#1c241c';g.fill();g.clip();
     if(im){const s=Math.max(2*rr/im.width,2*rr/im.height);g.drawImage(im,x-im.width*s/2,y-im.height*s/2,im.width*s,im.height*s)}
     else{g.fillStyle=shirt;g.fillRect(x-rr,y-rr,2*rr,2*rr);g.fillStyle=sec;g.font='700 52px '+F;g.textAlign='center';g.textBaseline='middle';g.fillText(initials(r[1]),x,y+2)}
@@ -863,7 +881,7 @@ async function drawLineup(){
     g.font='700 32px '+F;const tw=g.measureText(r[1]).width+28;g.fillStyle='rgba(10,12,10,.85)';g.beginPath();g.roundRect?g.roundRect(x-tw/2,y+rr+6,tw,42,21):g.rect(x-tw/2,y+rr+6,tw,42);g.fill();
     g.fillStyle='#fff';g.fillText(r[1],x,y+rr+28);g.textAlign='left';g.textBaseline='alphabetic'}
   // suplentes
-  const bench=R.slice(11);g.fillStyle='#93a38e';g.font='600 30px '+F;g.fillText('SUPLENTES',60,1150);
+  const bench=R.slice(plan.p.length);g.fillStyle='#93a38e';g.font='600 30px '+F;g.fillText('SUPLENTES',60,1150);
   g.fillStyle='#fff';g.font='500 28px '+F;let x=60,y=1190;
   bench.forEach(b=>{const t=b[0]+' '+b[1];const w=g.measureText(t).width+30;if(x+w-30>(cfg.dt?W-440:W-60)){x=60;y+=38}g.fillText(t,x,y);x+=w});
   if(cfg.dt){const cx=W-60-70,cy=1190,rd=62,im=await photo('dt');
@@ -890,11 +908,11 @@ $('#phList').addEventListener('change',e=>{const inp=e.target.closest('input[typ
     PH[n]=c.toDataURL('image/jpeg',.82);delete IMG[n];try{localStorage.setItem('artygol-fotos',JSON.stringify(PH))}catch(x){$('#cMsg').textContent='No hay espacio para más fotos en este celular.'}photosUI()};im.src=rd.result};rd.readAsDataURL(inp.files[0])});
 
 /* ---------- ajustes ---------- */
-function fillCfg(){$('#cBrand').value=cfg.brand;$('#cTag').value=cfg.tag;$('#cTeam').value=cfg.team;$('#cSub').value=cfg.sub||'';$('#cDt').value=cfg.dt||'';$('#cC1').value=cfg.acc;$('#cC2').value=cfg.sec;$('#cRoster').value=cfg.roster||ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n');$('#cSpr').value=cfg.spr;$('#cHsr').value=cfg.hsr;$('#cAcc').value=cfg.acc2}
+function fillCfg(){$('#cBrand').value=cfg.brand;$('#cTag').value=cfg.tag;$('#cTeam').value=cfg.team;$('#cSub').value=cfg.sub||'';$('#cDt').value=cfg.dt||'';$('#cMod').value=cfg.mod||'F11';$('#cC1').value=cfg.acc;$('#cC2').value=cfg.sec;$('#cRoster').value=cfg.roster||ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n');$('#cSpr').value=cfg.spr;$('#cHsr').value=cfg.hsr;$('#cAcc').value=cfg.acc2}
 const save=()=>{try{localStorage.setItem('artygol-cfg-v4',JSON.stringify(cfg))}catch(e){}};
 const applied=msg=>{save();SESS.forEach(x=>{if(!x.imported)x.players=null});brand();recompute();render();$('#cMsg').textContent=msg};
 $('#cfg').addEventListener('submit',e=>{e.preventDefault();
-  Object.assign(cfg,{brand:$('#cBrand').value.trim()||DEF.brand,tag:$('#cTag').value.trim(),team:$('#cTeam').value.trim()||DEF.team,sub:$('#cSub').value.trim(),dt:$('#cDt').value.trim(),acc:$('#cC1').value,sec:$('#cC2').value,roster:$('#cRoster').value.trim()==ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n')?'':$('#cRoster').value,spr:+$('#cSpr').value||DEF.spr,hsr:+$('#cHsr').value||DEF.hsr,acc2:+$('#cAcc').value||DEF.acc2});
+  Object.assign(cfg,{brand:$('#cBrand').value.trim()||DEF.brand,tag:$('#cTag').value.trim(),team:$('#cTeam').value.trim()||DEF.team,sub:$('#cSub').value.trim(),dt:$('#cDt').value.trim(),mod:$('#cMod').value,acc:$('#cC1').value,sec:$('#cC2').value,roster:$('#cRoster').value.trim()==ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n')?'':$('#cRoster').value,spr:+$('#cSpr').value||DEF.spr,hsr:+$('#cHsr').value||DEF.hsr,acc2:+$('#cAcc').value||DEF.acc2});
   const f=$('#cLogo').files[0];if(f){const rd=new FileReader();rd.onload=()=>{cfg.logo=rd.result;applied('Guardado.')};rd.readAsDataURL(f)}else applied('Guardado.')});
 $('#cReset').addEventListener('click',()=>{cfg={...DEF};fillCfg();applied('Valores de fábrica restaurados.')});
 function defs(){$('#defs').innerHTML=[['Distancia','Suma de la velocidad que mide el GPS por el tiempo de cada lectura. Es más precisa que unir puntos en el mapa.'],['Velocidad máxima','El valor más alto tras suavizar medio segundo, para que un salto de señal no cuente como récord.'],['Sprint','Al menos 1 segundo seguido sobre '+fmt(cfg.spr,1)+' km/h.'],['Alta intensidad','Metros recorridos sobre '+fmt(cfg.hsr,1)+' km/h.'],['Arranques y frenadas','Cambios de velocidad de al menos '+fmt(cfg.acc2,1)+' m/s² durante medio segundo.'],['Ritmo medio','Minutos por kilómetro recorrido.'],['Carga estimada (UA)','Índice simple: distancia ÷ 25 + metros de alta intensidad ÷ 4 + 2 por cada arranque o frenada. Sirve para comparar dentro del mismo equipo; se afinará con los datos del sensor de movimiento.'],['Mapa de calor','Tiempo pasado en cada cuadro de 2 × 2 metros de la cancha.']].map(r=>'<tr><td style="vertical-align:top">'+r[0]+'</td><td style="text-align:left;white-space:normal">'+esc(r[1])+'</td></tr>').join('')}
@@ -906,7 +924,7 @@ function render(){
   const h=location.hash.slice(1),v=VIEWS.some(x=>x[0]==h)?h:'dashboard';
   if(sel>=pl().length)sel=0;
   VIEWS.forEach(x=>$('#v-'+x[0]).classList.toggle('on',x[0]==v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+v));
-  ({dashboard,envivo:()=>{envivo();lineup()},sesiones,ranking:()=>{ranking();summary();formation()},jugador,ajustes:()=>{defs();photosUI()}})[v]();
+  ({dashboard,envivo:()=>{envivo();lineup()},sesiones:()=>{sesiones();impUI()},ranking:()=>{ranking();summary();formation()},jugador,ajustes:()=>{defs();photosUI()}})[v]();
 }
 const openP=i=>{sel=+i;location.hash='dashboard';render();scrollTo(0,0)};
 $('#rkList').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)openP(b.dataset.p)});
