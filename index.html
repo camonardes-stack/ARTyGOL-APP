@@ -28,9 +28,9 @@ h3{font-size:22px;margin:0 0 10px;font-weight:700}
 .fig{position:relative;min-height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;color:var(--acc)}
 header .wrap{display:flex;align-items:center;gap:12px;padding-top:16px;padding-bottom:12px}
-.logo{width:46px;height:54px;flex:none;color:var(--acc)}.logo img{width:100%;height:100%;object-fit:contain}
-.brand b{display:block;font:800 34px/0.95 "Barlow Condensed";color:var(--acc);letter-spacing:.5px}.brand small{color:var(--mut);font-size:13px}
-.team{margin-left:auto;text-align:right;font-size:14px;color:var(--mut)}.team strong{display:block;color:var(--ink);font-size:15px}
+.logo{width:46px;height:54px;flex:none;color:#b6ff2e}.logo img{width:100%;height:100%;object-fit:contain}
+.brand b{display:block;font:800 34px/0.95 "Barlow Condensed";color:#b6ff2e;letter-spacing:.5px}.brand small{color:var(--mut);font-size:13px}
+.team{margin-left:auto;display:flex;align-items:center;gap:10px;text-align:right;font-size:13px;color:var(--mut)}.team strong{display:block;color:var(--ink);font-size:16px;line-height:1.2}.team img{width:52px;height:52px;object-fit:contain;flex:none}
 .card{background:var(--card);border:1px solid var(--accd);border-radius:14px;padding:clamp(12px,2vw,18px);margin-bottom:14px}
 .head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .chip{border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap}
@@ -88,7 +88,7 @@ nav.tabs a svg{width:24px;height:24px}nav.tabs a[aria-current]{color:var(--acc);
 ul.conc{margin:10px 0;padding-left:20px}
 [data-locked]>:not(.lockmsg){display:none!important}.lockmsg{display:none}[data-locked]>.lockmsg{display:block}.lockmsg{border:1px dashed var(--accd);border-radius:14px;padding:16px;margin-bottom:14px}.lockmsg b{color:var(--acc)}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.plans button{text-align:left;font-weight:400;display:grid;gap:6px;align-content:start;padding:14px;border-radius:14px;background:var(--card2)}.plans button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.plans b{font:700 24px/1 "Barlow Condensed";color:var(--acc)}.plans ul{margin:0;padding-left:18px;font-size:14px}ul.conc li{margin:4px 0}
-@media(max-width:600px){table{font-size:13px}.brand b{font-size:28px}.team{display:none}.k3 b{font-size:17px}.row{grid-template-columns:78px minmax(0,1fr) 54px}}
+@media(max-width:600px){table{font-size:13px}.brand b{font-size:28px}.team{gap:8px}.team strong{font-size:14px}.team img{width:42px;height:42px}#tSub{display:none}.k3 b{font-size:17px}.row{grid-template-columns:78px minmax(0,1fr) 54px}}
 @media(prefers-reduced-motion:no-preference){.track span,.cols div{transition:width .4s,height .4s}}
 </style>
 </head>
@@ -96,7 +96,7 @@ ul.conc{margin:10px 0;padding-left:20px}
 <header><div class="wrap">
   <div class="logo" id="logo"></div>
   <div class="brand"><b id="bName">ARTYGOL</b><small id="bTag">GPS Football Tracker</small></div>
-  <div class="team"><strong id="tName">Club</strong><span id="tSess"></span></div>
+  <div class="team"><img id="tCrest" alt="" hidden><div><strong id="tName">Club</strong><span id="tSub"></span></div></div>
 </div></header>
 
 <main class="wrap">
@@ -222,7 +222,8 @@ ul.conc{margin:10px 0;padding-left:20px}
     <p class="note">Los gráficos, el mapa de calor y los dorsales toman estos colores. Si la camiseta es muy oscura, la app aclara el tono de los gráficos para que se lean sobre el fondo negro.</p>
     <label>Plantel (una línea por jugador: dorsal, nombre, puesto)<textarea id="cRoster"></textarea></label>
     </div>
-    <label>Logo (PNG o SVG, opcional)<input type="file" id="cLogo" accept="image/*"></label>
+    <label>Serie o categoría<input id="cSub" autocomplete="off"></label>
+    <label>Escudo del club (PNG o SVG)<input type="file" id="cLogo" accept="image/*"></label>
     <label>Umbral de sprint (km/h)<input type="number" id="cSpr" min="15" max="35" step="0.1"></label>
     <label>Umbral de alta intensidad (km/h)<input type="number" id="cHsr" min="12" max="30" step="0.1"></label>
     <label>Aceleración que cuenta como arranque (m/s²)<input type="number" id="cAcc" min="1.5" max="5" step="0.1"></label>
@@ -254,9 +255,9 @@ const I={dist:'M5 19h.01M19 5h.01M7 18c7 0 3-12 10-12',speed:'M4 17a8 8 0 1 1 16
  dash:'M3 11l9-7 9 7M5 9.5V20h14V9.5',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',rank:'M6 20V11M12 20V4M18 20v-6',user:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 8 0 0 1 16 0',ball:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z',swap:'M4 8h14l-3-3M20 16H6l3 3',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',gear:'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'};
 const ic=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+I[k]+'"/></svg>';
 const LOGO='<svg viewBox="0 0 48 56" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M24 3C13 3 5 11 5 21c0 13 19 32 19 32s19-19 19-32C43 11 35 3 24 3z"/><circle cx="24" cy="21" r="10"/><circle cx="24" cy="21" r="3.5" fill="currentColor"/><path d="M24 6v7M24 29v7M9 21h7M32 21h7"/></svg>';
-const DEF={brand:'ARTYGOL',tag:'GPS Football Tracker',team:'Club Deportivo Local',acc:'#b6ff2e',sec:'#0a0c0a',tier:'pro',roster:'',planName:'4-3-3',plan:null,logo:'',spr:25.2,hsr:19.8,acc2:3};
+const DEF={brand:'ARTYGOL',tag:'GPS Football Tracker',team:'Avidela Sport',sub:'Serie Súper Senior',acc:'#f47b20',sec:'#111111',tier:'pro',roster:'',planName:'4-3-3',plan:null,logo:'club/escudo.png',spr:25.2,hsr:19.8,acc2:3};
 let cfg={...DEF};
-try{Object.assign(cfg,JSON.parse(localStorage.getItem('artygol-cfg')||'{}'))}catch(e){}
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('artygol-cfg-v2')||'{}'))}catch(e){}
 
 /* ---------- datos simulados: se reemplazan por los de los pods ---------- */
 const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -349,8 +350,8 @@ const recompute=()=>SESS.forEach(s=>s.players&&s.players.forEach(analyze));
 
 function brand(){
   teamColors();
-  const own=has('equipo');$('#bName').textContent=own?cfg.brand:DEF.brand;$('#bTag').textContent=own?cfg.tag:DEF.tag;$('#tName').textContent=own?cfg.team:'Mi equipo';
-  $('#logo').innerHTML=own&&cfg.logo?'<img alt="Logo" src="'+esc(cfg.logo)+'">':LOGO;
+  const own=has('equipo');$('#bName').textContent=own?cfg.brand:DEF.brand;$('#bTag').textContent=own?cfg.tag:DEF.tag;$('#tName').textContent=own?cfg.team:'Mi equipo';$('#tSub').textContent=own?cfg.sub||'':'';
+  const cr=$('#tCrest');cr.hidden=!(own&&cfg.logo);if(own&&cfg.logo)cr.src=cfg.logo;cr.alt='Escudo de '+cfg.team;$('#logo').innerHTML=LOGO;
   document.title=cfg.brand+' · Rendimiento';
 }
 
@@ -747,9 +748,9 @@ const r2h=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 const mix=(a,b,t)=>{const x=h2r(a),y=h2r(b);return r2h(x.map((v,i)=>v+(y[i]-v)*t))};
 const lum=h=>{const[r,g,b]=h2r(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
 let COL={};
-function teamColors(){const own=has('equipo');let c=own?cfg.acc:DEF.acc;for(let k=0;k<12&&lum(c)<.22;k++)c=mix(c,'#ffffff',.18);
+function teamColors(){const own=has('equipo');let c=own?cfg.acc:'#b6ff2e';for(let k=0;k<12&&lum(c)<.22;k++)c=mix(c,'#ffffff',.18);
   COL={acc:c,lo:mix(c,'#0d170e',.5),hi:mix(c,'#ffffff',.7)};const st=document.documentElement.style;
-  st.setProperty('--acc',c);st.setProperty('--shirt',own?cfg.acc:DEF.acc);st.setProperty('--shirt2',own?cfg.sec:DEF.sec);st.setProperty('--hi',COL.hi);
+  st.setProperty('--acc',c);st.setProperty('--shirt',own?cfg.acc:'#b6ff2e');st.setProperty('--shirt2',own?cfg.sec:'#0a0c0a');st.setProperty('--hi',COL.hi);
   [.8,.6,.38,.15,0].forEach((t,i)=>st.setProperty('--z'+(i+1),mix(c,'#0a0c0a',t)));}
 const PRESETS=[['Verde ARTYGOL','#b6ff2e','#0a0c0a'],['Rojo','#d0021b','#ffffff'],['Azul','#1d4ed8','#ffffff'],['Celeste','#6cb4ee','#0a0c0a'],['Amarillo','#ffd400','#0a0c0a'],['Blanco','#ffffff','#0a0c0a'],['Naranja','#ff7a00','#ffffff'],['Negro','#111111','#ffffff'],['Granate','#7b1e2b','#ffffff']];
 $('#cPre').innerHTML=PRESETS.map((p,i)=>'<button type="button" data-i="'+i+'"><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:'+p[1]+';border:2px solid '+p[2]+';vertical-align:-2px;margin-right:6px"></i>'+p[0]+'</button>').join('');
@@ -795,11 +796,11 @@ $('#fbMic').addEventListener('click',()=>{if(!DICT)return;if(dictOn){DICT.stop()
   DICT.start().then(()=>{dictOn=true;$('#fbMic').textContent='Detener dictado'}).catch(e=>{$('#fbMsg').textContent='No se pudo usar el micrófono. Puedes escribir el mensaje.'})});
 
 /* ---------- ajustes ---------- */
-function fillCfg(){$('#cBrand').value=cfg.brand;$('#cTag').value=cfg.tag;$('#cTeam').value=cfg.team;$('#cC1').value=cfg.acc;$('#cC2').value=cfg.sec;$('#cRoster').value=cfg.roster||ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n');$('#cSpr').value=cfg.spr;$('#cHsr').value=cfg.hsr;$('#cAcc').value=cfg.acc2}
-const save=()=>{try{localStorage.setItem('artygol-cfg',JSON.stringify(cfg))}catch(e){}};
+function fillCfg(){$('#cBrand').value=cfg.brand;$('#cTag').value=cfg.tag;$('#cTeam').value=cfg.team;$('#cSub').value=cfg.sub||'';$('#cC1').value=cfg.acc;$('#cC2').value=cfg.sec;$('#cRoster').value=cfg.roster||ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n');$('#cSpr').value=cfg.spr;$('#cHsr').value=cfg.hsr;$('#cAcc').value=cfg.acc2}
+const save=()=>{try{localStorage.setItem('artygol-cfg-v2',JSON.stringify(cfg))}catch(e){}};
 const applied=msg=>{save();SESS.forEach(x=>{if(!x.imported)x.players=null});brand();recompute();render();$('#cMsg').textContent=msg};
 $('#cfg').addEventListener('submit',e=>{e.preventDefault();
-  Object.assign(cfg,{brand:$('#cBrand').value.trim()||DEF.brand,tag:$('#cTag').value.trim(),team:$('#cTeam').value.trim()||DEF.team,acc:$('#cC1').value,sec:$('#cC2').value,roster:$('#cRoster').value.trim()==ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n')?'':$('#cRoster').value,spr:+$('#cSpr').value||DEF.spr,hsr:+$('#cHsr').value||DEF.hsr,acc2:+$('#cAcc').value||DEF.acc2});
+  Object.assign(cfg,{brand:$('#cBrand').value.trim()||DEF.brand,tag:$('#cTag').value.trim(),team:$('#cTeam').value.trim()||DEF.team,sub:$('#cSub').value.trim(),acc:$('#cC1').value,sec:$('#cC2').value,roster:$('#cRoster').value.trim()==ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n')?'':$('#cRoster').value,spr:+$('#cSpr').value||DEF.spr,hsr:+$('#cHsr').value||DEF.hsr,acc2:+$('#cAcc').value||DEF.acc2});
   const f=$('#cLogo').files[0];if(f){const rd=new FileReader();rd.onload=()=>{cfg.logo=rd.result;applied('Guardado.')};rd.readAsDataURL(f)}else applied('Guardado.')});
 $('#cReset').addEventListener('click',()=>{cfg={...DEF};fillCfg();applied('Valores de fábrica restaurados.')});
 function defs(){$('#defs').innerHTML=[['Distancia','Suma de la velocidad que mide el GPS por el tiempo de cada lectura. Es más precisa que unir puntos en el mapa.'],['Velocidad máxima','El valor más alto tras suavizar medio segundo, para que un salto de señal no cuente como récord.'],['Sprint','Al menos 1 segundo seguido sobre '+fmt(cfg.spr,1)+' km/h.'],['Alta intensidad','Metros recorridos sobre '+fmt(cfg.hsr,1)+' km/h.'],['Arranques y frenadas','Cambios de velocidad de al menos '+fmt(cfg.acc2,1)+' m/s² durante medio segundo.'],['Ritmo medio','Minutos por kilómetro recorrido.'],['Carga estimada (UA)','Índice simple: distancia ÷ 25 + metros de alta intensidad ÷ 4 + 2 por cada arranque o frenada. Sirve para comparar dentro del mismo equipo; se afinará con los datos del sensor de movimiento.'],['Mapa de calor','Tiempo pasado en cada cuadro de 2 × 2 metros de la cancha.']].map(r=>'<tr><td style="vertical-align:top">'+r[0]+'</td><td style="text-align:left;white-space:normal">'+esc(r[1])+'</td></tr>').join('')}
@@ -810,7 +811,6 @@ $('#nav').innerHTML=VIEWS.map(v=>'<a href="#'+v[0]+'">'+ic(v[2])+v[1]+'</a>').jo
 function render(){
   const h=location.hash.slice(1),v=VIEWS.some(x=>x[0]==h)?h:'dashboard';
   if(sel>=pl().length)sel=0;
-  $('#tSess').textContent=sess().name+' · '+sess().date;
   VIEWS.forEach(x=>$('#v-'+x[0]).classList.toggle('on',x[0]==v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+v));
   ({dashboard,envivo,sesiones,ranking:()=>{ranking();summary();formation()},jugador,ajustes:defs})[v]();
 }
