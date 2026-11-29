@@ -228,6 +228,7 @@ ul.conc{margin:10px 0;padding-left:20px}
     <p class="note">Fotos de los jugadores (se recortan solas en círculo)</p><div class="rows" id="phList"></div>
     </div>
     <label>Serie o categoría<input id="cSub" autocomplete="off"></label>
+    <label>Director técnico<input id="cDt" autocomplete="off"></label>
     <label>Escudo del club (PNG o SVG)<input type="file" id="cLogo" accept="image/*"></label>
     <label>Umbral de sprint (km/h)<input type="number" id="cSpr" min="15" max="35" step="0.1"></label>
     <label>Umbral de alta intensidad (km/h)<input type="number" id="cHsr" min="12" max="30" step="0.1"></label>
@@ -276,7 +277,7 @@ const DEF={brand:'ARTyGOL',tag:'GPS Football Tracker',team:'Avidela Sport',sub:'
 13, Villa, Lateral derecho / volante, Derecho
 17, Palomera, Mediocampista / delantero, Derecho
 23, Hans, Mediocampista, Derecho
-11, Kun Agüelo, Lateral izquierdo / volante, Izquierdo`,planName:'4-3-3',plan:null,logo:'club/escudo.png',spr:25.2,hsr:19.8,acc2:3};
+11, Kun Agüelo, Lateral izquierdo / volante, Izquierdo`,dt:'Edgar González',planName:'4-3-3',plan:null,logo:'club/escudo.png',spr:25.2,hsr:19.8,acc2:3};
 let cfg={...DEF};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('artygol-cfg-v3')||'{}'))}catch(e){}
 
@@ -856,8 +857,15 @@ async function drawLineup(){
     g.fillStyle='#fff';g.fillText(r[1],x,y+rr+28);g.textAlign='left';g.textBaseline='alphabetic'}
   // suplentes
   const bench=R.slice(11);g.fillStyle='#93a38e';g.font='600 30px '+F;g.fillText('SUPLENTES',60,1150);
-  g.fillStyle='#fff';g.font='500 32px '+F;let x=60,y=1196;
-  bench.forEach(b=>{const t=b[0]+' '+b[1];const w=g.measureText(t).width+40;if(x+w>W-60){x=60;y+=44}g.fillText(t,x,y);x+=w});
+  g.fillStyle='#fff';g.font='500 28px '+F;let x=60,y=1190;
+  bench.forEach(b=>{const t=b[0]+' '+b[1];const w=g.measureText(t).width+30;if(x+w-30>(cfg.dt?W-440:W-60)){x=60;y+=38}g.fillText(t,x,y);x+=w});
+  if(cfg.dt){const cx=W-60-70,cy=1190,rd=62,im=await photo('dt');
+    g.save();g.beginPath();g.arc(cx,cy,rd,0,7);g.closePath();g.fillStyle='#1c241c';g.fill();g.clip();
+    if(im){const s=Math.max(2*rd/im.width,2*rd/im.height);g.drawImage(im,cx-im.width*s/2,cy-im.height*s/2,im.width*s,im.height*s)}
+    else{g.fillStyle=sec;g.fillRect(cx-rd,cy-rd,2*rd,2*rd);g.fillStyle=shirt;g.font='700 46px '+F;g.textAlign='center';g.textBaseline='middle';g.fillText(initials(cfg.dt),cx,cy+2)}
+    g.restore();g.lineWidth=5;g.strokeStyle=shirt;g.beginPath();g.arc(cx,cy,rd,0,7);g.stroke();
+    g.textAlign='right';g.fillStyle='#93a38e';g.font='600 26px '+F;g.fillText('DIRECTOR TÉCNICO',cx-rd-18,cy-8);
+    g.fillStyle='#fff';g.font='700 34px '+F;g.fillText(cfg.dt,cx-rd-18,cy+30);g.textAlign='left'}
   g.fillStyle='#b6ff2e';g.font='800 40px '+F;g.fillText('ARTyGOL',60,H-40);const bw2=g.measureText('ARTyGOL').width;g.fillStyle='#93a38e';g.font='500 26px '+F;g.fillText('GPS Football Tracker',60+bw2+16,H-42);
   return cv;
 }
@@ -868,18 +876,18 @@ $('#luShare').addEventListener('click',async()=>{const msg=t=>$('#luMsg').textCo
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Alineación '+cfg.team});return}
     const a=document.createElement('a');a.href=URL.createObjectURL(luBlob);a.download=f.name;a.click();msg('Imagen descargada.')}
   catch(e){msg('Si no se descargó, mantén presionada la imagen y elige "Descargar imagen".')}});
-function photosUI(){const R=liveRoster();$('#phList').innerHTML=R.map(r=>'<label class="row" style="grid-template-columns:56px minmax(0,1fr) auto"><span class="ph" data-n="'+esc(r[0])+'"></span><span>'+esc(r[0])+' · '+esc(r[1])+'</span><input type="file" accept="image/*" data-n="'+esc(r[0])+'" aria-label="Foto de '+esc(r[1])+'" style="max-width:120px"></label>').join('');
+function photosUI(){const R=liveRoster().concat(cfg.dt?[['dt','DT '+cfg.dt]]:[]);$('#phList').innerHTML=R.map(r=>'<label class="row" style="grid-template-columns:56px minmax(0,1fr) auto"><span class="ph" data-n="'+esc(r[0])+'"></span><span>'+esc(r[0])+' · '+esc(r[1])+'</span><input type="file" accept="image/*" data-n="'+esc(r[0])+'" aria-label="Foto de '+esc(r[1])+'" style="max-width:120px"></label>').join('');
   R.forEach(r=>photo(r[0]).then(im=>{const el=$('#phList .ph[data-n="'+CSS.escape(String(r[0]))+'"]');if(el)el.innerHTML=im?'<img alt="" src="'+esc(im.src)+'">':'<b>'+esc(initials(r[1]))+'</b>'}))}
 $('#phList').addEventListener('change',e=>{const inp=e.target.closest('input[type=file]');if(!inp||!inp.files[0])return;const n=inp.dataset.n,rd=new FileReader();
   rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),S=240,s=Math.max(S/im.width,S/im.height);c.width=c.height=S;c.getContext('2d').drawImage(im,(S-im.width*s)/2,(S-im.height*s)/2*.6,im.width*s,im.height*s);
     PH[n]=c.toDataURL('image/jpeg',.82);delete IMG[n];try{localStorage.setItem('artygol-fotos',JSON.stringify(PH))}catch(x){$('#cMsg').textContent='No hay espacio para más fotos en este celular.'}photosUI()};im.src=rd.result};rd.readAsDataURL(inp.files[0])});
 
 /* ---------- ajustes ---------- */
-function fillCfg(){$('#cBrand').value=cfg.brand;$('#cTag').value=cfg.tag;$('#cTeam').value=cfg.team;$('#cSub').value=cfg.sub||'';$('#cC1').value=cfg.acc;$('#cC2').value=cfg.sec;$('#cRoster').value=cfg.roster||ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n');$('#cSpr').value=cfg.spr;$('#cHsr').value=cfg.hsr;$('#cAcc').value=cfg.acc2}
+function fillCfg(){$('#cBrand').value=cfg.brand;$('#cTag').value=cfg.tag;$('#cTeam').value=cfg.team;$('#cSub').value=cfg.sub||'';$('#cDt').value=cfg.dt||'';$('#cC1').value=cfg.acc;$('#cC2').value=cfg.sec;$('#cRoster').value=cfg.roster||ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n');$('#cSpr').value=cfg.spr;$('#cHsr').value=cfg.hsr;$('#cAcc').value=cfg.acc2}
 const save=()=>{try{localStorage.setItem('artygol-cfg-v3',JSON.stringify(cfg))}catch(e){}};
 const applied=msg=>{save();SESS.forEach(x=>{if(!x.imported)x.players=null});brand();recompute();render();$('#cMsg').textContent=msg};
 $('#cfg').addEventListener('submit',e=>{e.preventDefault();
-  Object.assign(cfg,{brand:$('#cBrand').value.trim()||DEF.brand,tag:$('#cTag').value.trim(),team:$('#cTeam').value.trim()||DEF.team,sub:$('#cSub').value.trim(),acc:$('#cC1').value,sec:$('#cC2').value,roster:$('#cRoster').value.trim()==ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n')?'':$('#cRoster').value,spr:+$('#cSpr').value||DEF.spr,hsr:+$('#cHsr').value||DEF.hsr,acc2:+$('#cAcc').value||DEF.acc2});
+  Object.assign(cfg,{brand:$('#cBrand').value.trim()||DEF.brand,tag:$('#cTag').value.trim(),team:$('#cTeam').value.trim()||DEF.team,sub:$('#cSub').value.trim(),dt:$('#cDt').value.trim(),acc:$('#cC1').value,sec:$('#cC2').value,roster:$('#cRoster').value.trim()==ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n')?'':$('#cRoster').value,spr:+$('#cSpr').value||DEF.spr,hsr:+$('#cHsr').value||DEF.hsr,acc2:+$('#cAcc').value||DEF.acc2});
   const f=$('#cLogo').files[0];if(f){const rd=new FileReader();rd.onload=()=>{cfg.logo=rd.result;applied('Guardado.')};rd.readAsDataURL(f)}else applied('Guardado.')});
 $('#cReset').addEventListener('click',()=>{cfg={...DEF};fillCfg();applied('Valores de fábrica restaurados.')});
 function defs(){$('#defs').innerHTML=[['Distancia','Suma de la velocidad que mide el GPS por el tiempo de cada lectura. Es más precisa que unir puntos en el mapa.'],['Velocidad máxima','El valor más alto tras suavizar medio segundo, para que un salto de señal no cuente como récord.'],['Sprint','Al menos 1 segundo seguido sobre '+fmt(cfg.spr,1)+' km/h.'],['Alta intensidad','Metros recorridos sobre '+fmt(cfg.hsr,1)+' km/h.'],['Arranques y frenadas','Cambios de velocidad de al menos '+fmt(cfg.acc2,1)+' m/s² durante medio segundo.'],['Ritmo medio','Minutos por kilómetro recorrido.'],['Carga estimada (UA)','Índice simple: distancia ÷ 25 + metros de alta intensidad ÷ 4 + 2 por cada arranque o frenada. Sirve para comparar dentro del mismo equipo; se afinará con los datos del sensor de movimiento.'],['Mapa de calor','Tiempo pasado en cada cuadro de 2 × 2 metros de la cancha.']].map(r=>'<tr><td style="vertical-align:top">'+r[0]+'</td><td style="text-align:left;white-space:normal">'+esc(r[1])+'</td></tr>').join('')}
