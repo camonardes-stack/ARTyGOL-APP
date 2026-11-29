@@ -293,11 +293,13 @@ function simulate(seed,i,t0,t1,boost){
 const SESS=[{name:'Partido vs Deportivo Norte',date:'sáb 28 nov',dur:60,match:true,seed:3,boost:1.15,rival:'Deportivo Norte',half:1800,events:[
   {t:760,type:'gol',p:'Sebastián Ruiz',a:'Felipe Soto',msg:'Golazo',snap:1},{t:1630,type:'golr'},{t:1800,type:'ht'},{t:1800,type:'cambio',p:'Lucas Pérez',a:'Benjamín Lagos'},{t:1800,type:'cambio',p:'Joaquín Díaz',a:'Cristóbal Pino'},
   {t:1985,type:'ama',p:'Diego Fuentes'},{t:2400,type:'cambio',p:'Tomás Vera',a:'Agustín Reyes'},{t:2700,type:'cambio',p:'Martín Castro',a:'Nicolás Tapia'},{t:3060,type:'gol',p:'Vicente Muñoz',a:'Benjamín Lagos',msg:'Buen gol en equipo',snap:1},{t:3380,type:'nota',p:'Matías Rojas',msg:'Gran atajada'}]},{name:'Entrenamiento jueves',date:'jue 26 nov',dur:45,seed:2,boost:.9},{name:'Entrenamiento martes',date:'mar 24 nov',dur:40,seed:1,boost:.8}];
+function teamOf(i){const r=liveRoster()[i];return r?{name:r[1],num:r[0],pos:r[2]||ROSTER[i][1]}:{name:ROSTER[i][0],num:ROSTER[i][4],pos:ROSTER[i][1]}}
 function build(s){
   if(s.players)return s;const D=s.dur*60;
   s.players=ROSTER.map((_,i)=>{let a=0,b=D;
     if(s.match){if(SUBS[i])a=SUBS[i][1]*60;const out=Object.entries(SUBS).find(e=>e[1][0]==i);if(out)b=out[1][1]*60}
-    return analyze(simulate(s.seed,i,a,b,s.boost))});
+    return analyze(Object.assign(simulate(s.seed,i,a,b,s.boost),teamOf(i)))});
+  if(s.events){s.ev0=s.ev0||s.events;const nm=n=>{const k=ROSTER.findIndex(r=>r[0]==n);return k>=0?teamOf(k).name:n};s.events=s.ev0.map(e=>Object.assign({},e,e.p?{p:nm(e.p)}:{},e.a?{a:nm(e.a)}:{}))}
   (s.events||[]).filter(e=>e.snap).forEach(e=>{const p=s.players.find(q=>q.name==e.p);if(!p||!p.sprints.length)return;let b=p.sprints[0];for(const q of p.sprints)if(Math.abs(p.raw.t[q.i1]-e.t)<Math.abs(p.raw.t[b.i1]-e.t))b=q;e.t=e.at=Math.round(p.raw.t[b.i1]+1.5)});
   return s;
 }
@@ -441,11 +443,11 @@ function ranking(){
 /* ---------- jugador (todas las sesiones) ---------- */
 let jSel=6;
 function jugador(){
-  const roster=ROSTER.map(r=>r[0]);if(jSel>=roster.length)jSel=0;
-  $('#pick2').innerHTML=roster.map((n,i)=>'<option value="'+i+'"'+(i==jSel?' selected':'')+'>'+ROSTER[i][4]+' · '+esc(n)+'</option>').join('');
+  const roster=ROSTER.map((_,i)=>teamOf(i).name);if(jSel>=roster.length)jSel=0;
+  $('#pick2').innerHTML=roster.map((n,i)=>'<option value="'+i+'"'+(i==jSel?' selected':'')+'>'+esc(teamOf(i).num)+' · '+esc(n)+'</option>').join('');
   const hist=SESS.filter(s=>!s.imported).map(s=>({s,p:build(s).players.find(q=>q.name==roster[jSel])})).filter(h=>h.p);
   const best=(f)=>hist.reduce((a,b)=>f(b.p)>f(a.p)?b:a);
-  $('#jTitle').textContent=roster[jSel]+' · '+ROSTER[jSel][1];
+  $('#jTitle').textContent=roster[jSel]+' · '+teamOf(jSel).pos;
   const bd=best(p=>p.dist),bv=best(p=>p.vmax),bs=best(p=>p.sprints.length),bl=best(p=>p.load);
   $('#jBest').innerHTML=[['dist','Mejor distancia',fmt(bd.p.dist/1000,2)+' km',bd.s.date],['speed','Récord de velocidad',fmt(bv.p.vmax*3.6,1)+' km/h',bv.s.date],['bolt','Más sprints',bs.p.sprints.length,bs.s.date],['load','Mayor carga',bl.p.load+' UA',bl.s.date]].map(k=>'<div class="kpi">'+ic(k[0])+'<small>'+k[1]+'</small><b>'+k[2]+'</b><em>'+k[3]+'</em></div>').join('');
   const mx=Math.max(...hist.map(h=>h.p.dist));
@@ -570,7 +572,7 @@ async function runPod(pod,sim){
     msg('Pod '+inf.id+' · batería '+inf.bat+'% · bajando '+fmt(s.n/1024)+' KB…');
     const buf=await pull(pod,s,(g,n,bps)=>{$('#pbI').style.width=(g/n*100)+'%';msg('Pod '+inf.id+' · '+fmt(g/1024)+' de '+fmt(n/1024)+' KB · '+fmt(bps/1024)+' KB/s')});
     const d=decodeSession(buf),hex=d.pod.toString(16).toUpperCase(),k=sim?pod.k:-1;
-    const p=analyze(Object.assign(d,{name:podMap[hex]||(k>=0?ROSTER[k][0]:'Pod '+hex),pos:k>=0?ROSTER[k][1]:'Jugador',num:k>=0?ROSTER[k][4]:0,podHex:hex}));
+    const p=analyze(Object.assign(d,{name:podMap[hex]||(k>=0?teamOf(k).name:'Pod '+hex),pos:k>=0?teamOf(k).pos:'Jugador',num:k>=0?teamOf(k).num:0,podHex:hex}));
     const j=dl.findIndex(q=>q.podHex==hex);j>=0?dl[j]=p:dl.push(p);
     msg('Pod '+inf.id+' listo: '+fmt(buf.length/1024)+' KB verificados. Conecta el siguiente o abre la sesión.');$('#pbI').style.width='100%';dlRender();
   }catch(e){msg(e.name=='NotFoundError'?'No se eligió ningún pod.':'No se pudo descargar: '+(e.message||e))}
@@ -795,7 +797,7 @@ $('#fbMic').addEventListener('click',()=>{if(!DICT)return;if(dictOn){DICT.stop()
 /* ---------- ajustes ---------- */
 function fillCfg(){$('#cBrand').value=cfg.brand;$('#cTag').value=cfg.tag;$('#cTeam').value=cfg.team;$('#cC1').value=cfg.acc;$('#cC2').value=cfg.sec;$('#cRoster').value=cfg.roster||ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n');$('#cSpr').value=cfg.spr;$('#cHsr').value=cfg.hsr;$('#cAcc').value=cfg.acc2}
 const save=()=>{try{localStorage.setItem('artygol-cfg',JSON.stringify(cfg))}catch(e){}};
-const applied=msg=>{save();brand();recompute();render();$('#cMsg').textContent=msg};
+const applied=msg=>{save();SESS.forEach(x=>{if(!x.imported)x.players=null});brand();recompute();render();$('#cMsg').textContent=msg};
 $('#cfg').addEventListener('submit',e=>{e.preventDefault();
   Object.assign(cfg,{brand:$('#cBrand').value.trim()||DEF.brand,tag:$('#cTag').value.trim(),team:$('#cTeam').value.trim()||DEF.team,acc:$('#cC1').value,sec:$('#cC2').value,roster:$('#cRoster').value.trim()==ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n')?'':$('#cRoster').value,spr:+$('#cSpr').value||DEF.spr,hsr:+$('#cHsr').value||DEF.hsr,acc2:+$('#cAcc').value||DEF.acc2});
   const f=$('#cLogo').files[0];if(f){const rd=new FileReader();rd.onload=()=>{cfg.logo=rd.result;applied('Guardado.')};rd.readAsDataURL(f)}else applied('Guardado.')});
