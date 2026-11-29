@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARTYGOL · Rendimiento</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0c0a">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vestuario de noche, directo; el cuerpo técnico lee rápido después del partido.
+   IDEA: el pod GPS en el chaleco negro: pantalla negra, líneas de cancha y datos en verde neón.
+   PICTURE: la cancha oscura con el mapa de calor brillando en verde, arriba de todo.
+   COLOUR and TYPE: negro carbón, verde neón de la marca (configurable), blanco para cifras; Barlow Condensed + Inter.
+   LAYOUT: app de celular: cabecera de marca, tarjetas, barra de pestañas abajo; en pantallas anchas, dos columnas. */
+:root{color-scheme:dark;--bg:#0a0c0a;--card:#111511;--card2:#161b16;--ink:#eef5ea;--mut:#93a38e;--rule:#253025;--acc:#b6ff2e;--accd:color-mix(in srgb,var(--acc) 38%,transparent);--pitch:#0d170e;
+--z1:#1f3a14;--z2:#2f6b18;--z3:#4fa61e;--z4:#8fe02a;--z5:#dcff8a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3,.num,.kpi b,.big{font-family:"Barlow Condensed",Inter,sans-serif}
+h2{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance;font-weight:700}
+h3{font-size:22px;margin:0 0 10px;font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(3vw,14px)}
+.fig{position:relative;min-height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;color:var(--acc)}
+header .wrap{display:flex;align-items:center;gap:12px;padding-top:16px;padding-bottom:12px}
+.logo{width:46px;height:54px;flex:none;color:var(--acc)}.logo img{width:100%;height:100%;object-fit:contain}
+.brand b{display:block;font:800 34px/0.95 "Barlow Condensed";color:var(--acc);letter-spacing:.5px}.brand small{color:var(--mut);font-size:13px}
+.team{margin-left:auto;text-align:right;font-size:14px;color:var(--mut)}.team strong{display:block;color:var(--ink);font-size:15px}
+.card{background:var(--card);border:1px solid var(--accd);border-radius:14px;padding:clamp(12px,2vw,18px);margin-bottom:14px}
+.head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.chip{border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.view{display:none}.view.on{display:block}
+.dash{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.dash{grid-template-columns:minmax(0,1fr)}}
+.k4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--accd);border-radius:14px;padding:14px;text-align:center}
+.kpi svg{width:30px;height:30px;color:var(--acc)}.kpi small{display:block;color:var(--mut);font-size:13px}.kpi b{display:block;font-size:clamp(34px,6vw,46px);line-height:1;white-space:nowrap;margin:4px 0}.kpi em{font-style:normal;font-size:13px;color:var(--mut)}
+.k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--accd);border-radius:14px;padding:12px;margin-bottom:14px}
+.k3 div{display:flex;gap:8px;align-items:center}.k3 svg{width:22px;height:22px;color:var(--acc);flex:none}.k3 small{display:block;color:var(--mut);font-size:12px;line-height:1.2}.k3 b{font:700 20px/1.1 "Barlow Condensed";white-space:nowrap}
+.pitch{display:block;width:100%;height:auto;border-radius:8px}
+.ramp{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-top:8px}.ramp i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--z1),var(--z3),var(--acc),var(--hi))}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card2);border:1px solid var(--rule);border-radius:10px;min-height:44px;padding:8px 12px}
+button{cursor:pointer;font-weight:600}button.pri{background:var(--acc);color:#0a0c0a;border-color:var(--acc)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden;flex-wrap:wrap}.seg button{border:0;border-radius:0;background:transparent;min-height:40px}.seg button[aria-pressed=true]{background:var(--acc);color:#0a0c0a}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 0 10px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.rows{display:grid;gap:8px}.row{display:grid;grid-template-columns:minmax(80px,130px) minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px}
+.track{display:flex;gap:2px;height:20px}.track span{height:100%}.track span:first-child{border-radius:4px 0 0 4px}.track span:last-child{border-radius:0 4px 4px 0}.track span:only-child{border-radius:4px}
+.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cols{display:flex;align-items:flex-end;gap:4px;height:130px;border-bottom:1px solid var(--rule)}.cols div{flex:1;background:var(--acc);border-radius:4px 4px 0 0;opacity:.85}
+.colx{display:flex;gap:4px;font-size:12px;color:var(--mut)}.colx span{flex:1;text-align:center}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut)}th[data-k]{cursor:pointer}td{font-variant-numeric:tabular-nums}tbody tr[data-p]{cursor:pointer}tbody tr[data-p]:hover{background:var(--card2)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:5px 9px;border-radius:6px;white-space:nowrap;display:none;z-index:2}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;gap:6px}.tot svg{width:28px;height:28px;color:var(--acc)}.tot small{display:block;color:var(--acc);font-size:12px;font-weight:600}.tot b{font:700 clamp(24px,5vw,34px)/1.1 "Barlow Condensed";white-space:nowrap}
+.rk{display:grid;grid-template-columns:38px 42px minmax(0,1fr) auto 104px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--accd);border-radius:12px;padding:8px 10px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left;font-weight:400}
+.rk:hover{background:var(--card2)}.rk .pos{font:700 20px "Barlow Condensed";color:var(--mut)}.rk .dor{width:40px;height:40px;border-radius:50%;background:var(--shirt);color:var(--shirt2);border:2px solid var(--acc);display:grid;place-items:center;font:700 18px "Barlow Condensed"}
+.rk .nm b{display:block;font-size:16px}.rk .nm small{color:var(--acc);font-size:12px}.rk .val{text-align:right}.rk .val b{font:700 22px "Barlow Condensed";white-space:nowrap}.rk .val small{display:block;color:var(--mut);font-size:12px;white-space:nowrap}.rk svg.mini{width:104px;height:66px;border-radius:6px}
+@media(max-width:560px){.rk{grid-template-columns:28px 36px minmax(0,1fr) auto}.rk svg.mini{display:none}.rk .dor{width:34px;height:34px}}
+.sess{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.sess button{text-align:left;background:var(--card);border:1px solid var(--accd);border-radius:14px;padding:14px;font-weight:400;display:grid;gap:4px}.sess button[aria-current]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.sess b{font:700 22px/1.1 "Barlow Condensed"}.sess small{color:var(--mut)}
+form.cfg{display:grid;gap:14px;max-width:560px}form.cfg label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.flow div{background:var(--card2);border-radius:12px;padding:14px;font-size:15px}.flow b{font:700 22px "Barlow Condensed";display:block;color:var(--acc)}
+.win{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin-top:8px}
+input[type=range]{padding:0;background:none;border:0;accent-color:var(--acc);width:100%;min-height:24px}
+textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,monospace}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.note{color:var(--mut);font-size:13px;margin:4px 0 0}
+.pbar{height:10px;border-radius:5px;background:var(--card2);overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#070907;border-top:1px solid var(--rule);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs a{flex:1;max-width:160px;display:grid;justify-items:center;gap:2px;padding:9px 4px 8px;color:var(--mut);text-decoration:none;font-size:12px;font-weight:600;min-height:60px;border-top:3px solid transparent}
+nav.tabs a svg{width:24px;height:24px}nav.tabs a[aria-current]{color:var(--acc);border-color:var(--acc)}
+.ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px}.ev button{min-height:60px}
+.grid-p{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}.grid-p button{min-height:58px;padding:4px;display:grid;justify-items:center;font-size:12px;font-weight:500}.grid-p b{font:700 22px/1 "Barlow Condensed"}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;gap:10px}.score>b{font:800 clamp(44px,10vw,68px)/1 "Barlow Condensed"}.score h3{margin:0}
+.clock{font:700 38px/1.1 "Barlow Condensed";color:var(--acc);text-align:center}
+.tl{display:grid;gap:6px;margin-top:10px}.tl>div{display:grid;grid-template-columns:44px 26px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card2);border-radius:10px;padding:6px 10px}.tl b{font-size:20px}
+.tag{display:inline-block;background:var(--acc);color:#0a0c0a;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:8px;white-space:nowrap}
+.goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}.goal{background:var(--card2);border-radius:12px;padding:12px}.goal .pitch{margin:8px 0}.goal b{font-size:20px}
+ul.conc{margin:10px 0;padding-left:20px}
+[data-locked]>:not(.lockmsg){display:none!important}.lockmsg{display:none}[data-locked]>.lockmsg{display:block}.lockmsg{border:1px dashed var(--accd);border-radius:14px;padding:16px;margin-bottom:14px}.lockmsg b{color:var(--acc)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.plans button{text-align:left;font-weight:400;display:grid;gap:6px;align-content:start;padding:14px;border-radius:14px;background:var(--card2)}.plans button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.plans b{font:700 24px/1 "Barlow Condensed";color:var(--acc)}.plans ul{margin:0;padding-left:18px;font-size:14px}ul.conc li{margin:4px 0}
+@media(max-width:600px){table{font-size:13px}.brand b{font-size:28px}.team{display:none}.k3 b{font-size:17px}.row{grid-template-columns:78px minmax(0,1fr) 54px}}
+@media(prefers-reduced-motion:no-preference){.track span,.cols div{transition:width .4s,height .4s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo" id="logo"></div>
+  <div class="brand"><b id="bName">ARTYGOL</b><small id="bTag">GPS Football Tracker</small></div>
+  <div class="team"><strong id="tName">Club</strong><span id="tSess"></span></div>
+</div></header>
+
+<main class="wrap">
+<!-- DASHBOARD -->
+<section class="view" id="v-dashboard">
+  <div class="card head"><strong id="dTitle">Dashboard</strong><span class="chip" id="dChip">Datos de ejemplo</span></div>
+  <div class="bar"><select id="pick" aria-label="Jugador"></select><span class="note" id="pinfo"></span></div>
+  <div class="dash">
+    <div>
+      <div class="card">
+        <div class="head"><h3 id="mapTitle">Mapa de calor</h3>
+          <div class="seg" id="mode"><button data-m="heat" aria-pressed="true">Calor</button><button data-m="track" aria-pressed="false">Recorrido</button><button data-m="sprint" aria-pressed="false">Sprints</button></div></div>
+        <svg class="pitch" id="pitch" role="img" aria-label="Cancha con los datos del jugador"></svg>
+        <div class="ramp" id="ramp"><span>Baja</span><i></i><span>Alta</span></div>
+        <div class="win"><span>Desde <b id="w0l">0'</b></span><div><input type="range" id="w0" min="0" max="60" value="0" aria-label="Desde minuto"><input type="range" id="w1" min="0" max="60" value="60" aria-label="Hasta minuto"></div><span>hasta <b id="w1l">60'</b></span></div>
+        <p class="note">El ataque va hacia la derecha. Con datos reales, la cancha se ajusta sola a las posiciones registradas.</p>
+      </div>
+    </div>
+    <div>
+      <div class="k4" id="k4"></div>
+      <div class="k3" id="k3"></div>
+      <div class="card"><h3>Tiempo en cada zona de velocidad</h3><div class="rows" id="pZones"></div></div>
+    </div>
+  </div>
+  <div class="card"><h3>Así llegan los datos del pod</h3><p class="note" id="rawNote"></p><div class="scroll"><table id="raw"></table></div></div>
+  <div class="card"><h3>Velocidad durante la sesión</h3><div class="fig" id="spdFig"><svg id="spd"></svg><div class="tip" id="tip"></div></div></div>
+  <div class="card" id="fbCard" data-tier="pro"><div class="lockmsg"></div><h3 id="fbTitle">Mensaje del DT</h3>
+    <p id="fbRead"></p>
+    <label class="note" for="fbTxt">Qué mejorar (dicta o escribe)</label>
+    <textarea id="fbTxt" style="font:16px/1.5 Inter,sans-serif;margin-top:4px" placeholder="Ej.: Estuviste muy abierto por la derecha; en el próximo partido cierra más hacia el centro cuando atacan."></textarea>
+    <div class="bar"><button id="fbMic" hidden>Dictar mensaje</button><button class="pri" id="fbCopy">Copiar mensaje para el jugador</button></div>
+    <p class="note">Objetivos para el próximo partido</p><div class="chips" id="fbGoals"></div>
+    <p class="note" id="fbMsg" role="status"></p></div>
+  <div class="dash">
+    <div class="card"><h3>Sprints</h3><div class="scroll"><table id="sprints"></table></div></div>
+    <div class="card"><h3>Metros por bloque de 5 minutos</h3><div class="cols" id="blocks"></div><div class="colx" id="blocksX"></div></div>
+  </div>
+</section>
+
+<!-- EN VIVO -->
+<section class="view" id="v-envivo" data-tier="equipo"><div class="lockmsg"></div>
+  <div class="card"><div class="score"><h3 id="lvUs"></h3><b id="lvScore">0 – 0</b><input id="lvRival" aria-label="Nombre del rival" style="text-align:center"></div>
+    <div class="clock" id="lvClock">0:00</div>
+    <div class="bar" style="justify-content:center"><button class="pri" id="lvStart">Iniciar reloj</button><button id="lvMin">Ajustar minuto</button><button id="lvNew">Nuevo partido</button></div></div>
+  <div class="ev" id="lvBtns"><button class="pri" data-e="gol">Gol nuestro</button><button data-e="golr">Gol rival</button><button data-e="nota">Destacar jugada</button><button data-e="ama">Tarjeta amarilla</button><button data-e="roja">Tarjeta roja</button><button data-e="cambio">Cambio</button><button data-e="ht">Empieza 2º tiempo</button></div>
+  <div class="card" id="lvFlow" hidden></div>
+  <div class="card"><h3>Línea de tiempo</h3><div class="tl" id="lvTl"></div></div>
+  <p class="note">Pensado para el DT en la banda. Los eventos quedan guardados en este celular y, al descargar los pods, se unen a la sesión y se cruzan con los datos del GPS.</p>
+</section>
+
+<!-- SESIONES -->
+<section class="view" id="v-sesiones">
+  <h2>Sesiones</h2>
+  <p class="note">Toca una sesión para abrirla en el Dashboard y en el Ranking. Las tres primeras son de ejemplo.</p>
+  <div class="sess" id="sessList" style="margin:14px 0 22px"></div>
+  <div class="card">
+    <h3>Descargar los pods por Bluetooth</h3>
+    <p>Al terminar, con los pods en la base de carga, conéctalos uno a uno. La app baja la sesión, revisa que llegó completa y la asigna al jugador de ese chaleco. La app recuerda qué pod es de quién.</p>
+    <div class="bar"><button class="pri" id="bleGo">Conectar pod por Bluetooth</button><button id="simGo">Probar con pod simulado</button></div>
+    <p class="note" id="bleNote"></p>
+    <div id="bleProg" hidden><div class="pbar"><i id="pbI"></i></div><p class="note" id="bleMsg" role="status"></p></div>
+    <div class="rows" id="dlList" style="margin:10px 0"></div>
+    <div class="bar"><button class="pri" id="dlDone" hidden>Ver sesión descargada</button></div>
+  </div>
+  <div class="card">
+    <h3>Cargar archivos</h3>
+    <p class="note">Sube archivos .bin del pod (por cable USB-C), o exportaciones de otros GPS en formato GPX, TCX o CSV.</p>
+    <form class="cfg" id="imp">
+      <label>Nombre de la sesión<input id="impName" value="Prueba de campo" autocomplete="off"></label>
+      <label>Archivos de los pods (uno por jugador)<input type="file" id="impFile" accept=".csv,.bin,.gpx,.tcx,.txt,text/csv,application/octet-stream,application/gpx+xml" multiple></label>
+      <label>…o pega el contenido de un CSV<textarea id="impText" placeholder="t_ms,lat,lon,speed_kmh,sats,hdop"></textarea></label>
+      <div class="bar"><button class="pri" type="submit">Analizar sesión</button><button type="button" id="sample">Copiar CSV de ejemplo</button></div>
+      <p class="note" id="impMsg" role="status"></p>
+    </form>
+    <details><summary>Formato del archivo que grabará cada pod</summary>
+      <p>Una línea por lectura, 10 por segundo. Obligatorias: <code>t_ms</code> (milisegundos desde el inicio), <code>lat</code>, <code>lon</code>, <code>speed_kmh</code> (velocidad que mide el GPS). Opcionales: <code>sats</code> y <code>hdop</code> (calidad de señal). El nombre del archivo se usa como nombre del jugador.</p>
+      <pre>t_ms,lat,lon,speed_kmh,sats,hdop
+0,-33.0000123,-71.0000456,3.2,14,0.8
+100,-33.0000125,-71.0000449,3.4,14,0.8</pre></details>
+  </div>
+</section>
+
+<!-- RANKING -->
+<section class="view" id="v-ranking">
+  <h2 id="rkTitle">Ranking del equipo</h2>
+  <p class="note" id="rkSub"></p>
+  <div class="card" id="sum" hidden style="margin-top:12px"></div>
+  <div class="card tot" id="tot" style="margin-top:12px"></div>
+  <div class="bar"><div class="seg" id="rkBy"></div></div>
+  <div id="rkList"></div>
+  <div class="card" id="fmCard" data-tier="pro"><div class="lockmsg"></div><div class="head"><h3>Formación real vs. planificada</h3><div class="seg" id="fmHalf"><button data-h="all" aria-pressed="true">Todo</button><button data-h="1" aria-pressed="false">1er tiempo</button><button data-h="2" aria-pressed="false">2º tiempo</button></div></div>
+    <div class="bar"><label class="note">Plan del DT <select id="fmPlan" aria-label="Formación planificada"></select></label><button id="fmMirror">Invertir dirección de ataque</button></div>
+    <svg class="pitch" id="fm" role="img" aria-label="Posición planificada y posición real de cada jugador"></svg>
+    <div class="legend"><span><i style="background:var(--shirt);border:2px solid var(--acc)"></i>Donde más estuvo cada jugador (GPS)</span><span><i style="border:2px dashed var(--mut)"></i>Puesto planificado (arrástralo para ajustarlo)</span></div>
+    <h3 style="margin-top:12px">Qué nos dice</h3><ul class="conc" id="fmConc"></ul>
+    <div class="scroll"><table id="fmTable"></table></div></div>
+  <div class="card"><h3>Distancia por zona de velocidad</h3><div class="legend" id="zoneLegend"></div><div class="rows" id="teamRows"></div></div>
+  <div class="card"><h3>Tabla completa</h3><div class="scroll"><table id="teamTable"></table></div></div>
+</section>
+
+<!-- JUGADOR -->
+<section class="view" id="v-jugador">
+  <div class="bar"><select id="pick2" aria-label="Jugador"></select></div>
+  <h2 id="jTitle">Jugador</h2>
+  <p class="note">Evolución en todas las sesiones guardadas.</p>
+  <div class="k4" id="jBest" style="margin-top:12px"></div>
+  <div class="card"><h3>Distancia por sesión</h3><div class="rows" id="jRows"></div></div>
+  <div class="card"><h3>Detalle</h3><div class="scroll"><table id="jTable"></table></div></div>
+</section>
+
+<!-- AJUSTES -->
+<section class="view" id="v-ajustes">
+  <h2>Ajustes y marca</h2>
+  <div class="card"><h3>Plan</h3><p class="note">Para la demo puedes cambiar de plan aquí y ver qué se habilita en cada uno. Los precios están por definir.</p><div class="plans" id="plans"></div></div>
+  <p>Todo lo que cambies se aplica al instante y queda guardado en este navegador. Así cada club o marca puede tener su propia versión.</p>
+  <div class="card"><form class="cfg" id="cfg">
+    <div id="brandBox" data-tier="equipo" style="display:grid;gap:14px"><div class="lockmsg"></div>
+    <label>Nombre de la marca<input id="cBrand" autocomplete="off"></label>
+    <label>Frase bajo la marca<input id="cTag" autocomplete="off"></label>
+    <label>Nombre del equipo<input id="cTeam" autocomplete="off"></label>
+    <div class="bar"><label>Color principal de la camiseta<input type="color" id="cC1"></label><label>Color de los números<input type="color" id="cC2"></label></div>
+    <div class="chips" id="cPre"></div>
+    <p class="note">Los gráficos, el mapa de calor y los dorsales toman estos colores. Si la camiseta es muy oscura, la app aclara el tono de los gráficos para que se lean sobre el fondo negro.</p>
+    <label>Plantel (una línea por jugador: dorsal, nombre, puesto)<textarea id="cRoster"></textarea></label>
+    </div>
+    <label>Logo (PNG o SVG, opcional)<input type="file" id="cLogo" accept="image/*"></label>
+    <label>Umbral de sprint (km/h)<input type="number" id="cSpr" min="15" max="35" step="0.1"></label>
+    <label>Umbral de alta intensidad (km/h)<input type="number" id="cHsr" min="12" max="30" step="0.1"></label>
+    <label>Aceleración que cuenta como arranque (m/s²)<input type="number" id="cAcc" min="1.5" max="5" step="0.1"></label>
+    <div class="bar"><button class="pri" type="submit">Guardar</button><button type="button" id="cReset">Valores de fábrica</button></div>
+    <p class="note" id="cMsg" role="status"></p>
+  </form></div>
+  <div class="card">
+    <h3>Del pod al dashboard</h3>
+    <div class="flow">
+      <div><b>1 · Graba</b>El pod en la espalda lee posición y velocidad 10 veces por segundo, y el sensor de movimiento mide arranques y frenadas. Todo queda en su memoria: no hace falta celular en la cancha.</div>
+      <div><b>2 · Descarga</b>Al terminar, los 15 pods van a la base de carga. La app los baja por Bluetooth (unos 2 MB por partido cada uno). Plan B: cable USB-C.</div>
+      <div><b>3 · Analiza</b>La app calcula distancia, velocidad máxima, sprints, aceleraciones, zonas, carga y mapa de calor. Funciona sin internet.</div>
+      <div><b>4 · Comparte</b>Con internet, la sesión sube a la nube del club. El cuerpo técnico la ve desde cualquier celular o computador, y cada club solo ve sus datos.</div>
+    </div>
+  </div>
+  <div class="card"><h3>Cómo se calcula cada número</h3><table><tbody id="defs"></tbody></table></div>
+</section>
+</main>
+
+<nav class="tabs" id="nav"></nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=0)=>Number(n).toLocaleString('es',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const I={dist:'M5 19h.01M19 5h.01M7 18c7 0 3-12 10-12',speed:'M4 17a8 8 0 1 1 16 0M12 17l4-5',bolt:'M13 3L5 14h6l-1 7 8-11h-6z',acc:'M4 18l6-6 4 4 6-8M15 8h5v5',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2',pace:'M3 12h4l3-7 4 14 3-7h4',load:'M4 16a8 8 0 0 1 16 0M12 16l3-4M12 5v2M5 9l1.5 1M19 9l-1.5 1',run:'M14 4h.01M9 20l3-6 3 2 1 4M6 12l4-4 4 1 2 3h3',
+ dash:'M3 11l9-7 9 7M5 9.5V20h14V9.5',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',rank:'M6 20V11M12 20V4M18 20v-6',user:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 8 0 0 1 16 0',ball:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z',swap:'M4 8h14l-3-3M20 16H6l3 3',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',gear:'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'};
+const ic=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+I[k]+'"/></svg>';
+const LOGO='<svg viewBox="0 0 48 56" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M24 3C13 3 5 11 5 21c0 13 19 32 19 32s19-19 19-32C43 11 35 3 24 3z"/><circle cx="24" cy="21" r="10"/><circle cx="24" cy="21" r="3.5" fill="currentColor"/><path d="M24 6v7M24 29v7M9 21h7M32 21h7"/></svg>';
+const DEF={brand:'ARTYGOL',tag:'GPS Football Tracker',team:'Club Deportivo Local',acc:'#b6ff2e',sec:'#0a0c0a',tier:'pro',roster:'',planName:'4-3-3',plan:null,logo:'',spr:25.2,hsr:19.8,acc2:3};
+let cfg={...DEF};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('artygol-cfg')||'{}'))}catch(e){}
+
+/* ---------- datos simulados: se reemplazan por los de los pods ---------- */
+const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const LAT0=-33,LON0=-71,COS=Math.cos(LAT0*Math.PI/180),M=111320,L=100,W=64;
+const ROSTER=[['Matías Rojas','Arquero',6,32,1],['Diego Fuentes','Defensa',24,10,4],['Tomás Vera','Defensa',20,26,2],['Bruno Silva','Defensa',20,40,3],['Ignacio Mora','Defensa',24,54,6],['Lucas Pérez','Volante',44,18,8],['Felipe Soto','Volante',40,32,5],['Joaquín Díaz','Volante',44,46,10],['Martín Castro','Delantero',64,12,7],['Sebastián Ruiz','Delantero',68,32,9],['Vicente Muñoz','Delantero',64,52,11],
+ ['Benjamín Lagos','Volante',44,18,14],['Cristóbal Pino','Volante',44,46,16],['Agustín Reyes','Defensa',20,26,13],['Nicolás Tapia','Delantero',64,12,17]];
+const SUBS={11:[5,30],12:[7,30],13:[2,40],14:[8,45]}; // suplente: [reemplaza a, minuto]
+const ROLE={Arquero:{w:[.5,.42,.07,.01,0],r:6,k:.12},Defensa:{w:[.22,.45,.23,.07,.03],r:12,k:.45},Volante:{w:[.14,.42,.3,.1,.04],r:16,k:.6},Delantero:{w:[.22,.42,.22,.09,.05],r:14,k:.5}};
+const SP=[.4,1.5,3.3,4.9,7.6];
+const ball=(t,s)=>[50+30*Math.sin(t/97+s)+12*Math.sin(t/23+s*2),32+14*Math.sin(t/61+1+s)];
+function simulate(seed,i,t0,t1,boost){
+  const [name,pos,hx,hy,num]=ROSTER[i],R=ROLE[pos],r=rng(seed*1000+i*77),dt=.1,N=Math.round((t1-t0)/dt);
+  const T=new Float64Array(N),LA=new Float64Array(N),LO=new Float64Array(N),S=new Float64Array(N);
+  const pf=.9+r()*.14,alim=2.9+r()*1.2;let x=hx,y=hy,vx=0,vy=0,st=1,stT=0,tx=x,ty=y,ds=1.5,nx=0,ny=0;
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),w=R.w.map((p,j)=>j>=3?p*boost:p),ws=w.reduce((a,b)=>a+b);
+  const home=t=>{const[bx,by]=ball(t,seed);return[cl(hx+(bx-50)*R.k+(r()-.5)*R.r*2,1,L-1),cl(hy+(by-32)*R.k*.6+(r()-.5)*R.r,1,W-1)]};
+  for(let k=0;k<N;k++){
+    const t=t0+k*dt;
+    if(stT<=0){let u=r()*ws,c=0;st=0;for(let j=0;j<5;j++){c+=w[j];if(u<c){st=j;break}}
+      stT=st==4?2+r()*2.5:st==3?3+r()*4:6+r()*14;ds=SP[st]*(.9+r()*.2)*(st==4?pf:1);
+      if(st>=3){const[a2,b2]=home(t);const a=Math.atan2(b2-y,a2-x)+(r()-.5)*1.6,d=ds*stT+3;tx=cl(x+Math.cos(a)*d,1,L-1);ty=cl(y+Math.sin(a)*d,1,W-1)}else[tx,ty]=home(t)}
+    stT-=dt;
+    let dx=tx-x,dy=ty-y,dd=Math.hypot(dx,dy);
+    if(dd<1&&st<3){[tx,ty]=home(t);dx=tx-x;dy=ty-y;dd=Math.hypot(dx,dy)}
+    const want=dd<.8?0:ds,dvx=dd?dx/dd*want:0,dvy=dd?dy/dd*want:0;
+    let ax=(dvx-vx)/dt,ay=(dvy-vy)/dt;const am=Math.hypot(ax,ay),lim=Math.hypot(dvx,dvy)<Math.hypot(vx,vy)-.3?alim+.8:st==4?alim:Math.min(alim,2.7);
+    if(am>lim){ax*=lim/am;ay*=lim/am}
+    vx+=ax*dt;vy+=ay*dt;x=cl(x+vx*dt,.3,L-.3);y=cl(y+vy*dt,.3,W-.3);
+    nx=nx*.98+(r()-.5)*.06;ny=ny*.98+(r()-.5)*.06;
+    T[k]=t;LA[k]=LAT0+(y+ny)/M;LO[k]=LON0+(x+nx)/(M*COS);S[k]=Math.max(0,Math.hypot(vx,vy)+(r()-.5)*.12);
+  }
+  return{name,pos,num,raw:{t:T,lat:LA,lon:LO,spd:S},pitch:{lat0:LAT0,lon0:LON0,ang:0,x0:0,y0:0,L,W}};
+}
+const SESS=[{name:'Partido vs Deportivo Norte',date:'sáb 28 nov',dur:60,match:true,seed:3,boost:1.15,rival:'Deportivo Norte',half:1800,events:[
+  {t:760,type:'gol',p:'Sebastián Ruiz',a:'Felipe Soto',msg:'Golazo',snap:1},{t:1630,type:'golr'},{t:1800,type:'ht'},{t:1800,type:'cambio',p:'Lucas Pérez',a:'Benjamín Lagos'},{t:1800,type:'cambio',p:'Joaquín Díaz',a:'Cristóbal Pino'},
+  {t:1985,type:'ama',p:'Diego Fuentes'},{t:2400,type:'cambio',p:'Tomás Vera',a:'Agustín Reyes'},{t:2700,type:'cambio',p:'Martín Castro',a:'Nicolás Tapia'},{t:3060,type:'gol',p:'Vicente Muñoz',a:'Benjamín Lagos',msg:'Buen gol en equipo',snap:1},{t:3380,type:'nota',p:'Matías Rojas',msg:'Gran atajada'}]},{name:'Entrenamiento jueves',date:'jue 26 nov',dur:45,seed:2,boost:.9},{name:'Entrenamiento martes',date:'mar 24 nov',dur:40,seed:1,boost:.8}];
+function build(s){
+  if(s.players)return s;const D=s.dur*60;
+  s.players=ROSTER.map((_,i)=>{let a=0,b=D;
+    if(s.match){if(SUBS[i])a=SUBS[i][1]*60;const out=Object.entries(SUBS).find(e=>e[1][0]==i);if(out)b=out[1][1]*60}
+    return analyze(simulate(s.seed,i,a,b,s.boost))});
+  (s.events||[]).filter(e=>e.snap).forEach(e=>{const p=s.players.find(q=>q.name==e.p);if(!p||!p.sprints.length)return;let b=p.sprints[0];for(const q of p.sprints)if(Math.abs(p.raw.t[q.i1]-e.t)<Math.abs(p.raw.t[b.i1]-e.t))b=q;e.t=e.at=Math.round(p.raw.t[b.i1]+1.5)});
+  return s;
+}
+
+/* ---------- análisis: lo mismo se aplica a los datos reales ---------- */
+function fitPitch(raw){
+  const n=raw.t.length,lat0=raw.lat[0],lon0=raw.lon[0],c=Math.cos(lat0*Math.PI/180);let me=0,mn=0;
+  const E=new Float64Array(n),Nn=new Float64Array(n);
+  for(let i=0;i<n;i++){E[i]=(raw.lon[i]-lon0)*M*c;Nn[i]=(raw.lat[i]-lat0)*M;me+=E[i];mn+=Nn[i]}
+  me/=n;mn/=n;let a=0,b=0,d=0;for(let i=0;i<n;i++){const e=E[i]-me,q=Nn[i]-mn;a+=e*e;b+=e*q;d+=q*q}
+  const ang=.5*Math.atan2(2*b,a-d),ca=Math.cos(-ang),sa=Math.sin(-ang);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(let i=0;i<n;i++){const x=E[i]*ca-Nn[i]*sa,y=E[i]*sa+Nn[i]*ca;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  return{lat0,lon0,ang,x0:x0-2,y0:y0-2,L:Math.max(20,x1-x0+4),W:Math.max(15,y1-y0+4)};
+}
+const ZN=['Caminar','Trotar','Correr','Alta intensidad','Sprint'];
+function analyze(p){
+  const{raw,pitch:P}=p,n=raw.t.length,c=Math.cos(P.lat0*Math.PI/180),ca=Math.cos(-P.ang),sa=Math.sin(-P.ang);
+  const X=new Float32Array(n),Y=new Float32Array(n),S=new Float32Array(n);
+  for(let i=0;i<n;i++){const e=(raw.lon[i]-P.lon0)*M*c,q=(raw.lat[i]-P.lat0)*M;X[i]=e*ca-q*sa-P.x0;Y[i]=e*sa+q*ca-P.y0}
+  if(p.mir||p.ht!=null)for(let i=0;i<n;i++){let f=!!p.mir;if(p.ht!=null&&raw.t[i]>=p.ht)f=!f;if(f){X[i]=P.L-X[i];Y[i]=P.W-Y[i]}}
+  const hz=n>1?(n-1)/((raw.t[n-1]-raw.t[0])||1):10,hw=hz<3?0:Math.max(1,Math.round(hz*.2)),ha=Math.max(1,hw),need=Math.max(1,Math.round(hz*.5));p.hz=hz;p.st=Math.max(1,Math.round(hz/2));
+  for(let i=0;i<n;i++){let s=0,k=0;for(let j=Math.max(0,i-hw);j<=Math.min(n-1,i+hw);j++){s+=raw.spd[j];k++}S[i]=s/k}
+  const zt=[0,7,14,cfg.hsr,cfg.spr],zd=[0,0,0,0,0],zs=[0,0,0,0,0],dur=raw.t[n-1]-raw.t[0],blocks=new Array(Math.max(1,Math.ceil(dur/300))).fill(0);
+  let dist=0,vmax=0,acc=0,dec=0,apk=0,runA=0,runD=0,inA=false,inD=false,cur=null;const sprints=[],thr=cfg.spr/3.6;
+  for(let i=1;i<n;i++){
+    const dt=Math.min(5,raw.t[i]-raw.t[i-1]),v=S[i],kmh=v*3.6,dd=v*dt;dist+=dd;vmax=Math.max(vmax,v);
+    let z=0;for(let j=4;j>=0;j--)if(kmh>=zt[j]){z=j;break}
+    zd[z]+=dd;zs[z]+=dt;blocks[Math.min(blocks.length-1,Math.floor((raw.t[i]-raw.t[0])/300))]+=dd;
+    const a=i>=ha&&i<n-ha?(S[i+ha]-S[i-ha])/((raw.t[i+ha]-raw.t[i-ha])||.4):0;
+    runA=a>=cfg.acc2?runA+1:0;runD=a<=-cfg.acc2?runD+1:0;
+    if(runA>=need&&!inA){acc++;inA=true}if(a<cfg.acc2*.5)inA=false;
+    if(runD>=need&&!inD){dec++;inD=true}if(a>-cfg.acc2*.5)inD=false;
+    if(runA>=need||runD>=need)apk=Math.max(apk,Math.abs(a));
+    if(v>=thr){if(!cur)cur={i0:i,d:0,vm:0,i1:i};cur.d+=dd;cur.vm=Math.max(cur.vm,v);cur.i1=i}
+    else if(cur){if(raw.t[cur.i1]-raw.t[cur.i0]>=1)sprints.push(cur);cur=null}
+  }
+  if(cur&&raw.t[cur.i1]-raw.t[cur.i0]>=1)sprints.push(cur);
+  const B=Math.max(1,Math.round(hz*5)),series=[];for(let i=0;i<n;i+=B){let s=0,k=0;for(let j=i;j<Math.min(n,i+B);j++){s+=S[j];k++}series.push([raw.t[i],s/k*3.6])}
+  const hsr=zd[3]+zd[4];
+  return Object.assign(p,{X,Y,S,dist,vmax,acc,dec,apk,zd,zs,dur,blocks,sprints,series,hsr,mpm:dist/(dur/60||1),load:Math.round(dist/25+hsr/4+2*(acc+dec)),pace:dist?dur/(dist/1000):0});
+}
+
+/* ---------- estado ---------- */
+let cs=0,sel=6,mode='heat',sortK='dist',sortD=-1,rkBy='dist';
+const sess=()=>build(SESS[cs]),pl=()=>sess().players;
+const recompute=()=>SESS.forEach(s=>s.players&&s.players.forEach(analyze));
+
+function brand(){
+  teamColors();
+  const own=has('equipo');$('#bName').textContent=own?cfg.brand:DEF.brand;$('#bTag').textContent=own?cfg.tag:DEF.tag;$('#tName').textContent=own?cfg.team:'Mi equipo';
+  $('#logo').innerHTML=own&&cfg.logo?'<img alt="Logo" src="'+esc(cfg.logo)+'">':LOGO;
+  document.title=cfg.brand+' · Rendimiento';
+}
+
+/* ---------- cancha ---------- */
+function pitchSVG(p,t0,t1,m,cell){
+  const P=p.pitch,tt=p.raw.t,l=P.L,w=P.W,mid=w/2,pb=Math.min(40.3,w*.63),ga=Math.min(18.3,w*.29),yy=v=>w-v,inW=i=>tt[i]>=t0&&tt[i]<=t1;
+  const s='fill="none" stroke="var(--acc)" stroke-opacity=".75" stroke-width="1.3" vector-effect="non-scaling-stroke"';
+  let g='<rect x="-2" y="-2" width="'+(l+4)+'" height="'+(w+4)+'" fill="var(--pitch)"/>';
+  for(let i=0;i<10;i+=2)g+='<rect x="'+(i*l/10)+'" y="0" width="'+(l/10)+'" height="'+w+'" fill="#ffffff" fill-opacity=".025"/>';
+  if(m=='heat'){
+    const gx=Math.ceil(l/cell),gy=Math.ceil(w/cell),H=new Float32Array(gx*gy);let mx=0;
+    for(let i=0;i<tt.length;i+=p.st||5)if(inW(i)){const a=Math.floor(p.X[i]/cell),b=Math.floor(yy(p.Y[i])/cell);if(a>=0&&a<gx&&b>=0&&b<gy)H[b*gx+a]++}
+    for(const v of H)mx=Math.max(mx,v);
+    const id='b'+Math.random().toString(36).slice(2,7);
+    g+='<filter id="'+id+'" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="'+(cell*1.1)+'"/></filter><g filter="url(#'+id+')">';
+    for(let b=0;b<gy;b++)for(let a=0;a<gx;a++){const v=H[b*gx+a]/(mx||1);if(v>.03)g+='<rect x="'+a*cell+'" y="'+b*cell+'" width="'+cell+'" height="'+cell+'" fill="'+(v>.6?COL.hi:v>.3?COL.acc:COL.lo)+'" fill-opacity="'+Math.min(1,.3+v).toFixed(2)+'"/>'}
+    g+='</g>';
+  }else if(m!='blank'){
+    if(m=='track'){let pts='';for(let i=0;i<tt.length;i+=p.st||5)if(inW(i))pts+=p.X[i].toFixed(1)+','+yy(p.Y[i]).toFixed(1)+' ';g+='<polyline points="'+pts+'" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1" vector-effect="non-scaling-stroke"/>'}
+    p.sprints.filter(q=>inW(q.i0)).forEach(q=>{let pts='';for(let i=q.i0;i<=q.i1;i+=Math.max(1,(p.st||5)>>1))pts+=p.X[i].toFixed(1)+','+yy(p.Y[i]).toFixed(1)+' ';g+='<polyline points="'+pts+'" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="'+p.X[q.i1].toFixed(1)+'" cy="'+yy(p.Y[q.i1]).toFixed(1)+'" r=".9" fill="#fff"/>'});
+  }
+  g+='<rect x="0" y="0" width="'+l+'" height="'+w+'" '+s+'/><line x1="'+l/2+'" y1="0" x2="'+l/2+'" y2="'+w+'" '+s+'/><circle cx="'+l/2+'" cy="'+mid+'" r="9.15" '+s+'/>'+
+   [0,1].map(e=>'<rect x="'+(e?l-16.5:0)+'" y="'+(mid-pb/2)+'" width="16.5" height="'+pb+'" '+s+'/><rect x="'+(e?l-5.5:0)+'" y="'+(mid-ga/2)+'" width="5.5" height="'+ga+'" '+s+'/>').join('');
+  return{vb:'-2 -2 '+(l+4)+' '+(w+4),g};
+}
+
+/* ---------- dashboard ---------- */
+function drawPitch(){const p=pl()[sel],s=$('#pitch'),r=pitchSVG(p,+$('#w0').value*60,+$('#w1').value*60,mode,2);s.setAttribute('viewBox',r.vb);s.innerHTML=r.g;
+  $('#w0l').textContent=$('#w0').value+"'";$('#w1l').textContent=$('#w1').value+"'";$('#ramp').style.visibility=mode=='heat'?'visible':'hidden';
+  $('#mapTitle').textContent=mode=='heat'?'Mapa de calor':mode=='track'?'Recorrido completo':'Sprints en la cancha'}
+function drawSpeed(){
+  const s=$('#spd'),p=pl()[sel],W2=s.clientWidth,H2=s.clientHeight;if(!W2)return;
+  const ml=W2<520?28:38,mr=10,mt=12,mb=24,d=p.series,tm=sess().dur*60,vm=Math.max(30,Math.ceil(p.vmax*3.6/5)*5);
+  const x=t=>ml+t/tm*(W2-ml-mr),y=v=>mt+(1-v/vm)*(H2-mt-mb);
+  let g='';for(let v=0;v<=vm;v+=10)g+='<line x1="'+ml+'" x2="'+(W2-mr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--rule)"/><text x="'+(ml-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" fill="var(--mut)">'+v+'</text>';
+  const step=W2<520?20:10;for(let m=0;m<=tm/60;m+=step)g+='<text x="'+x(m*60)+'" y="'+(H2-5)+'" text-anchor="middle" font-size="12" fill="var(--mut)">'+m+"'</text>";
+  g+='<line x1="'+ml+'" x2="'+(W2-mr)+'" y1="'+y(cfg.spr)+'" y2="'+y(cfg.spr)+'" stroke="var(--mut)" stroke-dasharray="4 4"/><text x="'+(W2-mr)+'" y="'+(y(cfg.spr)-5)+'" text-anchor="end" font-size="12" fill="var(--mut)">umbral de sprint (km/h)</text>';
+  g+='<polyline fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" points="'+d.map(q=>x(q[0]).toFixed(1)+','+y(q[1]).toFixed(1)).join(' ')+'"/>';
+  (sess().events||[]).filter(e=>e.type=='gol'||e.type=='golr').forEach(e=>{const at=e.at!=null?e.at:e.t;if(at>tm)return;const mine=e.p==p.name||e.a==p.name;g+='<line x1="'+x(at)+'" x2="'+x(at)+'" y1="'+mt+'" y2="'+(H2-mb)+'" stroke="'+(mine?'var(--acc)':'var(--mut)')+'" stroke-dasharray="2 3"/><text x="'+(x(at)+4)+'" y="'+(mt+10)+'" font-size="12" fill="'+(mine?'var(--acc)':'var(--mut)')+'">'+(e.type=='golr'?'Gol rival':e.p==p.name?'Su gol':e.a==p.name?'Su asistencia':'Gol')+'</text>'});
+  g+=p.sprints.map(q=>'<circle cx="'+x(p.raw.t[q.i0])+'" cy="'+y(q.vm*3.6)+'" r="4" fill="#fff" stroke="var(--card)" stroke-width="2"/>').join('');
+  g+='<line id="cx" y1="'+mt+'" y2="'+(H2-mb)+'" stroke="var(--mut)" visibility="hidden"/><rect x="'+ml+'" y="0" width="'+(W2-ml-mr)+'" height="'+H2+'" fill="transparent" id="hit"/>';
+  s.innerHTML=g;const tip=$('#tip'),cxl=s.querySelector('#cx'),hit=s.querySelector('#hit');
+  hit.onpointermove=e=>{const rc=s.getBoundingClientRect(),t=(e.clientX-rc.left-ml)/(W2-ml-mr)*tm;let q=d[0];for(const z of d)if(Math.abs(z[0]-t)<Math.abs(q[0]-t))q=z;
+    cxl.setAttribute('x1',x(q[0]));cxl.setAttribute('x2',x(q[0]));cxl.setAttribute('visibility','visible');
+    tip.style.display='block';tip.textContent="Min "+mmss(q[0])+' · '+fmt(q[1],1)+' km/h (promedio 5 s)';tip.style.left=Math.max(0,Math.min(x(q[0])+10,W2-tip.offsetWidth-4))+'px';tip.style.top='4px'};
+  hit.onpointerleave=()=>{tip.style.display='none';cxl.setAttribute('visibility','hidden')};
+}
+function dashboard(){
+  const S=sess(),P=S.players,p=P[sel],avgS=P.reduce((a,q)=>a+q.sprints.length,0)/P.length,dS=Math.round(p.sprints.length-avgS);
+  $('#dTitle').textContent='Dashboard · '+S.name;$('#dChip').textContent=S.imported?'Importada':'Datos de ejemplo';
+  $('#pick').innerHTML=P.map((q,i)=>'<option value="'+i+'"'+(i==sel?' selected':'')+'>'+(q.num?q.num+' · ':'')+esc(q.name)+'</option>').join('');
+  const EV=S.events||[],ng=EV.filter(e=>e.type=='gol'&&e.p==p.name).length,na=EV.filter(e=>e.type=='gol'&&e.a==p.name).length;
+  $('#pinfo').textContent=p.pos+' · jugó '+mmss(p.dur)+' min'+(ng?' · '+ng+' gol'+(ng>1?'es':''):'')+(na?' · '+na+' asistencia'+(na>1?'s':''):'');
+  $('#k4').innerHTML=[['dist','Distancia',fmt(p.dist/1000,2)+' km',fmt(p.mpm)+' m por minuto'],['speed','Velocidad máx',fmt(p.vmax*3.6,1)+' km/h','en esta sesión'],['bolt','Sprints',p.sprints.length,(dS>=0?'+':'')+dS+' vs promedio del equipo'],['acc','Arranques',p.acc,p.dec+' frenadas · pico '+fmt(p.apk,1)+' m/s²']].map(k=>'<div class="kpi">'+ic(k[0])+'<small>'+k[1]+'</small><b>'+k[2]+'</b><em>'+k[3]+'</em></div>').join('');
+  const pc=p.pace;$('#k3').innerHTML=[['clock','Duración',mmss(p.dur)],['pace','Ritmo medio',mmss(pc)+'/km'],['load','Carga estimada',p.load+' UA']].map(k=>'<div>'+ic(k[0])+'<span><small>'+k[1]+'</small><b>'+k[2]+'</b></span></div>').join('');
+  const zm=Math.max(...p.zs),zl=zLabel();
+  $('#pZones').innerHTML=p.zs.map((s,z)=>'<div class="row"><span>'+ZN[z]+'<br><small class="note">'+zl[z]+' km/h</small></span><div class="track"><span style="width:'+(s/zm*100)+'%;background:'+ZC[z]+'"></span></div><span class="v">'+mmss(s)+'</span></div>').join('');
+  const bm=Math.max(...p.blocks),b0=Math.floor(p.raw.t[0]/300);
+  $('#blocks').innerHTML=p.blocks.map((b,i)=>'<div title="'+((b0+i)*5)+'–'+((b0+i)*5+5)+"': "+fmt(b)+' m" style="height:'+(b/bm*100)+'%"></div>').join('');
+  $('#blocksX').innerHTML=p.blocks.map((_,i)=>'<span>'+((b0+i)*5+5)+"'</span>").join('');
+  $('#sprints').innerHTML=p.sprints.length?'<thead><tr><th>Minuto</th><th>Duración</th><th>Distancia</th><th>Vel. máx</th></tr></thead><tbody>'+p.sprints.map(s=>'<tr><td>'+mmss(p.raw.t[s.i0])+'</td><td>'+fmt(p.raw.t[s.i1]-p.raw.t[s.i0],1)+' s</td><td>'+fmt(s.d)+' m</td><td>'+fmt(s.vm*3.6,1)+' km/h</td></tr>').join('')+'</tbody>':'<tbody><tr><td>Sin sprints sobre '+fmt(cfg.spr,1)+' km/h en esta sesión.</td></tr></tbody>';
+  const mx=S.dur;['#w0','#w1'].forEach(id=>$(id).max=mx);if($('#w1').dataset.k!=cs+'-'+sel){$('#w0').value=0;$('#w1').value=mx;$('#w1').dataset.k=cs+'-'+sel}
+  const q=p.sprints[0],i0=q?Math.max(2,q.i0-3):2,r=p.raw;
+  $('#rawNote').textContent='Cada pod guarda 10 filas por segundo. Para este jugador son '+fmt(r.t.length)+' filas; aquí van 8 justo cuando arranca '+(q?'su primer sprint':'la sesión')+'. Con todas ellas la app dibuja el resto de esta pantalla.';
+  $('#raw').innerHTML='<thead><tr><th>Tiempo (ms)</th><th>Latitud</th><th>Longitud</th><th>Velocidad (km/h)</th><th>Aceleración (m/s²)</th><th>Satélites</th></tr></thead><tbody>'+Array.from({length:8},(_,k)=>{const i=Math.min(r.t.length-3,i0+k),a=(p.S[i+2]-p.S[i-2])/((r.t[i+2]-r.t[i-2])||.4);return'<tr><td>'+Math.round(r.t[i]*1000)+'</td><td>'+r.lat[i].toFixed(7)+'</td><td>'+r.lon[i].toFixed(7)+'</td><td>'+(r.spd[i]*3.6).toFixed(1)+'</td><td>'+a.toFixed(2)+'</td><td>'+(13+(i%3))+'</td></tr>'}).join('')+'</tbody>';
+  drawPitch();drawSpeed();feedback();
+}
+
+/* ---------- ranking ---------- */
+const ZC=['var(--z1)','var(--z2)','var(--z3)','var(--z4)','var(--z5)'];
+const zLabel=()=>['0–7','7–14','14–'+fmt(cfg.hsr,1),fmt(cfg.hsr,1)+'–'+fmt(cfg.spr,1),'más de '+fmt(cfg.spr,1)];
+const RK={dist:['Distancia',p=>p.dist,p=>fmt(p.dist/1000,2)+' km'],vmax:['Vel. máx',p=>p.vmax,p=>fmt(p.vmax*3.6,1)+' km/h'],ns:['Sprints',p=>p.sprints.length,p=>p.sprints.length+' sprints'],hsr:['Alta intensidad',p=>p.hsr,p=>fmt(p.hsr)+' m'],load:['Carga',p=>p.load,p=>p.load+' UA']};
+const COLS=[['num','N°'],['name','Jugador'],['pos','Puesto'],['min','Min'],['dist','Distancia (m)'],['mpm','m/min'],['vmax','Vel. máx (km/h)'],['hsr','Alta int. (m)'],['ns','Sprints'],['acc','Arranques'],['dec','Frenadas'],['load','Carga (UA)']];
+const val=(p,k)=>k=='ns'?p.sprints.length:k=='vmax'?p.vmax*3.6:k=='min'?p.dur:p[k];
+function ranking(){
+  const S=sess(),P=S.players,tot=P.reduce((s,p)=>s+p.dist,0),top=P.reduce((a,b)=>b.vmax>a.vmax?b:a);
+  const by=RK[rkBy],order=P.map((p,i)=>({p,i})).sort((a,b)=>by[1](b.p)-by[1](a.p));
+  $('#rkTitle').textContent=order[0].p.name+' lidera en '+by[0].toLowerCase()+': '+by[2](order[0].p);
+  $('#rkSub').textContent=S.name+' · '+S.date+' · '+P.length+' jugadores';
+  $('#tot').innerHTML=[['run','Distancia total',fmt(tot/1000,1)+' km'],['dist','Media por jugador',fmt(tot/P.length/1000,2)+' km'],['bolt','Más rápido · '+esc(top.name.split(' ')[0]),fmt(top.vmax*3.6,1)+' km/h']].map(k=>'<div>'+ic(k[0])+'<small>'+k[1]+'</small><b>'+k[2]+'</b></div>').join('');
+  $('#rkBy').innerHTML=Object.entries(RK).map(([k,v])=>'<button data-k="'+k+'" aria-pressed="'+(k==rkBy)+'">'+v[0]+'</button>').join('');
+  $('#rkList').innerHTML=order.map(({p,i},n)=>{const m=pitchSVG(p,-1,1e9,'heat',4);return'<button class="rk" data-p="'+i+'"><span class="pos">#'+(n+1)+'</span><span class="dor">'+(p.num||'–')+'</span><span class="nm"><b>'+esc(p.name)+'</b><small>'+esc(p.pos)+(p.dur<S.dur*60-30?' · '+Math.round(p.dur/60)+' min':'')+'</small></span><span class="val"><b>'+by[2](p)+'</b><small>máx '+fmt(p.vmax*3.6,1)+' km/h · '+p.sprints.length+' sprints</small></span><svg class="mini" viewBox="'+m.vb+'" preserveAspectRatio="none" aria-hidden="true">'+m.g+'</svg></button>'}).join('');
+  $('#zoneLegend').innerHTML=ZN.map((z,i)=>'<span><i style="background:'+ZC[i]+'"></i>'+z+' ('+zLabel()[i]+' km/h)</span>').join('');
+  const mx=Math.max(...P.map(p=>p.dist));
+  $('#teamRows').innerHTML=P.map((p,i)=>({p,i})).sort((a,b)=>b.p.dist-a.p.dist).map(({p,i})=>'<div class="row"><span>'+esc(p.name)+'</span><div class="track" style="width:'+(p.dist/mx*100)+'%">'+p.zd.map((d,z)=>d>0?'<span title="'+ZN[z]+': '+fmt(d)+' m" style="width:'+(d/p.dist*100)+'%;background:'+ZC[z]+'"></span>':'').join('')+'</div><span class="v">'+fmt(p.dist)+' m</span></div>').join('');
+  const rows=P.map((p,i)=>({p,i})).sort((a,b)=>{const x=val(a.p,sortK),y=val(b.p,sortK);return(typeof x=='string'?x.localeCompare(y):x-y)*sortD});
+  $('#teamTable').innerHTML='<thead><tr>'+COLS.map(c=>'<th data-k="'+c[0]+'" aria-sort="'+(c[0]==sortK?(sortD>0?'ascending':'descending'):'none')+'">'+c[1]+(c[0]==sortK?(sortD>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr></thead><tbody>'+rows.map(({p,i})=>'<tr data-p="'+i+'"><td>'+(p.num||'')+'</td><td style="text-align:left">'+esc(p.name)+'</td><td style="text-align:left">'+esc(p.pos)+'</td><td>'+Math.round(p.dur/60)+'</td><td>'+fmt(p.dist)+'</td><td>'+fmt(p.mpm)+'</td><td>'+fmt(p.vmax*3.6,1)+'</td><td>'+fmt(p.hsr)+'</td><td>'+p.sprints.length+'</td><td>'+p.acc+'</td><td>'+p.dec+'</td><td>'+p.load+'</td></tr>').join('')+'</tbody>';
+}
+
+/* ---------- jugador (todas las sesiones) ---------- */
+let jSel=6;
+function jugador(){
+  const roster=ROSTER.map(r=>r[0]);if(jSel>=roster.length)jSel=0;
+  $('#pick2').innerHTML=roster.map((n,i)=>'<option value="'+i+'"'+(i==jSel?' selected':'')+'>'+ROSTER[i][4]+' · '+esc(n)+'</option>').join('');
+  const hist=SESS.filter(s=>!s.imported).map(s=>({s,p:build(s).players.find(q=>q.name==roster[jSel])})).filter(h=>h.p);
+  const best=(f)=>hist.reduce((a,b)=>f(b.p)>f(a.p)?b:a);
+  $('#jTitle').textContent=roster[jSel]+' · '+ROSTER[jSel][1];
+  const bd=best(p=>p.dist),bv=best(p=>p.vmax),bs=best(p=>p.sprints.length),bl=best(p=>p.load);
+  $('#jBest').innerHTML=[['dist','Mejor distancia',fmt(bd.p.dist/1000,2)+' km',bd.s.date],['speed','Récord de velocidad',fmt(bv.p.vmax*3.6,1)+' km/h',bv.s.date],['bolt','Más sprints',bs.p.sprints.length,bs.s.date],['load','Mayor carga',bl.p.load+' UA',bl.s.date]].map(k=>'<div class="kpi">'+ic(k[0])+'<small>'+k[1]+'</small><b>'+k[2]+'</b><em>'+k[3]+'</em></div>').join('');
+  const mx=Math.max(...hist.map(h=>h.p.dist));
+  $('#jRows').innerHTML=hist.map(h=>'<div class="row"><span>'+esc(h.s.date)+'</span><div class="track"><span style="width:'+(h.p.dist/mx*100)+'%;background:var(--acc)"></span></div><span class="v">'+fmt(h.p.dist/1000,2)+' km</span></div>').join('');
+  $('#jTable').innerHTML='<thead><tr><th>Sesión</th><th>Min</th><th>Distancia</th><th>m/min</th><th>Vel. máx</th><th>Sprints</th><th>Carga</th></tr></thead><tbody>'+hist.map(h=>'<tr><td>'+esc(h.s.name)+'</td><td>'+Math.round(h.p.dur/60)+'</td><td>'+fmt(h.p.dist)+' m</td><td>'+fmt(h.p.mpm)+'</td><td>'+fmt(h.p.vmax*3.6,1)+' km/h</td><td>'+h.p.sprints.length+'</td><td>'+h.p.load+'</td></tr>').join('')+'</tbody>';
+}
+
+/* ---------- sesiones e importación ---------- */
+function sesiones(){$('#sessList').innerHTML=SESS.map((s,i)=>'<button data-s="'+i+'"'+(i==cs?' aria-current="true"':'')+'><small>'+esc(s.date)+(s.imported?' · importada':'')+'</small><b>'+esc(s.name)+'</b><small>'+s.dur+' min · '+(s.players?s.players.length:ROSTER.length)+' jugadores'+(s.players?' · '+fmt(s.players.reduce((a,p)=>a+p.dist,0)/1000,1)+' km en total':'')+'</small></button>').join('')}
+function parseCSV(txt){
+  const lines=txt.trim().split(/\r?\n/),h=lines[0].toLowerCase().split(/[,;]/).map(s=>s.trim()),ix=k=>h.indexOf(k);
+  const fx=(...k)=>{for(const n of k){const i=h.findIndex(c=>c==n);if(i>=0)return i}for(const n of k){const i=h.findIndex(c=>c.includes(n));if(i>=0)return i}return-1};const ms=ix('t_ms')>=0,it=ms?ix('t_ms'):fx('t','time','tiempo','timestamp'),la=fx('lat','latitude','latitud'),lo=fx('lon','lng','long','longitude','longitud'),sk=fx('speed_kmh','kmh','km/h','velocidad'),sm=ix('speed_ms')>=0?ix('speed_ms'):fx('speed');
+  if(it<0||la<0||lo<0)throw new Error('faltan columnas: se necesitan t_ms, lat y lon.');
+  const t=[],lat=[],lon=[],spd=[];
+  for(let i=1;i<lines.length;i++){const c=lines[i].split(/[,;]/),a=+c[la],b=+c[lo],tv=+c[it];if(!isFinite(a)||!isFinite(b)||!isFinite(tv)||(!a&&!b))continue;
+    t.push(tv/(ms?1000:1));lat.push(a);lon.push(b);spd.push(sk>=0?+c[sk]/3.6:sm>=0?+c[sm]:NaN)}
+  if(t.length<50)throw new Error('tiene muy pocas lecturas válidas ('+t.length+').');
+  const t0=t[0];for(let i=0;i<t.length;i++)t[i]-=t0;
+  if(spd.some(v=>!isFinite(v))){const c=Math.cos(lat[0]*Math.PI/180);spd[0]=0;for(let i=1;i<t.length;i++)spd[i]=Math.hypot((lon[i]-lon[i-1])*M*c,(lat[i]-lat[i-1])*M)/((t[i]-t[i-1])||.1)}
+  const raw={t:Float64Array.from(t),lat:Float64Array.from(lat),lon:Float64Array.from(lon),spd:Float64Array.from(spd)};
+  return{raw,pitch:fitPitch(raw)};
+}
+function parseXMLTrack(txt){
+  const doc=new DOMParser().parseFromString(txt,'application/xml'),pts=[...doc.querySelectorAll('trkpt,Trackpoint')];if(!pts.length)throw new Error('no encontré puntos GPS en el archivo.');
+  const t=[],lat=[],lon=[],spd=[],g=(el,n)=>{const x=el.getElementsByTagNameNS('*',n)[0]||el.getElementsByTagName(n)[0];return x?x.textContent:null};
+  for(const el of pts){let a,b;if(el.hasAttribute('lat')){a=+el.getAttribute('lat');b=+el.getAttribute('lon')}else{a=+g(el,'LatitudeDegrees');b=+g(el,'LongitudeDegrees')}
+    const tm=Date.parse(g(el,'time')||g(el,'Time')||'');if(!isFinite(a)||!isFinite(b)||!isFinite(tm)||(!a&&!b))continue;const sp=g(el,'speed')||g(el,'Speed');
+    t.push(tm/1000);lat.push(a);lon.push(b);spd.push(sp!=null&&sp!==''?+sp:NaN)}
+  return rawFrom(t,lat,lon,spd)}
+function rawFrom(t,lat,lon,spd){
+  if(t.length<50)throw new Error('tiene muy pocas lecturas válidas ('+t.length+').');
+  const t0=t[0];for(let i=0;i<t.length;i++)t[i]-=t0;
+  if(spd.some(v=>!isFinite(v))){const c=Math.cos(lat[0]*Math.PI/180);spd[0]=0;for(let i=1;i<t.length;i++)spd[i]=Math.hypot((lon[i]-lon[i-1])*M*c,(lat[i]-lat[i-1])*M)/((t[i]-t[i-1])||.1);
+    for(let i=1;i<spd.length-1;i++)spd[i]=Math.min(spd[i],12)}
+  const raw={t:Float64Array.from(t),lat:Float64Array.from(lat),lon:Float64Array.from(lon),spd:Float64Array.from(spd)};return{raw,pitch:fitPitch(raw)}}
+function addSession(files,name){
+  const ok=[],bad=[];
+  files.forEach(f=>{try{const s=f.bin?decodeSession(f.bin):/^\s*</.test(f.txt)?parseXMLTrack(f.txt):parseCSV(f.txt);ok.push(analyze(Object.assign(s,{name:f.name,pos:'Jugador',num:0})))}catch(e){bad.push(f.name+': '+e.message)}});
+  if(!ok.length){$('#impMsg').textContent='No se pudo leer. '+bad.join(' ');return}
+  fitTeam(ok);SESS.unshift({name,date:new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),dur:Math.ceil(Math.max(...ok.map(p=>p.raw.t[p.raw.t.length-1]))/60),imported:true,players:ok});
+  cs=0;sel=0;$('#impMsg').textContent='Listo: '+ok.length+' jugador(es) cargados.'+(bad.length?' No se pudieron leer: '+bad.join(' '):'');location.hash='dashboard';render();
+}
+$('#imp').addEventListener('submit',e=>{e.preventDefault();const f=[...$('#impFile').files],nm=$('#impName').value.trim()||'Sesión importada';
+  if(f.length)Promise.all(f.map(fl=>/\.bin$/i.test(fl.name)?fl.arrayBuffer().then(b=>({bin:new Uint8Array(b),name:fl.name.replace(/\.bin$/i,'')})):fl.text().then(txt=>({txt,name:fl.name.replace(/\.(csv|gpx|tcx|txt)$/i,'')})))).then(a=>addSession(a,nm));
+  else if($('#impText').value.trim())addSession([{txt:$('#impText').value,name:'Jugador 1'}],nm);else $('#impMsg').textContent='Elige un archivo o pega el contenido.'});
+$('#sample').addEventListener('click',()=>{const p=build(SESS.find(s=>!s.imported)).players[6],r=p.raw;let o='t_ms,lat,lon,speed_kmh,sats,hdop\n';for(let i=0;i<3000;i++)o+=Math.round(r.t[i]*1000)+','+r.lat[i].toFixed(7)+','+r.lon[i].toFixed(7)+','+(r.spd[i]*3.6).toFixed(2)+',14,0.8\n';
+  const fb=()=>{$('#impText').value=o;$('#impMsg').textContent='Dejé 5 minutos de ejemplo en el cuadro. Pulsa Analizar sesión.'};
+  try{navigator.clipboard.writeText(o).then(()=>{$('#impMsg').textContent='Copiados 5 minutos de '+p.name+'. Pégalos en el cuadro y pulsa Analizar.'},fb)}catch(e){fb()}});
+
+/* ---------- protocolo pod <-> app (v1, ver PROTOCOLO_BLE.md) ---------- */
+const UUID={svc:'a7c0f000-6d1e-4c2b-9b4a-2f1e7a0c5d01',info:'a7c0f001-6d1e-4c2b-9b4a-2f1e7a0c5d01',ctrl:'a7c0f002-6d1e-4c2b-9b4a-2f1e7a0c5d01',data:'a7c0f003-6d1e-4c2b-9b4a-2f1e7a0c5d01'};
+const REC=20,HDR=16,ENDM=0xFFFFFFFF,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u8=>{let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRCT[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function encodeSession(raw,pod,start){
+  const n=raw.t.length,b=new ArrayBuffer(HDR+n*REC),v=new DataView(b);
+  [65,82,84,89].forEach((c,i)=>v.setUint8(i,c));v.setUint8(4,1);v.setUint8(5,10);v.setUint16(6,REC,true);v.setUint32(8,start,true);v.setUint32(12,pod,true);
+  for(let i=0;i<n;i++){const o=HDR+i*REC,a=i?Math.abs(raw.spd[i]-raw.spd[i-1])/((raw.t[i]-raw.t[i-1])||.1):0;
+    v.setUint32(o,Math.round(raw.t[i]*1000),true);v.setInt32(o+4,Math.round(raw.lat[i]*1e7),true);v.setInt32(o+8,Math.round(raw.lon[i]*1e7),true);
+    v.setUint16(o+12,Math.min(65535,Math.round(raw.spd[i]*100)),true);v.setUint16(o+14,Math.min(65535,Math.round(a/9.81*1000)),true);v.setUint8(o+16,13+i%3);v.setUint8(o+17,8);v.setUint16(o+18,1,true)}
+  return new Uint8Array(b);
+}
+function decodeSession(u8){
+  const v=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  if(u8.length<HDR||String.fromCharCode(u8[0],u8[1],u8[2],u8[3])!='ARTY')throw new Error('no es un archivo ARTYGOL.');
+  const rs=v.getUint16(6,true)||REC,n=Math.floor((u8.length-HDR)/rs),t=[],lat=[],lon=[],spd=[],imu=[];
+  for(let i=0;i<n;i++){const o=HDR+i*rs;if(!(v.getUint16(o+18,true)&1))continue;
+    t.push(v.getUint32(o,true)/1000);lat.push(v.getInt32(o+4,true)/1e7);lon.push(v.getInt32(o+8,true)/1e7);spd.push(v.getUint16(o+12,true)/100);imu.push(v.getUint16(o+14,true))}
+  if(t.length<50)throw new Error('tiene muy pocas lecturas válidas ('+t.length+').');
+  const raw={t:Float64Array.from(t),lat:Float64Array.from(lat),lon:Float64Array.from(lon),spd:Float64Array.from(spd)};
+  return{raw,pitch:fitPitch(raw),pod:v.getUint32(12,true),start:v.getUint32(8,true),imu};
+}
+// Pod real por Web Bluetooth
+class BlePod{
+  async connect(){
+    this.dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'ARTY'}],optionalServices:[UUID.svc]});
+    const s=await(await this.dev.gatt.connect()).getPrimaryService(UUID.svc);
+    [this.ci,this.cc,this.cd]=await Promise.all([UUID.info,UUID.ctrl,UUID.data].map(u=>s.getCharacteristic(u)));
+    this.cd.addEventListener('characteristicvaluechanged',e=>{const d=e.target.value;this.cb&&this.cb(new Uint8Array(d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength)))});
+    await this.cd.startNotifications();
+  }
+  async info(){return JSON.parse(new TextDecoder().decode(await this.ci.readValue()))}
+  onData(cb){this.cb=cb}
+  async cmd(s){await this.cc.writeValueWithResponse(new TextEncoder().encode(s))}
+  disconnect(){try{this.dev.gatt.disconnect()}catch(e){}}
+}
+// Pod simulado: mismo protocolo, con cortes al azar para probar la reanudación
+class SimPod{
+  constructor(k){this.k=k;this.gen=0}
+  async connect(){await sleep(500);const p=simulate(7,this.k,0,2700,1);this.bytes=encodeSession(p.raw,0xA101+this.k,1764400000);this.crc=crc32(this.bytes)}
+  async info(){return{id:(0xA101+this.k).toString(16).toUpperCase(),fw:'sim-1',bat:80+this.k%20,s:[{id:1,t:1764400000,n:this.bytes.length,d:2700}]}}
+  onData(cb){this.cb=cb}
+  async cmd(s){const[c,,off]=s.split(' ');const g=++this.gen;if(c=='GET')this.stream(+off,g)}
+  async stream(off,g){const B=this.bytes;let k=0;
+    for(let o=off;o<B.length;o+=240){if(g!=this.gen)return;const n=Math.min(240,B.length-o),pk=new Uint8Array(n+4);new DataView(pk.buffer).setUint32(0,o,true);pk.set(B.subarray(o,o+n),4);
+      if(Math.random()>.002)this.cb(pk);if(++k%50==0)await sleep(60)}
+    if(g!=this.gen)return;const e=new Uint8Array(12),v=new DataView(e.buffer);v.setUint32(0,ENDM,true);v.setUint32(4,B.length,true);v.setUint32(8,this.crc,true);this.cb(e)}
+  disconnect(){this.gen++}
+}
+// Descarga con reanudación y verificación CRC
+function pull(pod,s,onProg){return new Promise((res,rej)=>{
+  const buf=new Uint8Array(s.n);let got=0,asked=false,timer,tries=0;const t0=performance.now();
+  const get=()=>{if(++tries>200)return rej(new Error('demasiados cortes.'));pod.cmd('GET '+s.id+' '+got).catch(rej);arm()};
+  const arm=()=>{clearTimeout(timer);timer=setTimeout(get,3000)};
+  pod.onData(u8=>{const v=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),off=v.getUint32(0,true);arm();
+    if(off===ENDM){if(got<v.getUint32(4,true)){get();return}clearTimeout(timer);crc32(buf)===v.getUint32(8,true)?res(buf):rej(new Error('los datos llegaron dañados (CRC). Intenta de nuevo.'));return}
+    if(off!==got){if(off>got&&!asked){asked=true;get()}return}
+    asked=false;buf.set(u8.subarray(4,4+Math.min(u8.length-4,s.n-got)),got);got+=u8.length-4;onProg(got,s.n,got/((performance.now()-t0)/1000))});
+  get()})}
+let podMap={};try{podMap=JSON.parse(localStorage.getItem('artygol-pods')||'{}')}catch(e){}
+const dl=[];let simK=0;
+function dlRender(){
+  $('#dlList').innerHTML=dl.map((p,i)=>'<div class="row" style="grid-template-columns:90px minmax(0,1fr) 110px"><span class="chip">Pod '+esc(p.podHex)+'</span><input data-i="'+i+'" value="'+esc(p.name)+'" aria-label="Jugador del pod '+esc(p.podHex)+'"><span class="v">'+fmt(p.dist/1000,2)+' km</span></div>').join('');
+  $('#dlDone').hidden=!dl.length;$('#dlDone').textContent='Ver sesión descargada ('+dl.length+' pod'+(dl.length>1?'s':'')+')';
+}
+async function runPod(pod,sim){
+  const msg=t=>$('#bleMsg').textContent=t;$('#bleProg').hidden=false;$('#pbI').style.width='0%';
+  $('#bleGo').disabled=$('#simGo').disabled=true;
+  try{
+    msg('Conectando…');await pod.connect();const inf=await pod.info(),s=inf.s[inf.s.length-1];
+    if(!s)throw new Error('el pod no tiene sesiones guardadas.');
+    msg('Pod '+inf.id+' · batería '+inf.bat+'% · bajando '+fmt(s.n/1024)+' KB…');
+    const buf=await pull(pod,s,(g,n,bps)=>{$('#pbI').style.width=(g/n*100)+'%';msg('Pod '+inf.id+' · '+fmt(g/1024)+' de '+fmt(n/1024)+' KB · '+fmt(bps/1024)+' KB/s')});
+    const d=decodeSession(buf),hex=d.pod.toString(16).toUpperCase(),k=sim?pod.k:-1;
+    const p=analyze(Object.assign(d,{name:podMap[hex]||(k>=0?ROSTER[k][0]:'Pod '+hex),pos:k>=0?ROSTER[k][1]:'Jugador',num:k>=0?ROSTER[k][4]:0,podHex:hex}));
+    const j=dl.findIndex(q=>q.podHex==hex);j>=0?dl[j]=p:dl.push(p);
+    msg('Pod '+inf.id+' listo: '+fmt(buf.length/1024)+' KB verificados. Conecta el siguiente o abre la sesión.');$('#pbI').style.width='100%';dlRender();
+  }catch(e){msg(e.name=='NotFoundError'?'No se eligió ningún pod.':'No se pudo descargar: '+(e.message||e))}
+  finally{pod.disconnect();$('#simGo').disabled=false;$('#bleGo').disabled=!canBle}
+}
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const canBle=!!navigator.bluetooth&&window.isSecureContext;
+$('#bleGo').disabled=!canBle;
+$('#bleNote').textContent=canBle?'Prende el pod, tócalo aquí y elígelo en la lista que aparece. La primera vez Chrome pide permiso.':
+  inFrame?'Desde esta vista previa el navegador bloquea el Bluetooth. Funcionará en la app instalada en Android (Chrome). Mientras tanto, usa el pod simulado: recorre exactamente el mismo camino.':
+  'Este navegador no tiene Bluetooth web (pasa en iPhone y en Firefox). Usa Chrome en Android o en computador, o el pod simulado.';
+$('#bleGo').addEventListener('click',()=>runPod(new BlePod(),false));
+$('#simGo').addEventListener('click',()=>{const k=simK++%ROSTER.length;runPod(new SimPod(k),true)});
+$('#dlList').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;const p=dl[+i];p.name=e.target.value.trim()||p.name;podMap[p.podHex]=p.name;try{localStorage.setItem('artygol-pods',JSON.stringify(podMap))}catch(x){}});
+$('#dlDone').addEventListener('click',()=>{const P=dl.splice(0),base=Math.min(...P.map(p=>p.start||0));
+  P.forEach(p=>{const sh=(p.start||base)-base;if(sh)p.raw.t=p.raw.t.map(v=>v+sh)});
+  const end=Math.max(...P.map(p=>p.raw.t[p.raw.t.length-1])),S={name:'Descarga '+new Date().toLocaleDateString('es',{day:'numeric',month:'short'}),date:new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),dur:Math.ceil(end/60),imported:true,players:P};
+  if(live.ev.length){S.name='vs '+live.rival;S.rival=live.rival;S.events=live.ev.map(e=>{const at=e.abs/1000-base;return Object.assign({},e,{at:at>=0&&at<=end?at:e.t})});const ht=S.events.find(e=>e.type=='ht');if(ht){S.half=ht.at;P.forEach(p=>p.ht=ht.at)}}
+  fitTeam(P);SESS.unshift(S);
+  cs=0;sel=0;dlRender();$('#bleProg').hidden=true;location.hash='dashboard';render()});
+
+/* ---------- planes ---------- */
+const TIERS=[['basico','Básico','Incluido con el dispositivo',['Distancia, velocidad, sprints y aceleraciones','Mapa de calor y recorrido','Ranking del equipo','Descarga por Bluetooth']],
+ ['equipo','Equipo','Inscripción del club',['Todo lo del Básico','Colores de camiseta, nombre, escudo y plantel','Partido en vivo: goles, asistencias y felicitaciones','Resumen para compartir y jugada previa a cada gol']],
+ ['pro','Pro DT','Para el cuerpo técnico',['Todo lo del plan Equipo','Formación real vs. planificada','Conclusiones tácticas automáticas','Mensaje del DT a cada jugador, dictado por voz']]];
+const has=t=>{const o=['basico','equipo','pro'];return o.indexOf(cfg.tier||'pro')>=o.indexOf(t)};
+function gate(){document.querySelectorAll('[data-tier]').forEach(el=>{const t=el.dataset.tier,ok=has(t);el.toggleAttribute('data-locked',!ok);
+  if(!ok){const n=TIERS.find(x=>x[0]==t);el.querySelector('.lockmsg').innerHTML='<b>Disponible en el plan '+n[1]+'.</b> '+esc(n[3].slice(1).join(' · '))+'. <a href="#ajustes" style="color:var(--acc)">Ver planes</a>'}});
+  $('#plans').innerHTML=TIERS.map(t=>'<button data-t="'+t[0]+'" aria-pressed="'+(t[0]==(cfg.tier||'pro'))+'"><b>'+t[1]+'</b><small class="note">'+t[2]+'</small><ul>'+t[3].map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul></button>').join('')}
+/* ---------- partido en vivo ---------- */
+const FEL=['Golazo','Gran gol','Buen gol en equipo','Gol de cabeza','Definición de crack','Tiro libre perfecto','Contragolpe letal','Penal bien pateado','Jugada individual','Gol de rebote, pero vale'];
+const NOTA=['Gran atajada','Gran quite','Pase de gol','Jugada del partido','Gran esfuerzo','Liderazgo'];
+const EVN={gol:'Gol nuestro',golr:'Gol rival',ama:'Tarjeta amarilla',roja:'Tarjeta roja',cambio:'Cambio',nota:'Jugada destacada',ht:'2º tiempo',min:'Ajustar reloj'};
+const liveRoster=()=>{const t=(cfg.roster||'').trim();if(!t)return ROSTER.map(r=>[String(r[4]),r[0],r[1]]);return t.split(/\n/).map(l=>l.split(',').map(s=>s.trim())).filter(a=>a[1]).map(a=>[a[0],a[1],a[2]||''])};
+const evIcon=t=>t=='ama'||t=='roja'?'<span style="display:inline-block;width:14px;height:19px;border-radius:2px;background:'+(t=='ama'?'#ffd400':'#ff3b30')+'"></span>':'<span style="color:'+(t=='golr'?'var(--mut)':'var(--acc)')+';display:inline-flex;width:24px">'+ic(t=='cambio'?'swap':t=='nota'?'star':t=='ht'?'clock':'ball')+'</span>';
+const evText=(e,rv)=>e.type=='gol'?'Gol de '+e.p+(e.a?' · asistencia de '+e.a:''):e.type=='golr'?'Gol de '+(rv||'el rival'):e.type=='cambio'?'Sale '+e.p+', entra '+e.a:e.type=='ht'?'Comienza el segundo tiempo':EVN[e.type]+': '+e.p;
+const minute=t=>Math.max(1,Math.ceil(t/60))+"'";
+let live={rival:'Rival',t0:0,acc:0,ev:[]};try{Object.assign(live,JSON.parse(localStorage.getItem('artygol-live')||'{}'))}catch(e){}
+const saveLive=()=>{try{localStorage.setItem('artygol-live',JSON.stringify(live))}catch(e){}};
+const clock=()=>live.acc+(live.t0?(Date.now()-live.t0)/1000:0);
+let flow=null,confirmNew=false;
+function envivo(){
+  const us=live.ev.filter(e=>e.type=='gol').length,th=live.ev.filter(e=>e.type=='golr').length;
+  $('#lvUs').textContent=cfg.team;$('#lvRival').value=live.rival;$('#lvScore').textContent=us+' – '+th;$('#lvClock').textContent=mmss(clock());
+  $('#lvStart').textContent=live.t0?'Pausar reloj':live.acc?'Seguir reloj':'Iniciar reloj';
+  $('#lvTl').innerHTML=live.ev.length?live.ev.map((e,i)=>({e,i})).sort((a,b)=>b.e.t-a.e.t).map(({e,i})=>'<div><b class="num">'+minute(e.t)+'</b>'+evIcon(e.type)+'<span>'+esc(evText(e,live.rival))+(e.msg?'<span class="tag">'+esc(e.msg)+'</span>':'')+'</span><button data-del="'+i+'">Borrar</button></div>').join(''):'<p class="note">Todavía no hay eventos. Inicia el reloj al pitazo y marca lo que pase.</p>';
+  flowRender();
+}
+function flowRender(){
+  const f=$('#lvFlow');if(!flow){f.hidden=true;f.innerHTML='';return}f.hidden=false;
+  const R=liveRoster(),grid=none=>'<div class="grid-p">'+(none?'<button data-v="">'+none+'</button>':'')+R.map(r=>'<button data-v="'+esc(r[1])+'"><b>'+esc(r[0])+'</b>'+esc(r[1].split(' ')[0])+'</button>').join('')+'</div>';
+  const Q={gol:['¿Quién marcó?','¿Quién dio la asistencia?','Elige la felicitación'],ama:['¿A quién?'],roja:['¿A quién?'],cambio:['¿Quién sale?','¿Quién entra?'],nota:['¿Quién?','','¿Qué destacas?'],min:['¿En qué minuto va el partido?']}[flow.type];
+  let h='<div class="head"><h3>'+EVN[flow.type]+(flow.type=='min'?'':' · '+minute(flow.t))+'</h3><button data-x>Cancelar</button></div><p>'+Q[flow.step]+'</p>';
+  if(flow.type=='min')h+='<div class="bar"><input type="number" id="lvMinIn" min="0" max="130" value="'+Math.floor(clock()/60)+'" aria-label="Minuto"><button class="pri" data-setmin>Listo</button></div>';
+  else if(flow.step==0)h+=grid();else if(flow.step==1)h+=grid(flow.type=='gol'?'Sin asistencia':'');
+  else h+='<div class="chips">'+(flow.type=='gol'?FEL:NOTA).map(m=>'<button data-m="'+esc(m)+'">'+esc(m)+'</button>').join('')+'<button data-m="">Sin mensaje</button></div>';
+  f.innerHTML=h;
+}
+const pushEv=e=>{live.ev.push(Object.assign({abs:Date.now()-(clock()-e.t)*1000},e));flow=null;saveLive();envivo()};
+$('#lvBtns').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const t=b.dataset.e;
+  if(t=='golr'||t=='ht')pushEv({t:clock(),type:t});else{flow={type:t,step:0,t:clock()};flowRender();$('#lvFlow').scrollIntoView({block:'nearest'})}});
+$('#lvFlow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!flow)return;
+  if(b.hasAttribute('data-x')){flow=null;flowRender();return}
+  if(b.hasAttribute('data-setmin')){live.acc=Math.max(0,+$('#lvMinIn').value||0)*60;if(live.t0)live.t0=Date.now();flow=null;saveLive();envivo();return}
+  if(b.dataset.v!=null){const v=b.dataset.v;
+    if(flow.step==0){flow.p=v;if(flow.type=='ama'||flow.type=='roja')return pushEv({t:flow.t,type:flow.type,p:v});flow.step=flow.type=='nota'?2:1}
+    else{flow.a=v;if(flow.type=='cambio')return pushEv({t:flow.t,type:'cambio',p:flow.p,a:v});flow.step=2}
+    flowRender();return}
+  if(b.dataset.m!=null)pushEv({t:flow.t,type:flow.type,p:flow.p,a:flow.a||'',msg:b.dataset.m})});
+$('#lvTl').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){live.ev.splice(+b.dataset.del,1);saveLive();envivo()}});
+$('#lvStart').addEventListener('click',()=>{if(live.t0){live.acc=clock();live.t0=0}else live.t0=Date.now();saveLive();envivo()});
+$('#lvMin').addEventListener('click',()=>{flow={type:'min',step:0,t:clock()};flowRender()});
+$('#lvRival').addEventListener('change',e=>{live.rival=e.target.value.trim()||'Rival';saveLive()});
+$('#lvNew').addEventListener('click',e=>{if(!confirmNew){confirmNew=true;e.target.textContent='Toca otra vez para borrar';setTimeout(()=>{confirmNew=false;e.target.textContent='Nuevo partido'},4000);return}
+  confirmNew=false;e.target.textContent='Nuevo partido';live={rival:'Rival',t0:0,acc:0,ev:[]};flow=null;saveLive();envivo()});
+const lvTick=setInterval(()=>{if(live.t0&&$('#v-envivo').classList.contains('on'))$('#lvClock').textContent=mmss(clock())},1000);
+
+/* ---------- goles cruzados con el GPS y resumen ---------- */
+function around(p,t0,t1){let d=0,vm=0,i0=-1,i1=-1;const r=p.raw;for(let i=1;i<r.t.length;i++){if(r.t[i]<t0)continue;if(r.t[i]>t1)break;if(i0<0)i0=i;i1=i;d+=p.S[i]*Math.min(1,r.t[i]-r.t[i-1]);vm=Math.max(vm,p.S[i])}return{d,vm,i0,i1}}
+const first=n=>String(n||'').split(' ')[0];
+function goalCard(S,e){
+  const sc=S.players.find(q=>q.name==e.p),as=e.a&&S.players.find(q=>q.name==e.a),at=e.at!=null?e.at:e.t;
+  let txt='Sin datos GPS de '+esc(first(e.p))+' en ese momento.',svg='';
+  if(sc){const w=around(sc,at-15,at);if(w.i0>=0){
+    const sp=sc.sprints.find(q=>sc.raw.t[q.i1]>=at-20&&sc.raw.t[q.i0]<=at);
+    txt='En los 15 segundos previos, '+esc(first(e.p))+' recorrió '+fmt(w.d)+' m y llegó a '+fmt(w.vm*3.6,1)+' km/h'+(sp?', con un sprint de '+fmt(sp.d)+' m':'')+'.';
+    if(as){const wa=around(as,at-15,at);if(wa.i0>=0)txt+=' '+esc(first(e.a))+' dio el pase después de correr '+fmt(wa.d)+' m.'}
+    const F=sc.pitch,yy=v=>F.W-v,line=(p,a,b,st)=>{let s='';for(let i=a;i<=b;i+=3)s+=p.X[i].toFixed(1)+','+yy(p.Y[i]).toFixed(1)+' ';return'<polyline points="'+s+'" fill="none" '+st+' vector-effect="non-scaling-stroke"/>'};
+    const base=pitchSVG(sc,0,-1,'blank',4);let g=base.g;
+    if(as){const wa=around(as,at-15,at);if(wa.i0>=0)g+=line(as,wa.i0,wa.i1,'stroke="#fff" stroke-width="2" stroke-dasharray="4 3"')}
+    g+=line(sc,w.i0,w.i1,'stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round"')+'<circle cx="'+sc.X[w.i1].toFixed(1)+'" cy="'+yy(sc.Y[w.i1]).toFixed(1)+'" r="1.6" fill="#fff"/>';
+    svg='<svg class="pitch" viewBox="'+base.vb+'" role="img" aria-label="Jugada previa al gol">'+g+'</svg><div class="legend"><span><i style="background:var(--acc)"></i>'+esc(first(e.p))+'</span>'+(as?'<span><i style="background:#fff"></i>'+esc(first(e.a))+' (asistencia)</span>':'')+'</div>'}}
+  return'<div class="goal"><div><b class="num">'+minute(e.t)+'</b> Gol de '+esc(e.p)+(e.msg?'<span class="tag">'+esc(e.msg)+'</span>':'')+'</div>'+svg+'<p class="note">'+txt+'</p></div>';
+}
+function summary(){
+  if(!has('equipo')){$('#sum').hidden=true;return}
+  const S=sess(),E=(S.events||[]).slice().sort((a,b)=>a.t-b.t),box=$('#sum');if(!E.length){box.hidden=true;return}box.hidden=false;
+  const us=E.filter(e=>e.type=='gol').length,th=E.filter(e=>e.type=='golr').length,rv=S.rival||'Rival';
+  box.innerHTML='<div class="head"><h3>Resumen del partido</h3><button id="sumCopy">Copiar resumen</button></div><div class="score"><h3>'+esc(cfg.team)+'</h3><b>'+us+' – '+th+'</b><h3>'+esc(rv)+'</h3></div>'+
+    '<div class="tl">'+E.map(e=>'<div><b class="num">'+minute(e.t)+'</b>'+evIcon(e.type)+'<span>'+esc(evText(e,rv))+(e.msg?'<span class="tag">'+esc(e.msg)+'</span>':'')+'</span><span></span></div>').join('')+'</div>'+
+    (us?'<h3 style="margin-top:16px">La jugada de cada gol</h3><div class="goals">'+E.filter(e=>e.type=='gol').map(e=>goalCard(S,e)).join('')+'</div>':'')+'<p class="note" id="sumMsg" role="status"></p>';
+}
+function summaryText(){
+  const S=sess(),E=(S.events||[]).slice().sort((a,b)=>a.t-b.t),P=S.players,rv=S.rival||'Rival',km=P.reduce((a,b)=>b.dist>a.dist?b:a),fast=P.reduce((a,b)=>b.vmax>a.vmax?b:a);
+  return cfg.team+' '+E.filter(e=>e.type=='gol').length+' – '+E.filter(e=>e.type=='golr').length+' '+rv+'\n'+S.date+'\n\n'+E.filter(e=>e.type!='ht').map(e=>minute(e.t)+' '+evText(e,rv)+(e.msg?' ('+e.msg+')':'')).join('\n')+
+   '\n\nMás kilómetros: '+km.name+' ('+fmt(km.dist/1000,2)+' km)\nMás rápido: '+fast.name+' ('+fmt(fast.vmax*3.6,1)+' km/h)\nEquipo: '+fmt(P.reduce((s,p)=>s+p.dist,0)/1000,1)+' km en total\n\n'+cfg.brand+' · '+cfg.tag;
+}
+$('#sum').addEventListener('click',e=>{if(e.target.id!='sumCopy')return;const t=summaryText();try{navigator.clipboard.writeText(t).then(()=>$('#sumMsg').textContent='Copiado. Pégalo en el grupo del equipo.',()=>$('#sumMsg').textContent=t)}catch(x){$('#sumMsg').textContent=t}});
+
+/* ---------- formación real vs planificada ---------- */
+const PLANS={'4-3-3':{r:'PDDDDMMMAAA',p:[[6,32],[24,10],[20,26],[20,40],[24,54],[44,18],[40,32],[44,46],[64,12],[68,32],[64,52]]},
+ '4-4-2':{r:'PDDDDMMMMAA',p:[[6,32],[22,10],[20,26],[20,40],[22,54],[45,8],[42,26],[42,40],[45,56],[66,25],[66,40]]},
+ '3-5-2':{r:'PDDDMMMMMAA',p:[[6,32],[20,16],[18,32],[20,48],[42,6],[40,22],[36,32],[40,42],[42,58],[64,25],[64,40]]},
+ '4-2-3-1':{r:'PDDDDMMMMMA',p:[[6,32],[24,10],[20,26],[20,40],[24,54],[36,24],[36,40],[52,12],[52,32],[52,52],[68,32]]},
+ '5-3-2':{r:'PDDDDDMMMAA',p:[[6,32],[26,6],[18,18],[16,32],[18,46],[26,58],[42,18],[40,32],[42,46],[64,25],[64,40]]}};
+const LINE={P:'Arquero',D:'Defensa',M:'Mediocampo',A:'Delanteros'};
+let fmHalf='all',drag=null;
+function slots(S){const m={};S.players.slice(0,11).forEach((p,i)=>m[p.name]=i);(S.events||[]).filter(e=>e.type=='cambio').sort((a,b)=>a.t-b.t).forEach(e=>{if(m[e.p]!=null&&m[e.a]==null)m[e.a]=m[e.p]});return m}
+function realPos(p,t0,t1){const c=4,P=p.pitch,gx=Math.ceil(P.L/c),gy=Math.ceil(P.W/c),H=new Float32Array(gx*gy);let n=0;
+  for(let i=0;i<p.raw.t.length;i+=p.st||5){const t=p.raw.t[i];if(t<t0||t>t1)continue;const a=Math.floor(p.X[i]/c),b=Math.floor(p.Y[i]/c);if(a>=0&&a<gx&&b>=0&&b<gy){H[b*gx+a]++;n++}}
+  if(n<Math.max(8,40/(p.st||5)))return null;let best=-1,bi=0;
+  for(let b=0;b<gy;b++)for(let a=0;a<gx;a++){let s=0;for(let db=-1;db<=1;db++)for(let da=-1;da<=1;da++){const aa=a+da,bb=b+db;if(aa>=0&&aa<gx&&bb>=0&&bb<gy)s+=H[bb*gx+aa]*(da||db?.5:1)}if(s>best){best=s;bi=b*gx+a}}
+  return[(bi%gx+.5)*c,(Math.floor(bi/gx)+.5)*c]}
+const planKey=()=>cfg.planName&&(PLANS[cfg.planName]||cfg.planName=='Personalizado'&&cfg.plan)?cfg.planName:'4-3-3';
+const curPlan=()=>planKey()=='Personalizado'?cfg.plan:PLANS[planKey()];
+function conclusions(rows,plan){
+  const out=[],avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0,of=l=>rows.filter(r=>r.line==l&&r.real&&r.pl);
+  const dx=l=>avg(of(l).map(r=>r.real[0]-r.pl[0])),field=rows.filter(r=>r.line&&r.line!='P'&&r.real&&r.pl);if(field.length<4)return['Faltan datos de jugadores para comparar la formación.'];
+  const team=avg(field.map(r=>r.real[0]-r.pl[0]));
+  if(team>6)out.push('El equipo jugó '+fmt(team)+' m más adelantado de lo planificado: presionó arriba, pero dejó más espacio a la espalda de la defensa.');
+  else if(team<-6)out.push('El equipo jugó '+fmt(-team)+' m más atrás de lo planificado: estuvo más defensivo y replegado de lo previsto.');
+  else out.push('En promedio, el equipo respetó la altura planificada (diferencia de '+fmt(Math.abs(team))+' m).');
+  const gp=avg(of('M').map(r=>r.pl[0]))-avg(of('D').map(r=>r.pl[0])),gr=avg(of('M').map(r=>r.real[0]))-avg(of('D').map(r=>r.real[0]));
+  if(of('M').length&&of('D').length){if(gr-gp>7)out.push('Los mediocampistas se separaron de la defensa: quedaron '+fmt(gr)+' m entre ambas líneas (el plan era '+fmt(gp)+' m). Ese hueco es donde suelen entrar los contragolpes.');
+   else if(gp-gr>7)out.push('El mediocampo jugó pegado a la defensa ('+fmt(gr)+' m entre líneas, el plan era '+fmt(gp)+' m): faltó gente para salir jugando y acompañar el ataque.')}
+  const ap=avg(of('A').map(r=>r.pl[0])),ar=avg(of('A').map(r=>r.real[0])),dp=avg(of('D').map(r=>r.pl[0])),dr=avg(of('D').map(r=>r.real[0]));
+  if(of('A').length&&of('D').length){const lp=ap-dp,lr=ar-dr;if(lr-lp>10)out.push('El equipo estuvo largo: '+fmt(lr)+' m entre defensa y delanteros (plan: '+fmt(lp)+' m). Es más difícil recuperar la pelota así.');else if(lp-lr>10)out.push('El equipo estuvo corto y compacto: '+fmt(lr)+' m entre defensa y delanteros (plan: '+fmt(lp)+' m).')}
+  const sd=a=>{const m=avg(a);return Math.sqrt(avg(a.map(v=>(v-m)**2)))},wp=sd(field.map(r=>r.pl[1])),wr=sd(field.map(r=>r.real[1]));
+  if(wp-wr>5)out.push('El equipo se cerró hacia el centro: le faltó amplitud por las bandas.');else if(wr-wp>5)out.push('El equipo jugó más abierto que lo planificado, usando mucho las bandas.');
+  const far=rows.filter(r=>r.d>18).map(r=>first(r.p.name));if(far.length)out.push('Más lejos de su puesto: '+far.join(', ')+'.');
+  return out;
+}
+function formation(){
+  const S=sess(),P=S.players,F=P[0].pitch,sx=F.L/100,sy=F.W/64,half=S.half||S.dur*30,yy=v=>F.W-v;
+  const[t0,t1]=fmHalf=='1'?[-1,half]:fmHalf=='2'?[half,1e9]:[-1,1e9],plan=curPlan(),key=planKey();
+  $('#fmPlan').innerHTML=Object.keys(PLANS).concat(cfg.plan?['Personalizado']:[]).map(k=>'<option'+(k==key?' selected':'')+'>'+k+'</option>').join('');
+  const svg=$('#fm'),base=pitchSVG(P[0],0,-1,'blank',4);svg.setAttribute('viewBox',base.vb);let g=base.g,marks='';const rows=[];
+  const SL=slots(S);P.forEach((p,i)=>{const k=SL[p.name],real=realPos(p,t0,t1),pl=k!=null&&plan.p[k]?[plan.p[k][0]*sx,plan.p[k][1]*sy]:null,line=k!=null?plan.r[k]:'';
+    if(pl&&real)g+='<line x1="'+pl[0]+'" y1="'+yy(pl[1])+'" x2="'+real[0]+'" y2="'+yy(real[1])+'" stroke="#fff" stroke-opacity=".5" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+    if(pl)marks+='<circle data-pl="'+i+'" cx="'+pl[0]+'" cy="'+yy(pl[1])+'" r="2.6" fill="transparent" stroke="var(--mut)" stroke-width="2" stroke-dasharray="3 2" vector-effect="non-scaling-stroke" style="cursor:grab;touch-action:none"/>';
+    if(real)marks+='<g pointer-events="none"><circle cx="'+real[0]+'" cy="'+yy(real[1])+'" r="2.6" fill="var(--shirt)" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="'+real[0]+'" y="'+(yy(real[1])+1.1)+'" font-size="3" text-anchor="middle" font-weight="700" fill="var(--shirt2)">'+(p.num||i+1)+'</text></g>';
+    rows.push({p,real,pl,line,d:pl&&real?Math.hypot(real[0]-pl[0],real[1]-pl[1]):null})});
+  svg.innerHTML=g+marks;
+  $('#fmConc').innerHTML=conclusions(rows,plan).map(t=>'<li>'+esc(t)+'</li>').join('');
+  const dir=r=>{const dx=r.real[0]-r.pl[0],dy=r.real[1]-r.pl[1],a=[];if(Math.abs(dx)>4)a.push(fmt(Math.abs(dx))+' m más '+(dx>0?'adelantado':'atrás'));if(Math.abs(dy)>4)a.push(fmt(Math.abs(dy))+' m más a la '+(dy>0?'izquierda':'derecha'));return a.join(', ')||'justo en su puesto'};
+  $('#fmTable').innerHTML='<thead><tr><th>Jugador</th><th style="text-align:left">Línea</th><th>Distancia al puesto</th><th style="text-align:left">Lectura</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr data-p="'+i+'"><td>'+esc(r.p.name)+'</td><td style="text-align:left">'+(LINE[r.line]||'Suplente')+'</td><td>'+(r.d==null?'–':fmt(r.d)+' m')+'</td><td style="text-align:left">'+(r.d==null?(r.real?'Sin puesto planificado':'Sin datos en este tramo'):(r.d<10?'En su puesto':r.d<18?'Algo corrido':'Fuera de posición')+' · '+dir(r))+'</td></tr>').join('')+'</tbody>';
+}
+$('#fmTable').addEventListener('click',e=>{const tr=e.target.closest('tr[data-p]');if(tr){openP(tr.dataset.p);setTimeout(()=>$('#fbCard').scrollIntoView(),50)}});
+$('#fmHalf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fmHalf=b.dataset.h;$('#fmHalf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));formation()});
+$('#fmPlan').addEventListener('change',e=>{cfg.planName=e.target.value;save();formation()});
+$('#fmMirror').addEventListener('click',()=>{sess().players.forEach(p=>{p.mir=!p.mir;analyze(p)});ranking()});
+const fmSvg=$('#fm');
+fmSvg.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-pl]');if(!c)return;drag={c,i:+c.dataset.pl};c.setPointerCapture(e.pointerId);e.preventDefault()});
+fmSvg.addEventListener('pointermove',e=>{if(!drag)return;const pt=fmSvg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=pt.matrixTransform(fmSvg.getScreenCTM().inverse());drag.c.setAttribute('cx',m.x);drag.c.setAttribute('cy',m.y);drag.m=m});
+fmSvg.addEventListener('pointerup',()=>{if(!drag)return;if(drag.m){const F=sess().players[0].pitch,base=curPlan();cfg.plan={r:base.r,p:base.p.map(q=>q.slice())};
+  cfg.plan.p[drag.i]=[Math.max(0,Math.min(100,drag.m.x/(F.L/100))),Math.max(0,Math.min(64,(F.W-drag.m.y)/(F.W/64)))];cfg.planName='Personalizado';save()}drag=null;formation()});
+
+/* ---------- colores del equipo ---------- */
+const h2r=h=>{h=h.replace('#','');if(h.length==3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]};
+const r2h=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{const x=h2r(a),y=h2r(b);return r2h(x.map((v,i)=>v+(y[i]-v)*t))};
+const lum=h=>{const[r,g,b]=h2r(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+let COL={};
+function teamColors(){const own=has('equipo');let c=own?cfg.acc:DEF.acc;for(let k=0;k<12&&lum(c)<.22;k++)c=mix(c,'#ffffff',.18);
+  COL={acc:c,lo:mix(c,'#0d170e',.5),hi:mix(c,'#ffffff',.7)};const st=document.documentElement.style;
+  st.setProperty('--acc',c);st.setProperty('--shirt',own?cfg.acc:DEF.acc);st.setProperty('--shirt2',own?cfg.sec:DEF.sec);st.setProperty('--hi',COL.hi);
+  [.8,.6,.38,.15,0].forEach((t,i)=>st.setProperty('--z'+(i+1),mix(c,'#0a0c0a',t)));}
+const PRESETS=[['Verde ARTYGOL','#b6ff2e','#0a0c0a'],['Rojo','#d0021b','#ffffff'],['Azul','#1d4ed8','#ffffff'],['Celeste','#6cb4ee','#0a0c0a'],['Amarillo','#ffd400','#0a0c0a'],['Blanco','#ffffff','#0a0c0a'],['Naranja','#ff7a00','#ffffff'],['Negro','#111111','#ffffff'],['Granate','#7b1e2b','#ffffff']];
+$('#cPre').innerHTML=PRESETS.map((p,i)=>'<button type="button" data-i="'+i+'"><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:'+p[1]+';border:2px solid '+p[2]+';vertical-align:-2px;margin-right:6px"></i>'+p[0]+'</button>').join('');
+$('#plans').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;cfg.tier=b.dataset.t;save();brand();gate()});
+$('#cPre').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=PRESETS[+b.dataset.i];$('#cC1').value=p[1];$('#cC2').value=p[2]});
+function fitTeam(P){const n=P.reduce((s,p)=>s+Math.ceil(p.raw.t.length/5),0),raw={t:new Float64Array(n),lat:new Float64Array(n),lon:new Float64Array(n)};let k=0;
+  P.forEach(p=>{for(let i=0;i<p.raw.t.length;i+=5){raw.t[k]=p.raw.t[i];raw.lat[k]=p.raw.lat[i];raw.lon[k]=p.raw.lon[i];k++}});const pitch=fitPitch(raw);P.forEach(p=>{p.pitch=pitch;analyze(p)})}
+
+/* ---------- mensaje del DT a cada jugador (dictado a texto) ---------- */
+const GOALS=['Mantener la posición','Más compromiso defensivo','Pisar más el área rival','Dar más amplitud','Cerrar más por dentro','Más sprints de recuperación','Hablar más en la cancha','Cuidar la pelota'];
+let FB={};try{FB=JSON.parse(localStorage.getItem('artygol-fb')||'{}')}catch(e){}
+const fbKey=()=>sess().name+'|'+pl()[sel].name,saveFB=()=>{try{localStorage.setItem('artygol-fb',JSON.stringify(FB))}catch(e){}};
+function reading(S,j){const p=S.players[j],plan=curPlan(),i=slots(S)[p.name];if(i==null||!plan.p[i])return'';const F=p.pitch,real=realPos(p,-1,1e9);if(!real)return'';
+  const pl=[plan.p[i][0]*F.L/100,plan.p[i][1]*F.W/64],dx=real[0]-pl[0],dy=real[1]-pl[1],d=Math.hypot(dx,dy),a=[];
+  if(Math.abs(dx)>4)a.push(fmt(Math.abs(dx))+' m más '+(dx>0?'adelantado':'atrás'));if(Math.abs(dy)>4)a.push(fmt(Math.abs(dy))+' m más a la '+(dy>0?'izquierda':'derecha'));
+  return'Según el GPS, donde más estuviste fue '+(a.length?a.join(' y '):'justo en tu puesto')+' respecto al puesto planificado ('+LINE[plan.r[i]].toLowerCase()+', '+planKey()+'). '+(d<10?'Respetaste tu posición.':d<18?'Estuviste algo corrido.':'Estuviste fuera de tu posición buena parte del partido.')}
+function feedback(){
+  const S=sess(),p=S.players[sel],f=FB[fbKey()]||{txt:'',g:[]};
+  $('#fbTitle').textContent='Mensaje del DT para '+first(p.name);
+  $('#fbRead').textContent=reading(S,sel)||'Este jugador no tiene un puesto en el plan; la lectura de posición no aplica.';
+  $('#fbTxt').value=f.txt;$('#fbGoals').innerHTML=GOALS.map(g=>'<button type="button" aria-pressed="'+f.g.includes(g)+'">'+esc(g)+'</button>').join('');
+  $('#fbMic').hidden=!DICT;$('#fbMsg').textContent='';
+}
+function fbStore(){const g=[...$('#fbGoals').querySelectorAll('[aria-pressed=true]')].map(b=>b.textContent);FB[fbKey()]={txt:$('#fbTxt').value,g};saveFB()}
+$('#fbGoals').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true');fbStore()});
+$('#fbTxt').addEventListener('input',fbStore);
+$('#fbCopy').addEventListener('click',()=>{fbStore();const S=sess(),p=S.players[sel],f=FB[fbKey()];
+  const t=p.name+' · '+S.name+' ('+S.date+')\n\nTus números: '+fmt(p.dist/1000,2)+' km, '+fmt(p.vmax*3.6,1)+' km/h de velocidad máxima, '+p.sprints.length+' sprints.\n'+(reading(S,sel)?'\nTu posición: '+reading(S,sel)+'\n':'')+(f.txt.trim()?'\nMensaje del DT: '+f.txt.trim()+'\n':'')+(f.g.length?'\nPara el próximo partido: '+f.g.join(', ')+'.\n':'')+'\n'+cfg.team;
+  try{navigator.clipboard.writeText(t).then(()=>$('#fbMsg').textContent='Copiado. Envíaselo por WhatsApp.',()=>$('#fbMsg').textContent=t)}catch(x){$('#fbMsg').textContent=t}});
+// Dictado: en la vista previa usa el dictado de Claude; instalada en Android usa el reconocimiento de voz de Chrome.
+let DICT=null,dictOn=false,dictBase='';
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR&&!inFrame){const r=new SR();r.lang='es-CL';r.continuous=true;r.interimResults=true;
+  DICT={start:()=>{r.start();return Promise.resolve()},stop:()=>{r.stop();return Promise.resolve()}};
+  r.onresult=e=>{let fin='',tmp='';for(let i=e.resultIndex;i<e.results.length;i++){(e.results[i].isFinal?(fin+=e.results[i][0].transcript):(tmp+=e.results[i][0].transcript))}if(fin){dictBase+=(dictBase&&!/\s$/.test(dictBase)?' ':'')+fin.trim();}$('#fbTxt').value=dictBase+(tmp?' '+tmp:'');fbStore()};
+  r.onend=()=>{dictOn=false;$('#fbMic').textContent='Dictar mensaje'}}
+else if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!d)return;
+  d.onPartial(({text})=>{$('#fbTxt').value=dictBase+(dictBase?' ':'')+text});
+  d.onFinal(({text})=>{dictBase+=(dictBase?' ':'')+text.trim();$('#fbTxt').value=dictBase;fbStore()});
+  d.onState(({state})=>{dictOn=state=='listening';$('#fbMic').textContent=dictOn?'Detener dictado':'Dictar mensaje'});
+  DICT=d;$('#fbMic').hidden=false}).catch(()=>{});
+$('#fbMic').addEventListener('click',()=>{if(!DICT)return;if(dictOn){DICT.stop();return}dictBase=$('#fbTxt').value.trim();
+  DICT.start().then(()=>{dictOn=true;$('#fbMic').textContent='Detener dictado'}).catch(e=>{$('#fbMsg').textContent='No se pudo usar el micrófono. Puedes escribir el mensaje.'})});
+
+/* ---------- ajustes ---------- */
+function fillCfg(){$('#cBrand').value=cfg.brand;$('#cTag').value=cfg.tag;$('#cTeam').value=cfg.team;$('#cC1').value=cfg.acc;$('#cC2').value=cfg.sec;$('#cRoster').value=cfg.roster||ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n');$('#cSpr').value=cfg.spr;$('#cHsr').value=cfg.hsr;$('#cAcc').value=cfg.acc2}
+const save=()=>{try{localStorage.setItem('artygol-cfg',JSON.stringify(cfg))}catch(e){}};
+const applied=msg=>{save();brand();recompute();render();$('#cMsg').textContent=msg};
+$('#cfg').addEventListener('submit',e=>{e.preventDefault();
+  Object.assign(cfg,{brand:$('#cBrand').value.trim()||DEF.brand,tag:$('#cTag').value.trim(),team:$('#cTeam').value.trim()||DEF.team,acc:$('#cC1').value,sec:$('#cC2').value,roster:$('#cRoster').value.trim()==ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n')?'':$('#cRoster').value,spr:+$('#cSpr').value||DEF.spr,hsr:+$('#cHsr').value||DEF.hsr,acc2:+$('#cAcc').value||DEF.acc2});
+  const f=$('#cLogo').files[0];if(f){const rd=new FileReader();rd.onload=()=>{cfg.logo=rd.result;applied('Guardado.')};rd.readAsDataURL(f)}else applied('Guardado.')});
+$('#cReset').addEventListener('click',()=>{cfg={...DEF};fillCfg();applied('Valores de fábrica restaurados.')});
+function defs(){$('#defs').innerHTML=[['Distancia','Suma de la velocidad que mide el GPS por el tiempo de cada lectura. Es más precisa que unir puntos en el mapa.'],['Velocidad máxima','El valor más alto tras suavizar medio segundo, para que un salto de señal no cuente como récord.'],['Sprint','Al menos 1 segundo seguido sobre '+fmt(cfg.spr,1)+' km/h.'],['Alta intensidad','Metros recorridos sobre '+fmt(cfg.hsr,1)+' km/h.'],['Arranques y frenadas','Cambios de velocidad de al menos '+fmt(cfg.acc2,1)+' m/s² durante medio segundo.'],['Ritmo medio','Minutos por kilómetro recorrido.'],['Carga estimada (UA)','Índice simple: distancia ÷ 25 + metros de alta intensidad ÷ 4 + 2 por cada arranque o frenada. Sirve para comparar dentro del mismo equipo; se afinará con los datos del sensor de movimiento.'],['Mapa de calor','Tiempo pasado en cada cuadro de 2 × 2 metros de la cancha.']].map(r=>'<tr><td style="vertical-align:top">'+r[0]+'</td><td style="text-align:left;white-space:normal">'+esc(r[1])+'</td></tr>').join('')}
+
+/* ---------- navegación ---------- */
+const VIEWS=[['dashboard','Dashboard','dash'],['envivo','En vivo','ball'],['sesiones','Sesiones','list'],['ranking','Ranking','rank'],['jugador','Jugador','user'],['ajustes','Ajustes','gear']];
+$('#nav').innerHTML=VIEWS.map(v=>'<a href="#'+v[0]+'">'+ic(v[2])+v[1]+'</a>').join('');
+function render(){
+  const h=location.hash.slice(1),v=VIEWS.some(x=>x[0]==h)?h:'dashboard';
+  if(sel>=pl().length)sel=0;
+  $('#tSess').textContent=sess().name+' · '+sess().date;
+  VIEWS.forEach(x=>$('#v-'+x[0]).classList.toggle('on',x[0]==v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+v));
+  ({dashboard,envivo,sesiones,ranking:()=>{ranking();summary();formation()},jugador,ajustes:defs})[v]();
+}
+const openP=i=>{sel=+i;location.hash='dashboard';render();scrollTo(0,0)};
+$('#rkList').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)openP(b.dataset.p)});
+$('#rkBy').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rkBy=b.dataset.k;ranking()}});
+$('#teamTable').addEventListener('click',e=>{const th=e.target.closest('th');if(th){const k=th.dataset.k;sortD=k==sortK?-sortD:(k=='name'||k=='pos'||k=='num'?1:-1);sortK=k;ranking();return}const tr=e.target.closest('tr[data-p]');if(tr)openP(tr.dataset.p)});
+$('#sessList').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){cs=+b.dataset.s;location.hash='dashboard';render()}});
+$('#pick').addEventListener('change',e=>{sel=+e.target.value;dashboard()});
+$('#pick2').addEventListener('change',e=>{jSel=+e.target.value;jugador()});
+$('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('#mode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));drawPitch()});
+['#w0','#w1'].forEach(id=>$(id).addEventListener('input',()=>{if(+$('#w0').value>=+$('#w1').value){if(id=='#w0')$('#w0').value=+$('#w1').value-1;else $('#w1').value=+$('#w0').value+1}drawPitch()}));
+window.addEventListener('hashchange',render);
+const spdRO=new ResizeObserver(()=>{if($('#v-dashboard').classList.contains('on'))drawSpeed()});spdRO.observe($('#spd'));
+fillCfg();brand();gate();render();
+if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
