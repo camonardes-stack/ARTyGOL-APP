@@ -69,6 +69,7 @@ th{font-weight:600;color:var(--mut)}th[data-k]{cursor:pointer}td{font-variant-nu
 form.cfg{display:grid;gap:14px;max-width:560px}form.cfg label{display:grid;gap:4px;font-weight:600;font-size:14px}
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.flow div{background:var(--card2);border-radius:12px;padding:14px;font-size:15px}.flow b{font:700 22px "Barlow Condensed";display:block;color:var(--acc)}
 .radar{max-width:420px;margin:4px auto 0}.radar svg{width:100%;height:auto;display:block}.radar text{font:600 13px Inter,sans-serif;fill:var(--ink)}.radar .sc{font:800 17px 'Barlow Condensed',sans-serif;fill:var(--acc)}
+.chips button[aria-pressed=true]{background:var(--acc);color:#0a0c0a;border-color:var(--acc)}
 .fxl{display:grid;gap:10px}.fx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px;border:1px solid var(--rule);border-radius:12px}.fx input,.fx select{min-width:0}.fx [data-k=d]{flex:1 1 140px}.fx [data-k=rival]{flex:2 1 160px}.fx [data-k=lv]{flex:0 0 92px}.fx [data-k=gf],.fx [data-k=ga]{width:56px;text-align:center}.fx button{margin-left:auto}
 .replay{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:10px;font-size:14px}.replay b{font-variant-numeric:tabular-nums;min-width:7.5em;text-align:right}
 .win{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin-top:8px}
@@ -148,6 +149,7 @@ ul.conc{margin:10px 0;padding-left:20px}
     <img id="luImg" alt="Alineación del equipo con fotos" style="width:100%;max-width:540px;display:block;margin:10px auto;border-radius:12px">
     <p class="note" id="luMsg" role="status"></p></div>
   <div class="card"><div class="score"><h3 id="lvUs"></h3><b id="lvScore">0 – 0</b><input id="lvRival" list="lgList" aria-label="Nombre del rival" style="text-align:center"><datalist id="lgList"></datalist></div>
+    <div class="chips" id="lvTeams" style="justify-content:center;margin-top:10px" aria-label="Elegir rival"></div>
     <div class="clock" id="lvClock">0:00</div>
     <div class="bar" style="justify-content:center"><button class="pri" id="lvStart">Iniciar reloj</button><button id="lvMin">Ajustar minuto</button><button id="lvNew">Nuevo partido</button></div></div>
   <div class="ev" id="lvBtns"><button class="pri" data-e="gol">Gol nuestro</button><button data-e="golr">Gol rival</button><button data-e="nota">Destacar jugada</button><button data-e="ama">Tarjeta amarilla</button><button data-e="roja">Tarjeta roja</button><button data-e="cambio">Cambio</button><button data-e="ht">Empieza 2º tiempo</button></div>
@@ -161,13 +163,13 @@ ul.conc{margin:10px 0;padding-left:20px}
   <h2>Sesiones</h2>
   <p class="note">Toca una sesión para abrirla en el Dashboard y en el Ranking. Las tres primeras son de ejemplo.</p>
   <div class="sess" id="sessList" style="margin:14px 0 22px"></div>
-  <div class="card" id="lgCard"><h3>Liga y calendario</h3>
-    <p class="note">Carga los equipos de tu liga y las fechas. El próximo rival aparece automáticamente en <b>En vivo</b>, en la imagen de la alineación y al cargar los datos del partido.</p>
+  <details class="card" id="lgCard"><summary><h3 style="display:inline">Equipos rivales y calendario</h3></summary>
+    <p class="note">Los rivales que agregues aparecen como botones en <b>En vivo</b> para elegirlos con un toque. El calendario es opcional.</p>
     <form class="cfg" id="lgForm"><label>Nombre de la liga<input id="lgName" autocomplete="off" placeholder="Ej.: Liga Súper Senior 2026"></label>
     <label>Equipos rivales (uno por línea)<textarea id="lgTeams" placeholder="Deportivo Norte&#10;Club Los Andes"></textarea></label>
     <div class="bar"><button type="submit">Guardar equipos</button></div></form>
-    <h4 style="margin:18px 0 8px">Calendario</h4><div id="lgFx" class="fxl"></div>
-    <div class="bar"><button type="button" class="pri" id="lgAdd">Agregar partido</button></div><p class="note" id="lgSum" role="status"></p></div>
+    <h4 style="margin:18px 0 8px">Calendario (opcional)</h4><div id="lgFx" class="fxl"></div>
+    <div class="bar"><button type="button" class="pri" id="lgAdd">Agregar partido</button></div><p class="note" id="lgSum" role="status"></p></details>
   <div class="card">
     <h3>Descargar los pods por Bluetooth</h3>
     <p>Al terminar, con los pods en la base de carga, conéctalos uno a uno. La app baja la sesión, revisa que llegó completa y la asigna al jugador de ese chaleco. La app recuerda qué pod es de quién.</p>
@@ -717,7 +719,7 @@ let live={rival:'Rival',t0:0,acc:0,ev:[]};try{Object.assign(live,JSON.parse(loca
 const saveLive=()=>{try{localStorage.setItem('artygol-live',JSON.stringify(live))}catch(e){}};
 const clock=()=>live.acc+(live.t0?(Date.now()-live.t0)/1000:0);
 let flow=null,confirmNew=false;
-function envivo(){{const nx=nextFx();if(nx&&(!live.rival||live.rival=='Rival')&&!live.ev.length){live.rival=nx.rival;saveLive()}$('#lgList').innerHTML=LG.teams.map(t=>'<option value="'+esc(t)+'">').join('')}
+function envivo(){{const nx=nextFx();if(nx&&(!live.rival||live.rival=='Rival')&&!live.ev.length){live.rival=nx.rival;saveLive()}$('#lgList').innerHTML=LG.teams.map(t=>'<option value="'+esc(t)+'">').join('');$('#lvTeams').innerHTML=LG.teams.map(t=>'<button type="button" data-team="'+esc(t)+'" aria-pressed="'+(t==live.rival)+'">'+esc(t)+'</button>').join('')+'<button type="button" data-team="+">+ Rival</button>'}
   const us=live.ev.filter(e=>e.type=='gol').length,th=live.ev.filter(e=>e.type=='golr').length;
   $('#lvUs').textContent=cfg.team;$('#lvRival').value=live.rival;$('#lvScore').textContent=us+' – '+th;$('#lvClock').textContent=mmss(clock());
   $('#lvStart').textContent=live.t0?'Pausar reloj':live.acc?'Seguir reloj':'Iniciar reloj';
@@ -748,7 +750,10 @@ $('#lvFlow').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#lvTl').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){live.ev.splice(+b.dataset.del,1);saveLive();envivo()}});
 $('#lvStart').addEventListener('click',()=>{if(live.t0){live.acc=clock();live.t0=0}else live.t0=Date.now();saveLive();envivo()});
 $('#lvMin').addEventListener('click',()=>{flow={type:'min',step:0,t:clock()};flowRender()});
-$('#lvRival').addEventListener('change',e=>{live.rival=e.target.value.trim()||'Rival';saveLive()});
+$('#lvTeams').addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(!b)return;let t=b.dataset.team;
+  if(t=='+'){t=(prompt('Nombre del equipo rival')||'').trim();if(!t)return;if(!LG.teams.includes(t)){LG.teams.push(t);saveLG()}}
+  live.rival=t;saveLive();envivo();lineup()});
+$('#lvRival').addEventListener('change',e=>{live.rival=e.target.value.trim()||'Rival';saveLive();envivo();lineup()});
 $('#lvNew').addEventListener('click',e=>{if(!confirmNew){confirmNew=true;e.target.textContent='Toca otra vez para borrar';setTimeout(()=>{confirmNew=false;e.target.textContent='Nuevo partido'},4000);return}
   confirmNew=false;e.target.textContent='Nuevo partido';live={rival:'Rival',t0:0,acc:0,ev:[]};flow=null;saveLive();envivo()});
 const lvTick=setInterval(()=>{if(live.t0&&$('#v-envivo').classList.contains('on'))$('#lvClock').textContent=mmss(clock())},1000);
