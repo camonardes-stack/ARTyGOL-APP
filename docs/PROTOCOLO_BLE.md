@@ -1,4 +1,4 @@
-# Protocolo de descarga ARTYGOL v1 (pod ↔ app)
+# Protocolo de descarga ARTyGOL v1 (pod ↔ app)
 
 Este documento lo comparten el firmware del pod y la app. Si algo cambia, se sube la versión (byte 4 del encabezado).
 

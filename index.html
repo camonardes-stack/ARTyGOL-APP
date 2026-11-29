@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARTYGOL · Rendimiento</title>
+<title>ARTyGOL · Rendimiento</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a0c0a">
 <link rel="icon" href="icon.svg">
@@ -29,7 +29,7 @@ h3{font-size:22px;margin:0 0 10px;font-weight:700}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;color:var(--acc)}
 header .wrap{display:flex;align-items:center;gap:12px;padding-top:16px;padding-bottom:12px}
 .logo{width:46px;height:54px;flex:none;color:#b6ff2e}.logo img{width:100%;height:100%;object-fit:contain}
-.brand b{display:block;font:800 34px/0.95 "Barlow Condensed";color:#b6ff2e;letter-spacing:.5px}.brand small{color:var(--mut);font-size:13px}
+.brand .by{color:#fff;font-weight:600}.brand b{display:block;font:800 34px/0.95 "Barlow Condensed";color:#b6ff2e;letter-spacing:.5px}.brand small{color:var(--mut);font-size:13px}
 .team{margin-left:auto;display:flex;align-items:center;gap:10px;text-align:right;font-size:13px;color:var(--mut)}.team strong{display:block;color:var(--ink);font-size:16px;line-height:1.2}.team img{width:52px;height:52px;object-fit:contain;flex:none}
 .card{background:var(--card);border:1px solid var(--accd);border-radius:14px;padding:clamp(12px,2vw,18px);margin-bottom:14px}
 .head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
@@ -95,7 +95,7 @@ ul.conc{margin:10px 0;padding-left:20px}
 <body>
 <header><div class="wrap">
   <div class="logo" id="logo"></div>
-  <div class="brand"><b id="bName">ARTYGOL</b><small id="bTag">GPS Football Tracker</small></div>
+  <div class="brand"><b id="bName">ARTyGOL</b><small id="bTag">GPS Football Tracker</small></div>
   <div class="team"><img id="tCrest" alt="" hidden><div><strong id="tName">Club</strong><span id="tSub"></span></div></div>
 </div></header>
 
@@ -255,7 +255,7 @@ const I={dist:'M5 19h.01M19 5h.01M7 18c7 0 3-12 10-12',speed:'M4 17a8 8 0 1 1 16
  dash:'M3 11l9-7 9 7M5 9.5V20h14V9.5',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',rank:'M6 20V11M12 20V4M18 20v-6',user:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 8 0 0 1 16 0',ball:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z',swap:'M4 8h14l-3-3M20 16H6l3 3',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',gear:'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'};
 const ic=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+I[k]+'"/></svg>';
 const LOGO='<svg viewBox="0 0 48 56" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M24 3C13 3 5 11 5 21c0 13 19 32 19 32s19-19 19-32C43 11 35 3 24 3z"/><circle cx="24" cy="21" r="10"/><circle cx="24" cy="21" r="3.5" fill="currentColor"/><path d="M24 6v7M24 29v7M9 21h7M32 21h7"/></svg>';
-const DEF={brand:'ARTYGOL',tag:'GPS Football Tracker',team:'Avidela Sport',sub:'Serie Súper Senior',acc:'#f47b20',sec:'#111111',tier:'pro',roster:'',planName:'4-3-3',plan:null,logo:'club/escudo.png',spr:25.2,hsr:19.8,acc2:3};
+const DEF={brand:'ARTyGOL',tag:'GPS Football Tracker',team:'Avidela Sport',sub:'Serie Súper Senior',acc:'#f47b20',sec:'#111111',tier:'pro',roster:'',planName:'4-3-3',plan:null,logo:'club/escudo.png',spr:25.2,hsr:19.8,acc2:3};
 let cfg={...DEF};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('artygol-cfg-v2')||'{}'))}catch(e){}
 
@@ -350,7 +350,7 @@ const recompute=()=>SESS.forEach(s=>s.players&&s.players.forEach(analyze));
 
 function brand(){
   teamColors();
-  const own=has('equipo');$('#bName').textContent=own?cfg.brand:DEF.brand;$('#bTag').textContent=own?cfg.tag:DEF.tag;$('#tName').textContent=own?cfg.team:'Mi equipo';$('#tSub').textContent=own?cfg.sub||'':'';
+  const own=has('equipo');{const bn=own?cfg.brand:DEF.brand,bi=bn.indexOf('y');$('#bName').innerHTML=bi>0?esc(bn.slice(0,bi))+'<span class="by">y</span>'+esc(bn.slice(bi+1)):esc(bn)}$('#bTag').textContent=own?cfg.tag:DEF.tag;$('#tName').textContent=own?cfg.team:'Mi equipo';$('#tSub').textContent=own?cfg.sub||'':'';
   const cr=$('#tCrest');cr.hidden=!(own&&cfg.logo);if(own&&cfg.logo)cr.src=cfg.logo;cr.alt='Escudo de '+cfg.team;$('#logo').innerHTML=LOGO;
   document.title=cfg.brand+' · Rendimiento';
 }
@@ -513,7 +513,7 @@ function encodeSession(raw,pod,start){
 }
 function decodeSession(u8){
   const v=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
-  if(u8.length<HDR||String.fromCharCode(u8[0],u8[1],u8[2],u8[3])!='ARTY')throw new Error('no es un archivo ARTYGOL.');
+  if(u8.length<HDR||String.fromCharCode(u8[0],u8[1],u8[2],u8[3])!='ARTY')throw new Error('no es un archivo ARTyGOL.');
   const rs=v.getUint16(6,true)||REC,n=Math.floor((u8.length-HDR)/rs),t=[],lat=[],lon=[],spd=[],imu=[];
   for(let i=0;i<n;i++){const o=HDR+i*rs;if(!(v.getUint16(o+18,true)&1))continue;
     t.push(v.getUint32(o,true)/1000);lat.push(v.getInt32(o+4,true)/1e7);lon.push(v.getInt32(o+8,true)/1e7);spd.push(v.getUint16(o+12,true)/100);imu.push(v.getUint16(o+14,true))}
@@ -752,7 +752,7 @@ function teamColors(){const own=has('equipo');let c=own?cfg.acc:'#b6ff2e';for(le
   COL={acc:c,lo:mix(c,'#0d170e',.5),hi:mix(c,'#ffffff',.7)};const st=document.documentElement.style;
   st.setProperty('--acc',c);st.setProperty('--shirt',own?cfg.acc:'#b6ff2e');st.setProperty('--shirt2',own?cfg.sec:'#0a0c0a');st.setProperty('--hi',COL.hi);
   [.8,.6,.38,.15,0].forEach((t,i)=>st.setProperty('--z'+(i+1),mix(c,'#0a0c0a',t)));}
-const PRESETS=[['Verde ARTYGOL','#b6ff2e','#0a0c0a'],['Rojo','#d0021b','#ffffff'],['Azul','#1d4ed8','#ffffff'],['Celeste','#6cb4ee','#0a0c0a'],['Amarillo','#ffd400','#0a0c0a'],['Blanco','#ffffff','#0a0c0a'],['Naranja','#ff7a00','#ffffff'],['Negro','#111111','#ffffff'],['Granate','#7b1e2b','#ffffff']];
+const PRESETS=[['Verde ARTyGOL','#b6ff2e','#0a0c0a'],['Rojo','#d0021b','#ffffff'],['Azul','#1d4ed8','#ffffff'],['Celeste','#6cb4ee','#0a0c0a'],['Amarillo','#ffd400','#0a0c0a'],['Blanco','#ffffff','#0a0c0a'],['Naranja','#ff7a00','#ffffff'],['Negro','#111111','#ffffff'],['Granate','#7b1e2b','#ffffff']];
 $('#cPre').innerHTML=PRESETS.map((p,i)=>'<button type="button" data-i="'+i+'"><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:'+p[1]+';border:2px solid '+p[2]+';vertical-align:-2px;margin-right:6px"></i>'+p[0]+'</button>').join('');
 $('#plans').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;cfg.tier=b.dataset.t;save();brand();gate()});
 $('#cPre').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=PRESETS[+b.dataset.i];$('#cC1').value=p[1];$('#cC2').value=p[2]});

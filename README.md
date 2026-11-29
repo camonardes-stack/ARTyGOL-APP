@@ -1,6 +1,6 @@
-# ARTYGOL · GPS Football Tracker (app)
+# ARTyGOL · GPS Football Tracker (app)
 
-App web instalable (PWA) para analizar sesiones de los pods GPS ARTYGOL: distancia, velocidad, sprints, aceleraciones, mapa de calor, ranking del equipo, partido en vivo, formación real vs. planificada y mensajes del DT.
+App web instalable (PWA) para analizar sesiones de los pods GPS ARTyGOL: distancia, velocidad, sprints, aceleraciones, mapa de calor, ranking del equipo, partido en vivo, formación real vs. planificada y mensajes del DT.
 
 - Abre `index.html` desde GitHub Pages en Chrome (Android o computador) y usa "Instalar app".
 - La descarga por Bluetooth necesita Chrome en Android o en computador (Safari en iPhone no tiene Bluetooth web).
