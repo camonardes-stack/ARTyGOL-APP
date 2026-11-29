@@ -480,12 +480,12 @@ function rawFrom(t,lat,lon,spd){
   const t0=t[0];for(let i=0;i<t.length;i++)t[i]-=t0;
   if(spd.some(v=>!isFinite(v))){const c=Math.cos(lat[0]*Math.PI/180);spd[0]=0;for(let i=1;i<t.length;i++)spd[i]=Math.hypot((lon[i]-lon[i-1])*M*c,(lat[i]-lat[i-1])*M)/((t[i]-t[i-1])||.1);
     for(let i=1;i<spd.length-1;i++)spd[i]=Math.min(spd[i],12)}
-  const raw={t:Float64Array.from(t),lat:Float64Array.from(lat),lon:Float64Array.from(lon),spd:Float64Array.from(spd)};return{raw,pitch:fitPitch(raw)}}
+  const raw={t:Float64Array.from(t),lat:Float64Array.from(lat),lon:Float64Array.from(lon),spd:Float64Array.from(spd)};return{raw,pitch:fitPitch(raw),start:t0>1e9?t0:0}}
 function addSession(files,name){
   const ok=[],bad=[];
   files.forEach(f=>{try{const s=f.bin?decodeSession(f.bin):/^\s*</.test(f.txt)?parseXMLTrack(f.txt):parseCSV(f.txt);ok.push(analyze(Object.assign(s,{name:f.name,pos:'Jugador',num:0})))}catch(e){bad.push(f.name+': '+e.message)}});
   if(!ok.length){$('#impMsg').textContent='No se pudo leer. '+bad.join(' ');return}
-  fitTeam(ok);SESS.unshift({name,date:new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),dur:Math.ceil(Math.max(...ok.map(p=>p.raw.t[p.raw.t.length-1]))/60),imported:true,players:ok});
+  const S={name,date:new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:ok};attachLive(S);fitTeam(ok);SESS.unshift(S);
   cs=0;sel=0;$('#impMsg').textContent='Listo: '+ok.length+' jugador(es) cargados.'+(bad.length?' No se pudieron leer: '+bad.join(' '):'');location.hash='dashboard';render();
 }
 $('#imp').addEventListener('submit',e=>{e.preventDefault();const f=[...$('#impFile').files],nm=$('#impName').value.trim()||'Sesión importada';
@@ -585,11 +585,12 @@ $('#bleNote').textContent=canBle?'Prende el pod, tócalo aquí y elígelo en la 
 $('#bleGo').addEventListener('click',()=>runPod(new BlePod(),false));
 $('#simGo').addEventListener('click',()=>{const k=simK++%ROSTER.length;runPod(new SimPod(k),true)});
 $('#dlList').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;const p=dl[+i];p.name=e.target.value.trim()||p.name;podMap[p.podHex]=p.name;try{localStorage.setItem('artygol-pods',JSON.stringify(podMap))}catch(x){}});
-$('#dlDone').addEventListener('click',()=>{const P=dl.splice(0),base=Math.min(...P.map(p=>p.start||0));
-  P.forEach(p=>{const sh=(p.start||base)-base;if(sh)p.raw.t=p.raw.t.map(v=>v+sh)});
-  const end=Math.max(...P.map(p=>p.raw.t[p.raw.t.length-1])),S={name:'Descarga '+new Date().toLocaleDateString('es',{day:'numeric',month:'short'}),date:new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),dur:Math.ceil(end/60),imported:true,players:P};
-  if(live.ev.length){S.name='vs '+live.rival;S.rival=live.rival;S.events=live.ev.map(e=>{const at=e.abs/1000-base;return Object.assign({},e,{at:at>=0&&at<=end?at:e.t})});const ht=S.events.find(e=>e.type=='ht');if(ht){S.half=ht.at;P.forEach(p=>p.ht=ht.at)}}
-  fitTeam(P);SESS.unshift(S);
+function attachLive(S){const P=S.players,st=P.map(p=>p.start).filter(v=>v>1e9),base=st.length?Math.min(...st):0;
+  P.forEach(p=>{const sh=p.start>1e9?p.start-base:0;if(sh)p.raw.t=p.raw.t.map(v=>v+sh)});
+  const end=Math.max(...P.map(p=>p.raw.t[p.raw.t.length-1]));S.dur=Math.ceil(end/60);
+  if(live.ev.length){S.name='vs '+live.rival;S.rival=live.rival;S.events=live.ev.map(e=>{const at=base?e.abs/1000-base:-1;return Object.assign({},e,{at:at>=0&&at<=end?at:e.t})});const ht=S.events.find(e=>e.type=='ht');if(ht){S.half=ht.at;P.forEach(p=>p.ht=ht.at)}}}
+$('#dlDone').addEventListener('click',()=>{const P=dl.splice(0),S={name:'Descarga '+new Date().toLocaleDateString('es',{day:'numeric',month:'short'}),date:new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:P};
+  attachLive(S);fitTeam(P);SESS.unshift(S);
   cs=0;sel=0;dlRender();$('#bleProg').hidden=true;location.hash='dashboard';render()});
 
 /* ---------- planes ---------- */
