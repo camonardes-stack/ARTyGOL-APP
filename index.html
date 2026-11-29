@@ -84,7 +84,7 @@ nav.tabs a svg{width:24px;height:24px}nav.tabs a[aria-current]{color:var(--acc);
 .ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px}.ev button{min-height:60px}
 .grid-p{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}.grid-p button{min-height:58px;padding:4px;display:grid;justify-items:center;font-size:12px;font-weight:500}.grid-p b{font:700 22px/1 "Barlow Condensed"}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;gap:10px}.score>b{font:800 clamp(44px,10vw,68px)/1 "Barlow Condensed"}.score h3{margin:0}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;gap:10px}.score>b{font:800 clamp(44px,10vw,68px)/1 "Barlow Condensed"}.score h3{margin:0}.score .side{display:grid;justify-items:center;gap:8px;min-width:0}.crest{width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;cursor:pointer}.crest img{width:88%;height:88%;object-fit:contain}.crest b{font:800 26px 'Barlow Condensed';color:#0a0c0a}.crest.none{background:var(--card2);border:1px dashed var(--rule)}.crest.none b{color:var(--mut)}
 .clock{font:700 38px/1.1 "Barlow Condensed";color:var(--acc);text-align:center}
 .tl{display:grid;gap:6px;margin-top:10px}.tl>div{display:grid;grid-template-columns:44px 26px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card2);border-radius:10px;padding:6px 10px}.tl b{font-size:20px}
 .tag{display:inline-block;background:var(--acc);color:#0a0c0a;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:8px;white-space:nowrap}
@@ -148,7 +148,7 @@ ul.conc{margin:10px 0;padding-left:20px}
     <p class="note">Usa el plan elegido en Ranking (formación) y el orden del plantel: los 11 primeros son titulares. Las fotos se cargan en Ajustes.</p>
     <img id="luImg" alt="Alineación del equipo con fotos" style="width:100%;max-width:540px;display:block;margin:10px auto;border-radius:12px">
     <p class="note" id="luMsg" role="status"></p></div>
-  <div class="card"><div class="score"><h3 id="lvUs"></h3><b id="lvScore">0 – 0</b><select id="lvTeams" aria-label="Elegir rival" style="min-width:0;font-weight:600"></select><input id="lvRival" list="lgList" aria-label="Nombre del rival" hidden><datalist id="lgList"></datalist></div>
+  <div class="card"><div class="score"><div class="side"><span class="crest" id="lvUsC"></span><h3 id="lvUs"></h3></div><b id="lvScore">0 – 0</b><div class="side"><label class="crest" id="lvRvC" title="Toca para cambiar el escudo del rival"><input type="file" accept="image/*" id="lvRvFile" hidden aria-label="Cambiar escudo del rival"></label><select id="lvTeams" aria-label="Elegir rival" style="min-width:0;max-width:100%;font-weight:600"></select></div><input id="lvRival" list="lgList" aria-label="Nombre del rival" hidden><datalist id="lgList"></datalist></div>
     <div class="clock" id="lvClock">0:00</div>
     <div class="bar" style="justify-content:center"><button class="pri" id="lvStart">Iniciar reloj</button><button id="lvMin">Ajustar minuto</button><button id="lvNew">Nuevo partido</button></div></div>
   <div class="ev" id="lvBtns"><button class="pri" data-e="gol">Gol nuestro</button><button data-e="golr">Gol rival</button><button data-e="nota">Destacar jugada</button><button data-e="ama">Tarjeta amarilla</button><button data-e="roja">Tarjeta roja</button><button data-e="cambio">Cambio</button><button data-e="ht">Empieza 2º tiempo</button></div>
@@ -422,6 +422,11 @@ function pitchSVG(p,t0,t1,m,cell){
 
 /* ---------- liga y calendario ---------- */
 let LG={name:'1ª Fase',teams:['Geracadso','Los Intimos','Suarez Mujica','Ballestero','19 de Junio','Torino','Copal','Lo Encalada','San Eugenio','Inter de Milan','I. Riquelme','Chacarilla','Ines de Suarez','Santa Julia','Los Block'],fx:[]};{const d=LG.teams.slice();try{Object.assign(LG,JSON.parse(localStorage.getItem('artygol-liga')||'{}'))}catch(e){}if(!LG.teams.length)LG.teams=d}
+const CRESTS=new Set(['geracadso','los-intimos','suarez-mujica','ballestero','19-de-junio','torino','copal','lo-encalada','san-eugenio','inter-de-milan','i-riquelme','chacarilla','ines-de-suarez','santa-julia','los-block']);
+const slugT=t=>String(t).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const rivalLogo=t=>t&&((LG.logos||{})[t]||(CRESTS.has(slugT(t))?'club/rivales/'+slugT(t)+'.png':null));
+const crestHTML=(src,name)=>src?'<img alt="Escudo de '+esc(name)+'" src="'+esc(src)+'">':'<b>'+esc(initials(name||'?'))+'</b>';
+const loadImg=src=>new Promise(res=>{if(!src)return res(null);const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
 const saveLG=()=>{try{localStorage.setItem('artygol-liga',JSON.stringify(LG))}catch(e){}};
 const fxDate=f=>f.d?new Date(f.d+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}):'Sin fecha';
 const nextFx=()=>{const t=new Date().toISOString().slice(0,10);return LG.fx.filter(f=>f.rival&&f.d&&f.d>=t&&(f.gf===''||f.gf==null)).sort((a,b)=>a.d<b.d?-1:1)[0]};
@@ -720,7 +725,7 @@ const clock=()=>live.acc+(live.t0?(Date.now()-live.t0)/1000:0);
 let flow=null,confirmNew=false;
 function envivo(){{const nx=nextFx();if(nx&&(!live.rival||live.rival=='Rival')&&!live.ev.length){live.rival=nx.rival;saveLive()}$('#lgList').innerHTML=LG.teams.map(t=>'<option value="'+esc(t)+'">').join('');$('#lvTeams').innerHTML='<option value="">Elegir rival…</option>'+LG.teams.concat(live.rival&&live.rival!='Rival'&&!LG.teams.includes(live.rival)?[live.rival]:[]).map(t=>'<option'+(t==live.rival?' selected':'')+'>'+esc(t)+'</option>').join('')+'<option value="+">+ Otro equipo…</option>'}
   const us=live.ev.filter(e=>e.type=='gol').length,th=live.ev.filter(e=>e.type=='golr').length;
-  $('#lvUs').textContent=cfg.team;$('#lvRival').value=live.rival;$('#lvScore').textContent=us+' – '+th;$('#lvClock').textContent=mmss(clock());
+  $('#lvUs').textContent=cfg.team;$('#lvUsC').innerHTML=crestHTML(cfg.logo,cfg.team);{const rv=live.rival&&live.rival!='Rival'?live.rival:'',src=rivalLogo(rv),c=$('#lvRvC');c.querySelectorAll('img,b').forEach(x=>x.remove());c.insertAdjacentHTML('afterbegin',rv?crestHTML(src,rv):'<b>?</b>');c.classList.toggle('none',!src)}$('#lvRival').value=live.rival;$('#lvScore').textContent=us+' – '+th;$('#lvClock').textContent=mmss(clock());
   $('#lvStart').textContent=live.t0?'Pausar reloj':live.acc?'Seguir reloj':'Iniciar reloj';
   $('#lvTl').innerHTML=live.ev.length?live.ev.map((e,i)=>({e,i})).sort((a,b)=>b.e.t-a.e.t).map(({e,i})=>'<div><b class="num">'+minute(e.t)+'</b>'+evIcon(e.type)+'<span>'+esc(evText(e,live.rival))+(e.msg?'<span class="tag">'+esc(e.msg)+'</span>':'')+'</span><button data-del="'+i+'">Borrar</button></div>').join(''):'<p class="note">Todavía no hay eventos. Inicia el reloj al pitazo y marca lo que pase.</p>';
   flowRender();
@@ -749,6 +754,8 @@ $('#lvFlow').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#lvTl').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){live.ev.splice(+b.dataset.del,1);saveLive();envivo()}});
 $('#lvStart').addEventListener('click',()=>{if(live.t0){live.acc=clock();live.t0=0}else live.t0=Date.now();saveLive();envivo()});
 $('#lvMin').addEventListener('click',()=>{flow={type:'min',step:0,t:clock()};flowRender()});
+$('#lvRvFile').addEventListener('change',e=>{const f=e.target.files[0],rv=live.rival;if(!f||!rv||rv=='Rival')return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),S=160,k=Math.min(S/im.width,S/im.height);c.width=c.height=S;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,S,S);g.drawImage(im,(S-im.width*k)/2,(S-im.height*k)/2,im.width*k,im.height*k);
+  LG.logos=Object.assign({},LG.logos,{[rv]:c.toDataURL('image/png')});saveLG();envivo();lineup()};im.src=rd.result};rd.readAsDataURL(f);e.target.value=''});
 $('#lvTeams').addEventListener('change',e=>{let t=e.target.value;if(!t)return;
   if(t=='+'){t=(prompt('Nombre del equipo rival')||'').trim();if(!t)return;if(!LG.teams.includes(t)){LG.teams.push(t);saveLG()}}
   live.rival=t;saveLive();envivo();lineup()});
@@ -924,7 +931,7 @@ async function drawLineup(){
   const cr=await crest();if(cr)g.drawImage(cr,50,40,150,150);
   g.fillStyle='#fff';g.font='700 68px '+F;g.fillText(cfg.team,cr?220:50,108);
   g.fillStyle='#93a38e';g.font='500 36px '+F;g.fillText((cfg.sub?cfg.sub+' · ':'')+(cfg.mod=='F7'?'Fútbol 7 · ':'')+'Alineación '+key,cr?220:50,156);
-  if(live.rival&&live.rival!='Rival'){g.fillStyle=acc;g.font='700 40px '+F;g.fillText('vs '+live.rival,cr?220:50,200)}
+  if(live.rival&&live.rival!='Rival'){const x0=cr?220:50,rc=await loadImg(rivalLogo(live.rival));let tx=x0;if(rc){g.save();g.beginPath();g.arc(x0+24,186,24,0,7);g.fillStyle='#fff';g.fill();g.clip();const k=Math.min(42/rc.width,42/rc.height);g.drawImage(rc,x0+24-rc.width*k/2,186-rc.height*k/2,rc.width*k,rc.height*k);g.restore();tx=x0+60}g.fillStyle=acc;g.font='700 40px '+F;g.fillText('vs '+live.rival,tx,200)}
   // cancha vertical
   const px=60,py=240,pw=W-120,ph=860;
   for(let i=0;i<8;i++){g.fillStyle=i%2?'#122013':'#0f1b10';g.fillRect(px,py+i*ph/8,pw,ph/8)}
