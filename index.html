@@ -86,7 +86,7 @@ nav.tabs a svg{width:24px;height:24px}nav.tabs a[aria-current]{color:var(--acc);
 .tag{display:inline-block;background:var(--acc);color:#0a0c0a;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:8px;white-space:nowrap}
 .goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}.goal{background:var(--card2);border-radius:12px;padding:12px}.goal .pitch{margin:8px 0}.goal b{font-size:20px}
 ul.conc{margin:10px 0;padding-left:20px}
-[data-locked]>:not(.lockmsg){display:none!important}.lockmsg{display:none}[data-locked]>.lockmsg{display:block}.lockmsg{border:1px dashed var(--accd);border-radius:14px;padding:16px;margin-bottom:14px}.lockmsg b{color:var(--acc)}
+[data-locked]>:not(.lockmsg){display:none!important}.lockmsg{display:none}.ph{width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--shirt);display:grid;place-items:center;color:var(--shirt2);font:700 18px "Barlow Condensed"}.ph img{width:100%;height:100%;object-fit:cover}[data-locked]>.lockmsg{display:block}.lockmsg{border:1px dashed var(--accd);border-radius:14px;padding:16px;margin-bottom:14px}.lockmsg b{color:var(--acc)}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.plans button{text-align:left;font-weight:400;display:grid;gap:6px;align-content:start;padding:14px;border-radius:14px;background:var(--card2)}.plans button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.plans b{font:700 24px/1 "Barlow Condensed";color:var(--acc)}.plans ul{margin:0;padding-left:18px;font-size:14px}ul.conc li{margin:4px 0}
 @media(max-width:600px){table{font-size:13px}.brand b{font-size:28px}.team{gap:8px}.team strong{font-size:14px}.team img{width:42px;height:42px}#tSub{display:none}.k3 b{font-size:17px}.row{grid-template-columns:78px minmax(0,1fr) 54px}}
 @media(prefers-reduced-motion:no-preference){.track span,.cols div{transition:width .4s,height .4s}}
@@ -138,6 +138,10 @@ ul.conc{margin:10px 0;padding-left:20px}
 
 <!-- EN VIVO -->
 <section class="view" id="v-envivo" data-tier="equipo"><div class="lockmsg"></div>
+  <div class="card"><div class="head"><h3>Alineación del partido</h3><button class="pri" id="luShare">Compartir imagen</button></div>
+    <p class="note">Usa el plan elegido en Ranking (formación) y el orden del plantel: los 11 primeros son titulares. Las fotos se cargan en Ajustes.</p>
+    <img id="luImg" alt="Alineación del equipo con fotos" style="width:100%;max-width:540px;display:block;margin:10px auto;border-radius:12px">
+    <p class="note" id="luMsg" role="status"></p></div>
   <div class="card"><div class="score"><h3 id="lvUs"></h3><b id="lvScore">0 – 0</b><input id="lvRival" aria-label="Nombre del rival" style="text-align:center"></div>
     <div class="clock" id="lvClock">0:00</div>
     <div class="bar" style="justify-content:center"><button class="pri" id="lvStart">Iniciar reloj</button><button id="lvMin">Ajustar minuto</button><button id="lvNew">Nuevo partido</button></div></div>
@@ -200,7 +204,7 @@ ul.conc{margin:10px 0;padding-left:20px}
 <!-- JUGADOR -->
 <section class="view" id="v-jugador">
   <div class="bar"><select id="pick2" aria-label="Jugador"></select></div>
-  <h2 id="jTitle">Jugador</h2>
+  <div style="display:flex;gap:14px;align-items:center"><span class="ph" id="jPh" style="width:84px;height:84px;font-size:30px;border:3px solid var(--acc);flex:none"></span><h2 id="jTitle">Jugador</h2></div>
   <p class="note">Evolución en todas las sesiones guardadas.</p>
   <div class="k4" id="jBest" style="margin-top:12px"></div>
   <div class="card"><h3>Distancia por sesión</h3><div class="rows" id="jRows"></div></div>
@@ -221,6 +225,7 @@ ul.conc{margin:10px 0;padding-left:20px}
     <div class="chips" id="cPre"></div>
     <p class="note">Los gráficos, el mapa de calor y los dorsales toman estos colores. Si la camiseta es muy oscura, la app aclara el tono de los gráficos para que se lean sobre el fondo negro.</p>
     <label>Plantel (una línea por jugador: dorsal, nombre, puesto)<textarea id="cRoster"></textarea></label>
+    <p class="note">Fotos de los jugadores (se recortan solas en círculo)</p><div class="rows" id="phList"></div>
     </div>
     <label>Serie o categoría<input id="cSub" autocomplete="off"></label>
     <label>Escudo del club (PNG o SVG)<input type="file" id="cLogo" accept="image/*"></label>
@@ -464,7 +469,7 @@ function jugador(){
   $('#pick2').innerHTML=roster.map((n,i)=>'<option value="'+i+'"'+(i==jSel?' selected':'')+'>'+esc(teamOf(i).num)+' · '+esc(n)+'</option>').join('');
   const hist=SESS.filter(s=>!s.imported).map(s=>({s,p:build(s).players.find(q=>q.name==roster[jSel])})).filter(h=>h.p);
   const best=(f)=>hist.reduce((a,b)=>f(b.p)>f(a.p)?b:a);
-  $('#jTitle').textContent=roster[jSel]+' · '+teamOf(jSel).pos;
+  $('#jTitle').textContent=roster[jSel]+' · '+teamOf(jSel).pos;photo(teamOf(jSel).num).then(im=>{$('#jPh').innerHTML=im?'<img alt="" src="'+esc(im.src)+'">':'<b>'+esc(initials(roster[jSel]))+'</b>'});
   const bd=best(p=>p.dist),bv=best(p=>p.vmax),bs=best(p=>p.sprints.length),bl=best(p=>p.load);
   $('#jBest').innerHTML=[['dist','Mejor distancia',fmt(bd.p.dist/1000,2)+' km',bd.s.date],['speed','Récord de velocidad',fmt(bv.p.vmax*3.6,1)+' km/h',bv.s.date],['bolt','Más sprints',bs.p.sprints.length,bs.s.date],['load','Mayor carga',bl.p.load+' UA',bl.s.date]].map(k=>'<div class="kpi">'+ic(k[0])+'<small>'+k[1]+'</small><b>'+k[2]+'</b><em>'+k[3]+'</em></div>').join('');
   const mx=Math.max(...hist.map(h=>h.p.dist));
@@ -811,6 +816,64 @@ else if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>
 $('#fbMic').addEventListener('click',()=>{if(!DICT)return;if(dictOn){DICT.stop();return}dictBase=$('#fbTxt').value.trim();
   DICT.start().then(()=>{dictOn=true;$('#fbMic').textContent='Detener dictado'}).catch(e=>{$('#fbMsg').textContent='No se pudo usar el micrófono. Puedes escribir el mensaje.'})});
 
+/* ---------- fotos y alineación para compartir ---------- */
+let PH={};try{PH=JSON.parse(localStorage.getItem('artygol-fotos')||'{}')}catch(e){}
+const IMG={};
+function photo(num){const k=String(num);if(IMG[k]!==undefined)return Promise.resolve(IMG[k]);
+  const srcs=[PH[k],'club/fotos/'+k+'.jpg'].filter(Boolean);
+  return new Promise(res=>{const tryN=i=>{if(i>=srcs.length){IMG[k]=null;return res(null)}const im=new Image();im.onload=()=>{IMG[k]=im;res(im)};im.onerror=()=>tryN(i+1);im.src=srcs[i]};tryN(0)})}
+function crest(){return new Promise(res=>{if(!cfg.logo)return res(null);const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=cfg.logo})}
+const initials=n=>String(n).split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+async function drawLineup(){
+  const cv=document.createElement('canvas'),W=1080,H=1350;cv.width=W;cv.height=H;const g=cv.getContext('2d');if(!g)return cv;
+  try{await document.fonts.ready}catch(e){}
+  const R=liveRoster(),plan=curPlan(),key=planKey(),acc=COL.acc,shirt=cfg.acc,sec=cfg.sec,F='"Barlow Condensed",Inter,sans-serif';
+  g.fillStyle='#0a0c0a';g.fillRect(0,0,W,H);
+  // cabecera
+  const cr=await crest();if(cr)g.drawImage(cr,50,40,150,150);
+  g.fillStyle='#fff';g.font='700 68px '+F;g.fillText(cfg.team,cr?220:50,108);
+  g.fillStyle='#93a38e';g.font='500 36px '+F;g.fillText((cfg.sub?cfg.sub+' · ':'')+'Alineación '+key,cr?220:50,156);
+  if(live.rival&&live.rival!='Rival'){g.fillStyle=acc;g.font='700 40px '+F;g.fillText('vs '+live.rival,cr?220:50,200)}
+  // cancha vertical
+  const px=60,py=240,pw=W-120,ph=860;
+  for(let i=0;i<8;i++){g.fillStyle=i%2?'#122013':'#0f1b10';g.fillRect(px,py+i*ph/8,pw,ph/8)}
+  g.strokeStyle=acc;g.globalAlpha=.7;g.lineWidth=3;g.strokeRect(px,py,pw,ph);
+  g.beginPath();g.moveTo(px,py+ph/2);g.lineTo(px+pw,py+ph/2);g.stroke();
+  g.beginPath();g.arc(px+pw/2,py+ph/2,pw*.13,0,7);g.stroke();
+  const bw=pw*.6,bh=ph*.15;g.strokeRect(px+(pw-bw)/2,py,bw,bh);g.strokeRect(px+(pw-bw)/2,py+ph-bh,bw,bh);
+  const sw=pw*.28,sh=ph*.055;g.strokeRect(px+(pw-sw)/2,py,sw,sh);g.strokeRect(px+(pw-sw)/2,py+ph-sh,sw,sh);g.globalAlpha=1;
+  // jugadores (ataque hacia arriba)
+  const pos=plan.p.map(q=>[px+pw*(1-q[1]/64)*.84+pw*.08,py+ph*(q[0]<12?.9:.69-Math.max(0,q[0]-18)/50*.54)]);
+  const rr=64;
+  for(let i=0;i<11&&i<R.length;i++){const[x,y0]=pos[i],y=Math.max(py+rr+10,Math.min(py+ph-rr-40,y0)),r=R[i],im=await photo(r[0]);
+    g.save();g.beginPath();g.arc(x,y,rr,0,7);g.closePath();g.fillStyle='#1c241c';g.fill();g.clip();
+    if(im){const s=Math.max(2*rr/im.width,2*rr/im.height);g.drawImage(im,x-im.width*s/2,y-im.height*s/2,im.width*s,im.height*s)}
+    else{g.fillStyle=shirt;g.fillRect(x-rr,y-rr,2*rr,2*rr);g.fillStyle=sec;g.font='700 52px '+F;g.textAlign='center';g.textBaseline='middle';g.fillText(initials(r[1]),x,y+2)}
+    g.restore();g.lineWidth=6;g.strokeStyle=shirt;g.beginPath();g.arc(x,y,rr,0,7);g.stroke();
+    g.fillStyle=shirt;g.beginPath();g.arc(x+rr*.72,y-rr*.72,26,0,7);g.fill();g.lineWidth=3;g.strokeStyle='#0a0c0a';g.stroke();
+    g.fillStyle=sec;g.font='700 30px '+F;g.textAlign='center';g.textBaseline='middle';g.fillText(r[0],x+rr*.72,y-rr*.72+1);
+    g.font='700 32px '+F;const tw=g.measureText(r[1]).width+28;g.fillStyle='rgba(10,12,10,.85)';g.beginPath();g.roundRect?g.roundRect(x-tw/2,y+rr+6,tw,42,21):g.rect(x-tw/2,y+rr+6,tw,42);g.fill();
+    g.fillStyle='#fff';g.fillText(r[1],x,y+rr+28);g.textAlign='left';g.textBaseline='alphabetic'}
+  // suplentes
+  const bench=R.slice(11);g.fillStyle='#93a38e';g.font='600 30px '+F;g.fillText('SUPLENTES',60,1150);
+  g.fillStyle='#fff';g.font='500 32px '+F;let x=60,y=1196;
+  bench.forEach(b=>{const t=b[0]+' '+b[1];const w=g.measureText(t).width+40;if(x+w>W-60){x=60;y+=44}g.fillText(t,x,y);x+=w});
+  g.fillStyle='#b6ff2e';g.font='800 40px '+F;g.fillText('ARTyGOL',60,H-40);const bw2=g.measureText('ARTyGOL').width;g.fillStyle='#93a38e';g.font='500 26px '+F;g.fillText('GPS Football Tracker',60+bw2+16,H-42);
+  return cv;
+}
+let luBlob=null;
+async function lineup(){if(!has('equipo'))return;const cv=await drawLineup(),url=cv.toDataURL('image/png');$('#luImg').src=url;cv.toBlob(b=>luBlob=b,'image/png');}
+$('#luShare').addEventListener('click',async()=>{const msg=t=>$('#luMsg').textContent=t;
+  try{const f=new File([luBlob],'alineacion-'+cfg.team.replace(/\s+/g,'-')+'.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Alineación '+cfg.team});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(luBlob);a.download=f.name;a.click();msg('Imagen descargada.')}
+  catch(e){msg('Si no se descargó, mantén presionada la imagen y elige "Descargar imagen".')}});
+function photosUI(){const R=liveRoster();$('#phList').innerHTML=R.map(r=>'<label class="row" style="grid-template-columns:56px minmax(0,1fr) auto"><span class="ph" data-n="'+esc(r[0])+'"></span><span>'+esc(r[0])+' · '+esc(r[1])+'</span><input type="file" accept="image/*" data-n="'+esc(r[0])+'" aria-label="Foto de '+esc(r[1])+'" style="max-width:120px"></label>').join('');
+  R.forEach(r=>photo(r[0]).then(im=>{const el=$('#phList .ph[data-n="'+CSS.escape(String(r[0]))+'"]');if(el)el.innerHTML=im?'<img alt="" src="'+esc(im.src)+'">':'<b>'+esc(initials(r[1]))+'</b>'}))}
+$('#phList').addEventListener('change',e=>{const inp=e.target.closest('input[type=file]');if(!inp||!inp.files[0])return;const n=inp.dataset.n,rd=new FileReader();
+  rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),S=240,s=Math.max(S/im.width,S/im.height);c.width=c.height=S;c.getContext('2d').drawImage(im,(S-im.width*s)/2,(S-im.height*s)/2*.6,im.width*s,im.height*s);
+    PH[n]=c.toDataURL('image/jpeg',.82);delete IMG[n];try{localStorage.setItem('artygol-fotos',JSON.stringify(PH))}catch(x){$('#cMsg').textContent='No hay espacio para más fotos en este celular.'}photosUI()};im.src=rd.result};rd.readAsDataURL(inp.files[0])});
+
 /* ---------- ajustes ---------- */
 function fillCfg(){$('#cBrand').value=cfg.brand;$('#cTag').value=cfg.tag;$('#cTeam').value=cfg.team;$('#cSub').value=cfg.sub||'';$('#cC1').value=cfg.acc;$('#cC2').value=cfg.sec;$('#cRoster').value=cfg.roster||ROSTER.map(r=>r[4]+', '+r[0]+', '+r[1]).join('\n');$('#cSpr').value=cfg.spr;$('#cHsr').value=cfg.hsr;$('#cAcc').value=cfg.acc2}
 const save=()=>{try{localStorage.setItem('artygol-cfg-v3',JSON.stringify(cfg))}catch(e){}};
@@ -828,7 +891,7 @@ function render(){
   const h=location.hash.slice(1),v=VIEWS.some(x=>x[0]==h)?h:'dashboard';
   if(sel>=pl().length)sel=0;
   VIEWS.forEach(x=>$('#v-'+x[0]).classList.toggle('on',x[0]==v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+v));
-  ({dashboard,envivo,sesiones,ranking:()=>{ranking();summary();formation()},jugador,ajustes:defs})[v]();
+  ({dashboard,envivo:()=>{envivo();lineup()},sesiones,ranking:()=>{ranking();summary();formation()},jugador,ajustes:()=>{defs();photosUI()}})[v]();
 }
 const openP=i=>{sel=+i;location.hash='dashboard';render();scrollTo(0,0)};
 $('#rkList').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)openP(b.dataset.p)});
