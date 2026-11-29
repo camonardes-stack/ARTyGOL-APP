@@ -68,6 +68,7 @@ th{font-weight:600;color:var(--mut)}th[data-k]{cursor:pointer}td{font-variant-nu
 .sess b{font:700 22px/1.1 "Barlow Condensed"}.sess small{color:var(--mut)}
 form.cfg{display:grid;gap:14px;max-width:560px}form.cfg label{display:grid;gap:4px;font-weight:600;font-size:14px}
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.flow div{background:var(--card2);border-radius:12px;padding:14px;font-size:15px}.flow b{font:700 22px "Barlow Condensed";display:block;color:var(--acc)}
+.radar{max-width:420px;margin:4px auto 0}.radar svg{width:100%;height:auto;display:block}.radar text{font:600 13px Inter,sans-serif;fill:var(--ink)}.radar .sc{font:800 17px 'Barlow Condensed',sans-serif;fill:var(--acc)}
 .replay{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:10px;font-size:14px}.replay b{font-variant-numeric:tabular-nums;min-width:7.5em;text-align:right}
 .win{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin-top:8px}
 input[type=range]{padding:0;background:none;border:0;accent-color:var(--acc);width:100%;min-height:24px}
@@ -120,6 +121,7 @@ ul.conc{margin:10px 0;padding-left:20px}
     <div>
       <div class="k4" id="k4"></div>
       <div class="k3" id="k3"></div>
+      <div class="card"><h3>Informe del partido</h3><p class="note" id="rpHi"></p><div class="radar"><svg id="radar" viewBox="-215 -170 430 345" role="img" aria-label="Gráfico de rendimiento en cinco aspectos"></svg></div><p class="note" id="rpLeg"></p></div>
       <div class="card"><h3>Tiempo en cada zona de velocidad</h3><div class="rows" id="pZones"></div></div>
     </div>
   </div>
@@ -408,6 +410,23 @@ function pitchSVG(p,t0,t1,m,cell){
   return{vb:'-2 -2 '+(l+4)+' '+(w+4),g};
 }
 
+/* ---------- informe del partido (gráfico de araña) ---------- */
+// Puntaje 0-100 de cada aspecto frente a una referencia amateur; los totales se llevan a 60 minutos.
+const AX=[['Volumen','m por minuto',p=>p.mpm,110],['Intensidad','metros a alta intensidad cada 60 min',p=>p.hsr/(p.dur/3600||1),700],['Sprints','sprints cada 60 min',p=>p.sprints.length/(p.dur/3600||1),12],['Velocidad','velocidad máxima',p=>Math.max(0,p.vmax*3.6-15),17],['Explosividad','arranques y frenadas cada 60 min',p=>(p.acc+p.dec)/(p.dur/3600||1),40]];
+const HI=['Fue un partido de mucho recorrido: no paraste de moverte.','Lo más destacado fueron tus metros a alta intensidad.','Lo más destacado fueron tus sprints: llegaste seguido al máximo.','Lo más destacado fue tu velocidad máxima.','Lo más destacado fue tu explosividad: cambiaste de ritmo rápido y seguido.'];
+const score=p=>AX.map(a=>Math.max(0,Math.min(100,Math.round(a[2](p)/a[3]*100))));
+function radar(S,p){const P=S.players,me=score(p),R=105,ang=k=>-Math.PI/2+k*2*Math.PI/AX.length,pt=(k,v)=>[Math.cos(ang(k))*R*v/100,Math.sin(ang(k))*R*v/100];
+  let ref=null,refName='';if(P.length>1){const o=P.filter(q=>q!==p).map(score);ref=AX.map((_,k)=>Math.round(o.reduce((a,v)=>a+v[k],0)/o.length));refName='promedio del resto del equipo'}
+  else{const h=SESS.filter(x=>x!==S&&x.players).map(x=>x.players.find(q=>q.name==p.name)).filter(Boolean).map(score);if(h.length){ref=AX.map((_,k)=>Math.round(h.reduce((a,v)=>a+v[k],0)/h.length));refName='tu promedio en otros partidos'}}
+  let g='';[25,50,75,100].forEach(v=>g+='<polygon points="'+AX.map((_,k)=>pt(k,v).map(n=>n.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="var(--rule)"/>');
+  AX.forEach((a,k)=>{const[x,y]=pt(k,100),[lx,ly]=pt(k,126),anc=Math.abs(lx)<10?'middle':lx>0?'start':'end';g+='<line x1="0" y1="0" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--rule)"/><text x="'+lx.toFixed(1)+'" y="'+(ly+(ly<0?-14:4)).toFixed(1)+'" text-anchor="'+anc+'">'+a[0]+'</text><text class="sc" x="'+lx.toFixed(1)+'" y="'+(ly+(ly<0?4:22)).toFixed(1)+'" text-anchor="'+anc+'">'+me[k]+(ref?'<tspan fill="var(--mut)" font-size="13"> / '+ref[k]+'</tspan>':'')+'</text>'});
+  if(ref)g+='<polygon points="'+ref.map((v,k)=>pt(k,v).map(n=>n.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/>';
+  g+='<polygon points="'+me.map((v,k)=>pt(k,v).map(n=>n.toFixed(1)).join(',')).join(' ')+'" fill="var(--acc)" fill-opacity=".28" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>'+me.map((v,k)=>{const[x,y]=pt(k,v);return'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.5" fill="var(--acc)"/>'}).join('');
+  $('#radar').innerHTML=g;
+  const d=me.map((v,k)=>v-(ref?ref[k]:50)),best=d.indexOf(Math.max(...d)),low=d.indexOf(Math.min(...d));
+  $('#rpHi').innerHTML='<b>'+esc(HI[best])+'</b>'+(d[low]<-8?' Para mejorar: '+AX[low][0].toLowerCase()+'.':'');
+  $('#rpLeg').textContent='Puntaje de 0 a 100 frente a una referencia de fútbol amateur (100 = nivel alto). '+(ref?'Línea punteada: '+refName+'.':'Cuando haya más jugadores o más partidos, aparecerá una comparación.')}
+
 /* ---------- dashboard ---------- */
 // Repetición: el jugador se mueve sobre la cancha dibujada (sin mapas ni internet)
 const rp={t:-1,on:false,sp:30,last:0};
@@ -446,7 +465,7 @@ function drawSpeed(){
 }
 function dashboard(){
   const S=sess(),P=S.players,p=P[sel],avgS=P.reduce((a,q)=>a+q.sprints.length,0)/P.length,dS=Math.round(p.sprints.length-avgS);
-  $('#dTitle').textContent='Dashboard · '+S.name;$('#dChip').textContent=S.imported?'Importada':'Datos de ejemplo';
+  $('#dTitle').textContent='Dashboard · '+S.name;radar(S,p);$('#dChip').textContent=S.imported?'Importada':'Datos de ejemplo';
   $('#pick').innerHTML=P.map((q,i)=>'<option value="'+i+'"'+(i==sel?' selected':'')+'>'+(q.num?q.num+' · ':'')+esc(q.name)+'</option>').join('');
   const EV=S.events||[],ng=EV.filter(e=>e.type=='gol'&&e.p==p.name).length,na=EV.filter(e=>e.type=='gol'&&e.a==p.name).length;
   $('#pinfo').textContent=p.pos+' · jugó '+mmss(p.dur)+' min'+(ng?' · '+ng+' gol'+(ng>1?'es':''):'')+(na?' · '+na+' asistencia'+(na>1?'s':''):'');
