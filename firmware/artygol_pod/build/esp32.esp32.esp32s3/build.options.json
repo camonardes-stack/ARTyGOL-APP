@@ -1,9 +1,0 @@
-{
-  "additionalFiles": "../..,../..,../..,../..,../..",
-  "compiler.optimization_flags": "-Os",
-  "customBuildProperties": "",
-  "fqbn": "esp32:esp32:esp32s3:FlashSize=8M,CDCOnBoot=cdc",
-  "hardwareFolders": "/root/.arduino15/packages/esp32/hardware/esp32/4.0.0,/root/.arduino15/packages/esp32/hardware/esp32/4.0.0",
-  "otherLibrariesFolders": "/root/Arduino/libraries",
-  "sketchLocation": "/home/user/artygol-app/firmware/artygol_pod"
-}

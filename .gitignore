@@ -1,0 +1,3 @@
+firmware/**/build/
+firmware/test/host_test
+*.elf

@@ -1,7 +1,0 @@
-# ARTyGOL pod: 8 MB de flash. App de 2 MB (sin OTA) y ~5,9 MB para sesiones (unos 5 partidos de 90 min).
-# Name,   Type, SubType, Offset,   Size
-nvs,      data, nvs,     0x9000,   0x5000
-otadata,  data, ota,     0xe000,   0x2000
-app0,     app,  ota_0,   0x10000,  0x200000
-spiffs,   data, spiffs,  0x210000, 0x5E0000
-coredump, data, coredump,0x7F0000, 0x10000
