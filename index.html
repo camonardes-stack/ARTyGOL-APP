@@ -91,6 +91,11 @@ nav.tabs a svg{width:24px;height:24px}nav.tabs a[aria-current]{color:var(--acc);
 .tag{display:inline-block;background:var(--acc);color:#0a0c0a;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:8px;white-space:nowrap}
 .goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}.goal{background:var(--card2);border-radius:12px;padding:12px}.goal .pitch{margin:8px 0}.goal b{font-size:20px}
 ul.conc{margin:10px 0;padding-left:20px}
+#recBlack{position:fixed;inset:0;z-index:99;background:#000;display:grid;place-content:center;justify-items:center;gap:10px;color:#3d4a3a;text-align:center;padding:20px;user-select:none;-webkit-user-select:none;touch-action:none}#recBlack[hidden]{display:none}#recBlack b{font:700 64px "Barlow Condensed",sans-serif;color:#26301f}
+.recstat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.recstat div{background:var(--card2);border-radius:10px;padding:8px;text-align:center}.recstat small{display:block;color:var(--mut);font-size:12px}.recstat b{font:700 26px "Barlow Condensed",sans-serif}
+.recwarn{border:1px dashed var(--accd);border-radius:12px;padding:10px 12px;margin-top:8px}.recwarn ul{padding-left:18px}.recwarn li{margin:4px 0}
+table.cmp{border-collapse:collapse;width:100%;margin-top:10px;font-size:14px}table.cmp th,table.cmp td{border-bottom:1px solid var(--rule);padding:7px 8px;text-align:left}table.cmp thead th{color:var(--acc)}table.cmp tbody th{font-weight:500;color:var(--mut)}
+.celn{border-color:var(--accd)!important}.celn .note b{color:var(--ink)}
 [data-locked]>:not(.lockmsg){display:none!important}.lockmsg{display:none}.ph{width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--shirt);display:grid;place-items:center;color:var(--shirt2);font:700 18px "Barlow Condensed"}.ph img{width:100%;height:100%;object-fit:cover}[data-locked]>.lockmsg{display:block}.lockmsg{border:1px dashed var(--accd);border-radius:14px;padding:16px;margin-bottom:14px}.lockmsg b{color:var(--acc)}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.plans button{text-align:left;font-weight:400;display:grid;gap:6px;align-content:start;padding:14px;border-radius:14px;background:var(--card2)}.plans button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.plans b{font:700 24px/1 "Barlow Condensed";color:var(--acc)}.plans ul{margin:0;padding-left:18px;font-size:14px}ul.conc li{margin:4px 0}
 @media(max-width:600px){table{font-size:13px}.brand b{font-size:21px;letter-spacing:2px}.team{gap:8px}.team strong{font-size:14px}.team img{width:42px;height:42px}#tSub{display:none}.k3 b{font-size:17px}.row{grid-template-columns:78px minmax(0,1fr) 54px}}
@@ -159,6 +164,7 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
     </div>
     <div>
       <div class="k4" id="k4"></div>
+      <div id="celNote"></div>
       <div class="k3" id="k3"></div>
       <div class="card"><h3>Informe del partido</h3><p class="note" id="rpHi"></p><div class="radar"><svg id="radar" viewBox="-215 -170 430 345" role="img" aria-label="Gráfico de rendimiento en cinco aspectos"></svg></div><p class="note" id="rpLeg"></p></div>
       <div class="card"><h3>Tiempo en cada zona de velocidad</h3><div class="rows" id="pZones"></div></div>
@@ -207,6 +213,19 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
     <div class="bar"><button type="submit">Guardar equipos</button></div></form>
     <h4 style="margin:18px 0 8px">Calendario (opcional)</h4><div id="lgFx" class="fxl"></div>
     <div class="bar"><button type="button" class="pri" id="lgAdd">Agregar partido</button></div><p class="note" id="lgSum" role="status"></p></details>
+  <div class="card" id="recCard">
+    <h3>Grabar partido con este celular</h3>
+    <p class="note">Graba tu GPS desde ARTyGOL, sin otra app ni traspasar archivos. Al terminar, la sesión queda guardada y lista para el informe.</p>
+    <details class="recwarn"><summary><b>Antes de empezar: el celular debe quedar con la pantalla encendida</b></summary>
+      <p>En esta versión de prueba (app web), el celular deja de grabar si se bloquea la pantalla o cambias de app. Por eso ARTyGOL mantiene la pantalla encendida y te ofrece una <b>pantalla negra</b> que ahorra batería y evita toques en el bolsillo.</p>
+      <ul><li><b>iPhone:</b> no bloquees el teléfono ni cambies de app mientras grabas.</li><li><b>Android:</b> lo mismo; si se corta, quita el ahorro de batería para el navegador.</li><li>Llévalo pegado al cuerpo (brazalete o banano) y espera a tener buena señal antes de empezar.</li><li>Con el celular la distancia y la velocidad máxima son <b>estimadas</b>. Sprints, aceleraciones y el Puntaje necesitan el pod ARTyGOL (10 lecturas por segundo).</li></ul>
+      <p class="note">En la versión para Google Play y App Store se podrá grabar con la pantalla apagada.</p></details>
+    <form class="cfg" id="recForm" style="margin-top:10px"><div class="bar"><label>Nombre<input id="recName" value="Partido amistoso" autocomplete="off"></label><label>Tipo<select id="recType"><option value="amistoso">Amistoso</option><option value="partido">Partido</option><option value="entrenamiento">Entrenamiento</option></select></label></div></form>
+    <div class="recstat" id="recStat" hidden><div><small>Tiempo</small><b id="recT">0:00</b></div><div><small>Lecturas</small><b id="recN">0</b></div><div><small>Señal</small><b id="recA">–</b></div><div><small>Cortes</small><b id="recG">0</b></div></div>
+    <div class="bar"><button class="pri" id="recGo">Empezar a grabar</button><button id="recDark" hidden>Pantalla negra</button><button id="recEnd" hidden>Terminar y analizar</button><button id="recDrop" hidden>Descartar</button></div>
+    <p class="note" id="recMsg" role="status"></p>
+  </div>
+  <div id="recBlack" hidden><b id="recBT">0:00</b><span>Grabando · mantén apretado 2 segundos para volver</span></div>
   <div class="card">
     <h3>Descargar los pods por Bluetooth</h3>
     <p>Al terminar, con los pods en la base de carga, conéctalos uno a uno. La app baja la sesión, revisa que llegó completa y la asigna al jugador de ese chaleco. La app recuerda qué pod es de quién.</p>
@@ -276,7 +295,21 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
 <!-- AJUSTES -->
 <section class="view" id="v-ajustes">
   <h2>Ajustes y marca</h2>
-  <div class="card"><h3>Plan</h3><p class="note">Para la demo puedes cambiar de plan aquí y ver qué se habilita en cada uno. Los precios están por definir.</p><div class="plans" id="plans"></div></div>
+  <div class="card"><h3>Plan</h3><p class="note">Para la demo puedes cambiar de plan aquí y ver qué se habilita en cada uno. Los precios están por definir.</p><div class="plans" id="plans"></div>
+    <details id="cmpBox" style="margin-top:14px"><summary><b>Celular o pod ARTyGOL: qué mide cada uno</b></summary><div style="overflow-x:auto"><table class="cmp">
+      <thead><tr><th></th><th>Solo celular</th><th>Pod ARTyGOL</th></tr></thead><tbody>
+      <tr><th>Lecturas por segundo</th><td>1 o menos</td><td>10, fijo</td></tr>
+      <tr><th>En un sprint a 25 km/h, un punto cada</th><td>7 a 14 m</td><td>0,7 m</td></tr>
+      <tr><th>Error de posición</th><td>aprox. 3 a 10 m</td><td>aprox. 1,5 m</td></tr>
+      <tr><th>Error de velocidad</th><td>no publicado</td><td>0,2 km/h</td></tr>
+      <tr><th>Sensor de movimiento</th><td>no se usa</td><td>200 lecturas por segundo</td></tr>
+      <tr><th>Distancia y velocidad máx.</th><td>estimadas</td><td>precisas</td></tr>
+      <tr><th>Mapa de calor</th><td>aproximado</td><td>con recorrido completo</td></tr>
+      <tr><th>Sprints, arranques y frenadas</th><td>🔒</td><td>sí</td></tr>
+      <tr><th>Zonas, carga y Puntaje 0–100</th><td>🔒</td><td>sí</td></tr>
+      <tr><th>Cortes de señal</th><td>frecuentes</td><td>no depende del teléfono</td></tr>
+      <tr><th>Batería</th><td>la del teléfono</td><td>propia, aprox. 6 a 10 h</td></tr>
+      </tbody></table></div><p class="note">El celular es gratis y sirve para ver cuánto corriste y por dónde. El pod mide cómo corriste. Los planes Equipo y Pro DT suman plantel, goles en vivo y análisis táctico.</p></details></div>
   <p>Todo lo que cambies se aplica al instante y queda guardado en este navegador. Así cada club o marca puede tener su propia versión.</p>
   <div class="card"><form class="cfg" id="cfg">
     <div id="brandBox" data-tier="equipo" style="display:grid;gap:14px"><div class="lockmsg"></div>
@@ -536,7 +569,7 @@ $('#lgFx').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))retur
 const AX=[['Volumen','m por minuto',p=>p.mpm,110],['Intensidad','metros a alta intensidad cada 60 min',p=>p.hsr/(p.dur/3600||1),700],['Sprints','sprints cada 60 min',p=>p.sprints.length/(p.dur/3600||1),12],['Velocidad','velocidad máxima',p=>Math.max(0,p.vmax*3.6-15),17],['Explosividad','arranques y frenadas cada 60 min',p=>(p.acc+p.dec)/(p.dur/3600||1),40]];
 const HI=['Fue un partido de mucho recorrido: no paraste de moverte.','Lo más destacado fueron tus metros a alta intensidad.','Lo más destacado fueron tus sprints: llegaste seguido al máximo.','Lo más destacado fue tu velocidad máxima.','Lo más destacado fue tu explosividad: cambiaste de ritmo rápido y seguido.'];
 const score=p=>AX.map(a=>Math.max(0,Math.min(100,Math.round(a[2](p)/a[3]*100))));
-function radar(S,p){const P=S.players,me=score(p),R=105,ang=k=>-Math.PI/2+k*2*Math.PI/AX.length,pt=(k,v)=>[Math.cos(ang(k))*R*v/100,Math.sin(ang(k))*R*v/100];
+function radar(S,p){if(est(p)){radarCel();return}const P=S.players,me=score(p),R=105,ang=k=>-Math.PI/2+k*2*Math.PI/AX.length,pt=(k,v)=>[Math.cos(ang(k))*R*v/100,Math.sin(ang(k))*R*v/100];
   let ref=null,refName='';if(P.length>1){const o=P.filter(q=>q!==p).map(score);ref=AX.map((_,k)=>Math.round(o.reduce((a,v)=>a+v[k],0)/o.length));refName='promedio del resto del equipo'}
   else{const h=SESS.filter(x=>x!==S&&x.players).map(x=>x.players.find(q=>q.name==p.name)).filter(Boolean).map(score);if(h.length){ref=AX.map((_,k)=>Math.round(h.reduce((a,v)=>a+v[k],0)/h.length));refName='tu promedio en otros partidos'}}
   let g='';[25,50,75,100].forEach(v=>g+='<polygon points="'+AX.map((_,k)=>pt(k,v).map(n=>n.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="var(--rule)"/>');
@@ -586,22 +619,23 @@ function drawSpeed(){
 }
 function dashboard(){
   const S=sess(),P=S.players,p=P[sel],avgS=P.reduce((a,q)=>a+q.sprints.length,0)/P.length,dS=Math.round(p.sprints.length-avgS);
-  $('#dTitle').textContent='Dashboard · '+S.name;{const k=cs+'|'+S.name+'|'+sel;if($('#pdfCard').dataset.k!=k){$('#pdfCard').dataset.k=k;$('#pdfOut').hidden=true;$('#pdfMsg').textContent=''}$('#pdfOne').hidden=P.length<2;$('#pdfAll').textContent=P.length>1?'PDF de todo el equipo':'Exportar informe PDF'}radar(S,p);$('#dChip').textContent=S.imported?'Importada':'Datos de ejemplo';
+  $('#dTitle').textContent='Dashboard · '+S.name;{const k=cs+'|'+S.name+'|'+sel;if($('#pdfCard').dataset.k!=k){$('#pdfCard').dataset.k=k;$('#pdfOut').hidden=true;$('#pdfMsg').textContent=''}$('#pdfOne').hidden=P.length<2;$('#pdfAll').textContent=P.length>1?'PDF de todo el equipo':'Exportar informe PDF'}radar(S,p);$('#dChip').textContent=S.imported?(est(p)?'Celular · datos estimados':'Importada'):'Datos de ejemplo';
   $('#pick').innerHTML=P.map((q,i)=>'<option value="'+i+'"'+(i==sel?' selected':'')+'>'+(q.num?q.num+' · ':'')+esc(q.name)+'</option>').join('');
   const EV=S.events||[],ng=EV.filter(e=>e.type=='gol'&&e.p==p.name).length,na=EV.filter(e=>e.type=='gol'&&e.a==p.name).length;
   $('#pinfo').textContent=p.pos+' · jugó '+mmss(p.dur)+' min'+(ng?' · '+ng+' gol'+(ng>1?'es':''):'')+(na?' · '+na+' asistencia'+(na>1?'s':''):'');
-  $('#k4').innerHTML=[['dist','Distancia',fmt(p.dist/1000,2)+' km',fmt(p.mpm)+' m por minuto'],['speed','Velocidad máx',fmt(p.vmax*3.6,1)+' km/h','en esta sesión'],['bolt','Sprints',p.sprints.length,P.length>1?(dS>=0?'+':'')+dS+' vs promedio del equipo':'sobre '+fmt(p.spr,1)+' km/h'],['acc','Arranques',p.hz<2?'–':p.acc,p.hz<2?'el archivo tiene muy pocas lecturas por segundo para medirlos':p.dec+' frenadas · pico '+fmt(p.apk,1)+' m/s²']].map(k=>'<div class="kpi">'+ic(k[0])+'<small>'+k[1]+'</small><b>'+k[2]+'</b><em>'+k[3]+'</em></div>').join('');
+  $('#k4').innerHTML=[['dist','Distancia',fmt(p.dist/1000,2)+' km',est(p)?'estimada con el celular':fmt(p.mpm)+' m por minuto'],['speed','Velocidad máx',fmt(p.vmax*3.6,1)+' km/h',est(p)?'estimada con el celular':'en esta sesión'],['bolt','Sprints',est(p)?'🔒':p.sprints.length,est(p)?'necesitan el pod ARTyGOL':P.length>1?(dS>=0?'+':'')+dS+' vs promedio del equipo':'sobre '+fmt(p.spr,1)+' km/h'],['acc','Arranques',p.hz<2?'–':p.acc,p.hz<2?'necesitan el pod ARTyGOL':p.dec+' frenadas · pico '+fmt(p.apk,1)+' m/s²']].map(k=>'<div class="kpi">'+ic(k[0])+'<small>'+k[1]+'</small><b>'+k[2]+'</b><em>'+k[3]+'</em></div>').join('');
   const pc=p.pace;$('#k3').innerHTML=[['clock','Duración',mmss(p.dur)],['pace','Ritmo medio',mmss(pc)+'/km'],['load','Carga estimada',p.load+' UA']].concat(kcalOf(p)!=null?[['bolt','Calorías (estim.)',fmt(kcalOf(p))+' kcal']]:[]).map(k=>'<div>'+ic(k[0])+'<span><small>'+k[1]+'</small><b>'+k[2]+'</b></span></div>').join('');
   const zm=Math.max(...p.zs),zl=zLabel(p);
   $('#pZones').innerHTML=p.zs.map((s,z)=>'<div class="row"><span>'+ZN[z]+'<br><small class="note">'+zl[z]+' km/h</small></span><div class="track"><span style="width:'+(s/zm*100)+'%;background:'+ZC[z]+'"></span></div><span class="v">'+mmss(s)+'</span></div>').join('');
   const bm=Math.max(...p.blocks),b0=Math.floor(p.raw.t[0]/300);
   $('#blocks').innerHTML=p.blocks.map((b,i)=>'<div title="'+((b0+i)*5)+'–'+((b0+i)*5+5)+"': "+fmt(b)+' m" style="height:'+(b/bm*100)+'%"></div>').join('');
   $('#blocksX').innerHTML=p.blocks.map((_,i)=>'<span>'+((b0+i)*5+5)+"'</span>").join('');
-  $('#sprints').innerHTML=p.sprints.length?'<thead><tr><th>Minuto</th><th>Duración</th><th>Distancia</th><th>Vel. máx</th></tr></thead><tbody>'+p.sprints.map(s=>'<tr><td>'+mmss(p.raw.t[s.i0])+'</td><td>'+fmt(p.raw.t[s.i1]-p.raw.t[s.i0],1)+' s</td><td>'+fmt(s.d)+' m</td><td>'+fmt(s.vm*3.6,1)+' km/h</td></tr>').join('')+'</tbody>':'<tbody><tr><td>Sin sprints sobre '+fmt(p.spr,1)+' km/h en esta sesión.</td></tr></tbody>';
+  $('#sprints').innerHTML=est(p)?'<tbody><tr><td>🔒 Los sprints necesitan el pod ARTyGOL: con 1 lectura por segundo o menos, un sprint de 3 s son solo 2 o 3 puntos.</td></tr></tbody>':p.sprints.length?'<thead><tr><th>Minuto</th><th>Duración</th><th>Distancia</th><th>Vel. máx</th></tr></thead><tbody>'+p.sprints.map(s=>'<tr><td>'+mmss(p.raw.t[s.i0])+'</td><td>'+fmt(p.raw.t[s.i1]-p.raw.t[s.i0],1)+' s</td><td>'+fmt(s.d)+' m</td><td>'+fmt(s.vm*3.6,1)+' km/h</td></tr>').join('')+'</tbody>':'<tbody><tr><td>Sin sprints sobre '+fmt(p.spr,1)+' km/h en esta sesión.</td></tr></tbody>';
   const mx=S.dur;['#w0','#w1'].forEach(id=>$(id).max=mx);if($('#w1').dataset.k!=cs+'-'+sel){$('#w0').value=0;$('#w1').value=mx;$('#w1').dataset.k=cs+'-'+sel;rpReset();$('#rpT').max=Math.ceil(p.raw.t[p.raw.t.length-1])}
   const q=p.sprints[0],i0=q?Math.max(2,q.i0-3):2,r=p.raw;
   $('#rawNote').textContent='Cada pod guarda 10 filas por segundo. Para este jugador son '+fmt(r.t.length)+' filas; aquí van 8 justo cuando arranca '+(q?'su primer sprint':'la sesión')+'. Con todas ellas la app dibuja el resto de esta pantalla.';
   $('#raw').innerHTML='<thead><tr><th>Tiempo (ms)</th><th>Latitud</th><th>Longitud</th><th>Velocidad (km/h)</th><th>Aceleración (m/s²)</th><th>Satélites</th></tr></thead><tbody>'+Array.from({length:8},(_,k)=>{const i=Math.min(r.t.length-3,i0+k),a=(p.S[i+2]-p.S[i-2])/((r.t[i+2]-r.t[i-2])||.4);return'<tr><td>'+Math.round(r.t[i]*1000)+'</td><td>'+r.lat[i].toFixed(7)+'</td><td>'+r.lon[i].toFixed(7)+'</td><td>'+(r.spd[i]*3.6).toFixed(1)+'</td><td>'+a.toFixed(2)+'</td><td>'+(13+(i%3))+'</td></tr>'}).join('')+'</tbody>';
+  $('#celNote').innerHTML=est(p)?celNote(p):'';
   drawPitch();drawSpeed();feedback();
 }
 
@@ -785,6 +819,55 @@ $('#impMod').addEventListener('change',e=>{const m=MODS[e.target.value];$('#impL
 $('#sample').addEventListener('click',()=>{const p=build(SESS.find(s=>!s.imported)).players[6],r=p.raw;let o='t_ms,lat,lon,speed_kmh,sats,hdop\n';for(let i=0;i<3000;i++)o+=Math.round(r.t[i]*1000)+','+r.lat[i].toFixed(7)+','+r.lon[i].toFixed(7)+','+(r.spd[i]*3.6).toFixed(2)+',14,0.8\n';
   const fb=()=>{$('#impText').value=o;$('#impMsg').textContent='Dejé 5 minutos de ejemplo en el cuadro. Pulsa Analizar sesión.'};
   try{navigator.clipboard.writeText(o).then(()=>{$('#impMsg').textContent='Copiados 5 minutos de '+p.name+'. Pégalos en el cuadro y pulsa Analizar.'},fb)}catch(e){fb()}});
+
+/* ---------- datos de celular: estimados, con candado para lo que necesita el pod ---------- */
+// Un archivo con menos de 2 lecturas por segundo viene de un celular u otro GPS lento (el pod graba 10).
+const est=p=>p.hz<2;
+function celQ(p){const t=p.raw.t;let g=0,mx=0;for(let i=1;i<t.length;i++){const d=t[i]-t[i-1];if(d>5)g++;if(d>mx)mx=d}return{g,mx,every:1/(p.hz||1)}}
+function celNote(p){const q=celQ(p);return'<div class="card celn"><div class="head"><h3 style="margin:0">Datos del celular: estimados</h3><span class="chip">Plan Celular</span></div>'+
+  '<p class="note">Tu celular grabó <b>1 lectura cada '+fmt(q.every,1)+' s</b>'+(q.g?' y tuvo <b>'+q.g+' corte'+(q.g>1?'s':'')+'</b> de más de 5 s (el más largo, '+mmss(q.mx)+')':' y no tuvo cortes largos')+'. El pod ARTyGOL graba <b>10 lecturas por segundo</b>, sin cortes.</p>'+
+  '<p class="note">Con el celular ves distancia, velocidad máxima y mapa de calor, como estimación. Los sprints, arranques, frenadas, zonas y el Puntaje 0–100 necesitan el pod. <a href="#ajustes" data-cmp style="color:var(--acc)">Ver qué cambia con el pod</a></p></div>'}
+function radarCel(){const R=105,pt=(k,v)=>[Math.cos(-Math.PI/2+k*2*Math.PI/5)*R*v/100,Math.sin(-Math.PI/2+k*2*Math.PI/5)*R*v/100];
+  $('#radar').innerHTML=[50,100].map(v=>'<polygon points="'+[0,1,2,3,4].map(k=>pt(k,v).map(n=>n.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="var(--rule)" stroke-dasharray="4 4"/>').join('')+
+    '<text x="0" y="-6" text-anchor="middle" font-size="40">🔒</text><text x="0" y="30" text-anchor="middle">Puntaje 0–100</text><text x="0" y="50" text-anchor="middle" fill="var(--mut)" font-size="13">disponible con el pod ARTyGOL</text>';
+  $('#rpHi').innerHTML='<b>Con datos del celular no damos Puntaje.</b> Faltan lecturas para contar bien sprints y arranques, y el puntaje saldría injustamente bajo.';
+  $('#rpLeg').textContent='El pod ARTyGOL graba 10 lecturas por segundo y suma un sensor de movimiento: con esos datos se calcula el Puntaje de 0 a 100.'}
+document.addEventListener('click',e=>{if(e.target.closest('[data-cmp]'))setTimeout(()=>{const d=$('#cmpBox');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}},60)});
+
+/* ---------- grabar partido con el GPS del celular ---------- */
+// Versión web: el navegador solo entrega posiciones con la pantalla encendida y la app al frente,
+// por eso se pide Wake Lock y se ofrece una pantalla negra. Las lecturas se guardan cada 10 s por si la app se cierra.
+const RK_='artygolRec';let REC_=null;
+const recSave=()=>{try{localStorage.setItem(RK_,JSON.stringify(REC_))}catch(e){}};
+function recUI(){const on=!!(REC_&&REC_.on),has_=!!(REC_&&REC_.pts.length);$('#recGo').hidden=on;$('#recGo').textContent=has_?'Seguir grabando':'Empezar a grabar';$('#recDark').hidden=!on;$('#recEnd').hidden=!has_;$('#recDrop').hidden=!has_||on;$('#recStat').hidden=!REC_;$('#recName').disabled=$('#recType').disabled=on;
+  if(!REC_)return;const P=REC_.pts,dur=P.length?(P[P.length-1][0]-P[0][0])/1000:0,a=REC_.acc;
+  $('#recT').textContent=$('#recBT').textContent=mmss(dur);$('#recN').textContent=fmt(P.length);$('#recG').textContent=REC_.gaps;
+  $('#recA').textContent=a==null?'–':a<=8?'Buena':a<=20?'Regular':'Mala';$('#recA').style.color=a==null?'':a<=8?'var(--acc)':a<=20?'#ffc24b':'#ff6b5b';$('#recA').title=a==null?'':'Error estimado: '+Math.round(a)+' m'}
+async function recLock(){if(!REC_||!REC_.on||document.visibilityState!='visible')return;try{if('wakeLock'in navigator&&!REC_.lk){REC_.lk=await navigator.wakeLock.request('screen');REC_.lk.addEventListener('release',()=>{if(REC_)REC_.lk=null})}}catch(e){}}
+function recPos(g){if(!REC_||!REC_.on)return;const c=g.coords,t=g.timestamp||Date.now(),P=REC_.pts,last=P[P.length-1];REC_.acc=c.accuracy;
+  if(c.accuracy>35){recUI();return}// lectura demasiado imprecisa: no se guarda
+  if(last&&t<=last[0])return;if(last&&t-last[0]>5000)REC_.gaps++;
+  P.push([t,+c.latitude.toFixed(7),+c.longitude.toFixed(7),c.speed!=null&&c.speed>=0?+c.speed.toFixed(2):null,Math.round(c.accuracy)]);
+  if(P.length%10==0)recSave();recUI()}
+function recStart(){if(!('geolocation'in navigator)){$('#recMsg').textContent='Este navegador no permite usar el GPS.';return}
+  if(!REC_)REC_={name:$('#recName').value.trim()||'Partido amistoso',t0:Date.now(),pts:[],gaps:0,acc:null};REC_.on=true;REC_.lk=null;
+  $('#recMsg').textContent='Buscando señal… Espera a que la señal diga Buena antes de que empiece el partido.';
+  REC_.w=navigator.geolocation.watchPosition(recPos,e=>{$('#recMsg').textContent=e.code==1?'Sin permiso para usar la ubicación. Actívalo en los ajustes del navegador y vuelve a intentar.':'El GPS no responde todavía ('+e.message+'). Sigue intentando…';if(e.code==1)recStop()},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  recLock();if(!('wakeLock'in navigator))$('#recMsg').textContent+=' Este navegador no puede mantener la pantalla encendida: desactiva el bloqueo automático mientras grabas.';
+  recSave();recUI()}
+function recStop(){if(!REC_)return;REC_.on=false;if(REC_.w!=null)navigator.geolocation.clearWatch(REC_.w);REC_.w=null;try{REC_.lk&&REC_.lk.release()}catch(e){}REC_.lk=null;$('#recBlack').hidden=true;recSave();recUI()}
+function recGPX(){const P=REC_.pts,sp=P.every(x=>x[3]!=null);return'<?xml version="1.0"?><gpx version="1.1" creator="ARTyGOL celular"><trk><trkseg>'+P.map(x=>'<trkpt lat="'+x[1]+'" lon="'+x[2]+'"><time>'+new Date(x[0]).toISOString()+'</time>'+(sp?'<speed>'+x[3]+'</speed>':'')+'</trkpt>').join('')+'</trkseg></trk></gpx>'}
+$('#recGo').addEventListener('click',recStart);
+$('#recEnd').addEventListener('click',()=>{if(!REC_)return;if(REC_.on&&!confirm('¿Terminar la grabación y analizar el partido?'))return;recStop();
+  if(REC_.pts.length<50){$('#recMsg').textContent='Hay muy pocas lecturas ('+REC_.pts.length+') para analizar. Sigue grabando o descarta.';return}
+  const nm=REC_.name;addSession([{txt:recGPX(),name:(cfg.me&&cfg.me.nombre)||'Jugador 1'}],nm,Object.assign(impOpt(),{type:$('#recType').value,rival:'',gf:'',ga:'',focus:'',from:0,to:0,fx:'',who:cfg.me&&cfg.me.nombre?'me':''}));
+  if(SESS[0]&&SESS[0].name==nm){REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent='';setTimeout(()=>{if($('#shOpen'))shOpen()},700)}else $('#recMsg').textContent=$('#impMsg').textContent});
+$('#recDrop').addEventListener('click',()=>{if(!confirm('¿Descartar esta grabación? No se puede deshacer.'))return;recStop();REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent=''});
+$('#recDark').addEventListener('click',()=>{$('#recBlack').hidden=false});
+{let tm=null;const bl=$('#recBlack'),up=()=>{clearTimeout(tm)};bl.addEventListener('pointerdown',()=>{tm=setTimeout(()=>{bl.hidden=true},2000)});['pointerup','pointercancel','pointerleave'].forEach(k=>bl.addEventListener(k,up));bl.addEventListener('contextmenu',e=>e.preventDefault())}
+document.addEventListener('visibilitychange',()=>{if(!REC_||!REC_.on)return;if(document.visibilityState=='visible'){recLock();$('#recMsg').textContent='Volviste a la app: la grabación sigue. Si la pantalla se apagó, puede haber un corte en ese tramo.'}else recSave()});
+try{const o=JSON.parse(localStorage.getItem(RK_)||'null');if(o&&o.pts&&o.pts.length){REC_=Object.assign(o,{on:false,w:null,lk:null});$('#recMsg').textContent='Hay una grabación sin terminar ('+fmt(o.pts.length)+' lecturas). Puedes seguir grabando, analizarla o descartarla.'}}catch(e){}
+recUI();
 
 /* ---------- protocolo pod <-> app (v1, ver PROTOCOLO_BLE.md) ---------- */
 const UUID={svc:'a7c0f000-6d1e-4c2b-9b4a-2f1e7a0c5d01',info:'a7c0f001-6d1e-4c2b-9b4a-2f1e7a0c5d01',ctrl:'a7c0f002-6d1e-4c2b-9b4a-2f1e7a0c5d01',data:'a7c0f003-6d1e-4c2b-9b4a-2f1e7a0c5d01'};
@@ -1391,13 +1474,13 @@ async function shDraw(){const S=sess(),p=S.players[sel],cv=$('#shCv'),g=cv.getCo
   drawMark(g,70,80,.62,col);let x=190;g.font='500 52px Inter,Arial,sans-serif';for(const ch of 'ARTyGOL'){g.fillStyle=col;g.fillText(ch,x,150);x+=g.measureText(ch).width+6}
   const sc=Math.round(score(p).reduce((a,b)=>a+b,0)/5),k=kcalOf(p),EV=S.events||[],res=S.score||pdfScore(S);
   const head=[(TYPES[S.type]||'Partido').toUpperCase(),S.rival?'vs '+S.rival+(res?'  '+res[0]+' – '+res[1]:''):S.name,S.date].filter(Boolean);
-  const stats=[['T. juego (min)',mmss(p.dur)],['Distancia (km)',fmt(p.dist/1000,2)],['Vel. máx (km/h)',fmt(p.vmax*3.6,1)],['Sprints',String(p.sprints.length)]].concat(k!=null?[['Calorías',fmt(k)]]:[]);
-  const scoreBlock=(x,y)=>{T('PUNTAJE ARTyGOL',x,y,40,600,'Inter,Arial,sans-serif',sub);T(String(sc),x,y+150,170,800);g.font='800 170px '+F;T('/100',x+g.measureText(String(sc)).width+14,y+150,52,600,F,sub)};
+  const ce=est(p),stats=[['T. juego (min)',mmss(p.dur)],[ce?'Distancia* (km)':'Distancia (km)',fmt(p.dist/1000,2)],[ce?'Vel. máx* (km/h)':'Vel. máx (km/h)',fmt(p.vmax*3.6,1)]].concat(ce?[]:[['Sprints',String(p.sprints.length)]]).concat(k!=null?[['Calorías',fmt(k)]]:[]);
+  const scoreBlock=(x,y)=>{if(ce){T('* GRABADO CON CELULAR',x,y,40,600,'Inter,Arial,sans-serif',sub);T('Datos estimados',x,y+110,96,800);T('Sprints y Puntaje: con el pod ARTyGOL',x,y+170,34,500,'Inter,Arial,sans-serif',sub);return}T('PUNTAJE ARTyGOL',x,y,40,600,'Inter,Arial,sans-serif',sub);T(String(sc),x,y+150,170,800);g.font='800 170px '+F;T('/100',x+g.measureText(String(sc)).width+14,y+150,52,600,F,sub)};
   const headBlock=(x,y)=>{T(head[0],x,y,40,600,'Inter,Arial,sans-serif',sub);T(head[1],x,y+70,72,700);if(head[2])T(head[2],x,y+120,38,500,'Inter,Arial,sans-serif',sub)};
   const row=(y,items)=>{const w=(W-140)/items.length;items.forEach((it,i)=>{T(it[0],70+i*w,y,34,500,'Inter,Arial,sans-serif',sub);T(it[1],70+i*w,y+105,104,800)})};
   if(SH.lay==0){headBlock(70,260);scoreBlock(70,470);row(H-330,stats.slice(0,3));if(stats.length>3)row(H-170,stats.slice(3))}
   else if(SH.lay==1){headBlock(70,260);row(470,stats.slice(0,3));if(stats.length>3)row(640,stats.slice(3));scoreBlock(70,H-330)}
-  else if(SH.lay==2){headBlock(70,260);stats.forEach((st,i)=>{T(st[0],70,520+i*230,36,500,'Inter,Arial,sans-serif',sub);T(st[1],70,520+i*230+120,120,800)});T('PUNTAJE '+sc,W-70,H-90,56,800,F,col,'right')}
+  else if(SH.lay==2){headBlock(70,260);stats.forEach((st,i)=>{T(st[0],70,520+i*230,36,500,'Inter,Arial,sans-serif',sub);T(st[1],70,520+i*230+120,120,800)});T(ce?'* DATOS ESTIMADOS · CELULAR':'PUNTAJE '+sc,W-70,H-90,ce?36:56,800,ce?'Inter,Arial,sans-serif':F,col,'right')}
   else{headBlock(70,260);if(SH.img){g.fillStyle='rgba(10,12,10,.55)';g.fillRect(40,470,W-80,760)}await map(60,490,W-120,720);row(1330,stats.slice(0,3));if(stats.length>3)row(1520,stats.slice(3));scoreBlock(70,H-230)}
   T((cfg.me&&cfg.me.nombre)||p.name,W-70,H-40,34,600,'Inter,Arial,sans-serif',sub,'right');
   SH.blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(SH.url)URL.revokeObjectURL(SH.url);SH.url=URL.createObjectURL(SH.blob);$('#shDl').href=SH.url}
