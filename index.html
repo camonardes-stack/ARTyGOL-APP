@@ -170,7 +170,6 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
       <div class="card"><h3>Tiempo en cada zona de velocidad</h3><div class="rows" id="pZones"></div></div>
     </div>
   </div>
-  <div class="card"><h3>Así llegan los datos del pod</h3><p class="note" id="rawNote"></p><div class="scroll"><table id="raw"></table></div></div>
   <div class="card"><h3>Velocidad durante la sesión</h3><div class="fig" id="spdFig"><svg id="spd"></svg><div class="tip" id="tip"></div></div></div>
   <div class="card" id="fbCard" data-tier="pro"><div class="lockmsg"></div><h3 id="fbTitle">Mensaje del DT</h3>
     <p id="fbRead"></p>
@@ -645,9 +644,7 @@ function dashboard(){
   $('#blocksX').innerHTML=p.blocks.map((_,i)=>'<span>'+((b0+i)*5+5)+"'</span>").join('');
   $('#sprints').innerHTML=est(p)?'<tbody><tr><td>🔒 Los sprints necesitan el pod ARTyGOL: con 1 lectura por segundo o menos, un sprint de 3 s son solo 2 o 3 puntos.</td></tr></tbody>':p.sprints.length?'<thead><tr><th>Minuto</th><th>Duración</th><th>Distancia</th><th>Vel. máx</th></tr></thead><tbody>'+p.sprints.map(s=>'<tr><td>'+mmss(p.raw.t[s.i0])+'</td><td>'+fmt(p.raw.t[s.i1]-p.raw.t[s.i0],1)+' s</td><td>'+fmt(s.d)+' m</td><td>'+fmt(s.vm*3.6,1)+' km/h</td></tr>').join('')+'</tbody>':'<tbody><tr><td>Sin sprints sobre '+fmt(p.spr,1)+' km/h en esta sesión.</td></tr></tbody>';
   const mx=S.dur;['#w0','#w1'].forEach(id=>$(id).max=mx);if($('#w1').dataset.k!=cs+'-'+sel){$('#w0').value=0;$('#w1').value=mx;$('#w1').dataset.k=cs+'-'+sel;rpReset();$('#rpT').max=Math.ceil(p.raw.t[p.raw.t.length-1])}
-  const q=p.sprints[0],i0=q?Math.max(2,q.i0-3):2,r=p.raw;
-  $('#rawNote').textContent='Cada pod guarda 10 filas por segundo. Para este jugador son '+fmt(r.t.length)+' filas; aquí van 8 justo cuando arranca '+(q?'su primer sprint':'la sesión')+'. Con todas ellas la app dibuja el resto de esta pantalla.';
-  $('#raw').innerHTML='<thead><tr><th>Tiempo (ms)</th><th>Latitud</th><th>Longitud</th><th>Velocidad (km/h)</th><th>Aceleración (m/s²)</th><th>Satélites</th></tr></thead><tbody>'+Array.from({length:8},(_,k)=>{const i=Math.min(r.t.length-3,i0+k),a=(p.S[i+2]-p.S[i-2])/((r.t[i+2]-r.t[i-2])||.4);return'<tr><td>'+Math.round(r.t[i]*1000)+'</td><td>'+r.lat[i].toFixed(7)+'</td><td>'+r.lon[i].toFixed(7)+'</td><td>'+(r.spd[i]*3.6).toFixed(1)+'</td><td>'+a.toFixed(2)+'</td><td>'+(13+(i%3))+'</td></tr>'}).join('')+'</tbody>';
+
   $('#celNote').innerHTML=est(p)?celNote(p):'';
   drawPitch();drawSpeed();feedback();
 }
@@ -1547,7 +1544,7 @@ fillCfg();brand();gate();navUI();sessLoad();
 if(!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.04-2';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.04-3';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   if(m&&m[1]!=APPV){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').')}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
 $('#updGo').addEventListener('click',async()=>{try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(e){}location.reload()});
