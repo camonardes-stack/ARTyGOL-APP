@@ -96,7 +96,13 @@ ul.conc{margin:10px 0;padding-left:20px}
 .recwarn{border:1px dashed var(--accd);border-radius:12px;padding:10px 12px;margin-top:8px}.recwarn ul{padding-left:18px}.recwarn li{margin:4px 0}
 table.cmp{border-collapse:collapse;width:100%;margin-top:10px;font-size:14px}table.cmp th,table.cmp td{border-bottom:1px solid var(--rule);padding:7px 8px;text-align:left}table.cmp thead th{color:var(--acc)}table.cmp tbody th{font-weight:500;color:var(--mut)}
 .celn{border-color:var(--accd)!important}.celn .note b{color:var(--ink)}
-[data-locked]>:not(.lockmsg){display:none!important}.lockmsg{display:none}.ph{width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--shirt);display:grid;place-items:center;color:var(--shirt2);font:700 18px "Barlow Condensed"}.ph img{width:100%;height:100%;object-fit:cover}[data-locked]>.lockmsg{display:block}.lockmsg{border:1px dashed var(--accd);border-radius:14px;padding:16px;margin-bottom:14px}.lockmsg b{color:var(--acc)}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:10px}.ways a{display:grid;gap:4px;padding:14px;border-radius:14px;background:var(--card2);border:1px solid var(--rule);color:var(--ink);text-decoration:none}.ways a:active{border-color:var(--acc)}.ways .wi svg{width:34px;height:34px;color:var(--acc)}.ways b{font:700 22px/1.1 "Barlow Condensed"}.ways small{color:var(--mut);font-size:14px}.ways em{font-style:normal;font-size:12px;color:var(--acc)}
+.best{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center;background:linear-gradient(160deg,#141a14,#070907);border-radius:14px;padding:14px}@media(max-width:560px){.best{grid-template-columns:minmax(0,1fr)}}.best h4{margin:0;font:700 26px/1.05 "Barlow Condensed"}.ghost{border:2px dashed var(--accd);border-radius:14px;padding:26px 16px;text-align:center;color:var(--mut)}.ghost b{display:block;font:700 24px "Barlow Condensed";color:var(--ink);margin-bottom:4px}
+.upc{border:1px solid var(--acc);border-radius:12px;padding:12px;margin-top:10px}.upc b{color:var(--acc)}
+.risk{border-color:#ff5b4f!important}.risk h3{color:#ff6b5b}button.danger{border-color:#ff5b4f;color:#ff6b5b}
+details>.closeD{margin-top:12px}
+.mt{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}.mt div{background:var(--card2);border-radius:12px;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start}.mt svg{width:30px;height:30px;color:var(--acc);grid-row:span 3}.mt b{font:700 20px/1.1 "Barlow Condensed"}.mt small{color:var(--mut);font-size:14px}.mt em{font-style:normal;font-size:12px}.mt em.p{color:var(--acc)}.mt em.c{color:var(--mut)}
+[data-locked][data-hidelock]{display:none!important}[data-locked]>:not(.lockmsg){display:none!important}.lockmsg{display:none}.ph{width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--shirt);display:grid;place-items:center;color:var(--shirt2);font:700 18px "Barlow Condensed"}.ph img{width:100%;height:100%;object-fit:cover}[data-locked]>.lockmsg{display:block}.lockmsg{border:1px dashed var(--accd);border-radius:14px;padding:16px;margin-bottom:14px}.lockmsg b{color:var(--acc)}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.plans button{text-align:left;font-weight:400;display:grid;gap:6px;align-content:start;padding:14px;border-radius:14px;background:var(--card2)}.plans button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.plans b{font:700 24px/1 "Barlow Condensed";color:var(--acc)}.plans ul{margin:0;padding-left:18px;font-size:14px}ul.conc li{margin:4px 0}
 @media(max-width:600px){table{font-size:13px}.brand b{font-size:21px;letter-spacing:2px}.team{gap:8px}.team strong{font-size:14px}.team img{width:42px;height:42px}#tSub{display:none}.k3 b{font-size:17px}.row{grid-template-columns:78px minmax(0,1fr) 54px}}
 dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:16px;padding:20px;max-width:440px;width:calc(100% - 28px)}dialog#welcome::backdrop{background:rgba(0,0,0,.75)}
@@ -134,22 +140,27 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
       <div class="bar"><button class="pri" type="submit">Guardar perfil</button><button type="button" id="meCancel">Cancelar</button></div>
       <p class="note">La edad y el nivel definen desde qué velocidad cuenta un sprint; el peso permite estimar calorías. Todo queda guardado solo en este celular.</p>
     </form></div>
+  <div class="card" id="hoPlan"><div class="head"><h3 style="margin:0">¿Cuál es tu plan?</h3><span class="chip" id="hoPlanChip"></span></div>
+    <div class="seg" id="hoPlans" style="margin-top:8px"></div><p class="note" id="hoPlanMsg" role="status"></p><div id="hoUp"></div></div>
+  <div class="card" id="hoLoad"><div class="head"><h3 style="margin:0">Carga tu partido</h3><a class="chip" href="#info" style="text-decoration:none">¿Qué mide cada dato?</a></div>
+    <div class="ways">
+      <a href="#sesiones" data-go="recCard"><span class="wi" data-ic="phone"></span><b>Graba con tu celular</b><small>Gratis. Abre ARTyGOL, toca Grabar y deja la pantalla encendida.</small><em>Medición estimada</em></a>
+      <a href="#sesiones" data-go="bleCard"><span class="wi" data-ic="pod"></span><b>Descarga el pod ARTyGOL</b><small>Por Bluetooth al terminar: 10 lecturas por segundo y sensor de movimiento.</small><em>Medición GPS ARTyGOL</em></a>
+      <a href="#sesiones" data-go="impCard"><span class="wi" data-ic="file"></span><b>Sube un archivo</b><small>GPX, TCX o CSV de otra app o reloj GPS.</small><em>Medición estimada</em></a>
+    </div></div>
   <div id="hoTeam"></div>
-  <div id="hoLast"></div>
-  <div id="hoEvo"></div>
-  <div class="card" id="hoPlan"><div class="head"><h3 style="margin:0">Tu plan</h3><span class="chip" id="hoPlanChip"></span></div>
-    <p class="note" id="hoPlanNote"></p><div class="seg" id="hoPlans" style="margin-top:8px"></div><p class="note" id="hoPlanMsg" role="status"></p></div>
+  <div id="hoBest"></div>
 </section>
 
 <!-- DASHBOARD -->
 <section class="view" id="v-dashboard">
-  <div class="card head"><strong id="dTitle">Dashboard</strong><span class="chip" id="dChip">Datos de ejemplo</span></div>
-  <div class="bar"><select id="pick" aria-label="Jugador"></select><span class="note" id="pinfo"></span></div>
-  <div class="card" id="shCard" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><h3 style="margin:0">Comparte tu resumen</h3><p class="note" style="margin:0">Una imagen para Instagram o WhatsApp con tu foto y tus datos del partido.</p></div><button class="pri" type="button" id="shOpen">Crear imagen</button></div>
-  <div class="card" id="pdfCard"><div class="head"><h3 style="margin:0">Informe en PDF</h3><div class="bar" style="margin:0"><button class="pri" data-pdf="team" id="pdfAll">PDF de todo el equipo</button><button data-pdf="one" id="pdfOne">Solo este jugador</button></div></div>
-    <p class="note">Lo mismo que ves en la app (mapa de calor, recorrido, sprints, métricas, gráfico de araña y marcador), listo para mandar por WhatsApp o imprimir. Funciona sin internet.</p>
+  <div hidden><strong id="dTitle"></strong><span id="dChip"></span></div>
+  <div class="card" id="exNote" hidden style="border-style:dashed"><b>Este es un partido de ejemplo.</b> <span class="note">Graba o carga el tuyo y aquí verás tu performance.</span> <a href="#sesiones" style="color:var(--acc)">Cargar mi partido</a></div>
+  <div class="bar" id="pickBar"><select id="pick" aria-label="Jugador"></select><span class="note" id="pinfo"></span></div>
+  <div class="card" id="shCard"><h3 style="margin:0">Comparte tu performance</h3><p class="note" style="margin:4px 0 0">Una imagen para Instagram o WhatsApp con tu foto y tus datos, o el informe completo en PDF.</p>
+    <div id="pdfCard"><div class="bar"><button class="pri" type="button" id="shOpen">Crear imagen</button><button data-pdf="team" id="pdfAll">Exportar informe PDF</button><button data-pdf="one" id="pdfOne">PDF solo de este jugador</button></div>
     <div class="bar" id="pdfOut" hidden><button class="pri" id="pdfShare">Compartir PDF</button><a id="pdfDl" class="btn" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--acc);border-radius:10px;color:var(--acc);font-weight:600;text-decoration:none">Descargar PDF</a></div>
-    <p class="note" id="pdfMsg" role="status"></p></div>
+    <p class="note" id="pdfMsg" role="status"></p></div></div>
   <div class="dash">
     <div>
       <div class="card">
@@ -179,7 +190,7 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
     <p class="note">Objetivos para el próximo partido</p><div class="chips" id="fbGoals"></div>
     <p class="note" id="fbMsg" role="status"></p></div>
   <div class="dash">
-    <div class="card"><h3>Sprints</h3><div class="scroll"><table id="sprints"></table></div></div>
+    <div hidden><table id="sprints"></table></div>
     <div class="card"><h3>Metros por bloque de 5 minutos</h3><div class="cols" id="blocks"></div><div class="colx" id="blocksX"></div></div>
   </div>
 </section>
@@ -202,9 +213,9 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
 <!-- SESIONES -->
 <section class="view" id="v-sesiones">
   <h2>Sesiones</h2>
-  <p class="note">Toca una sesión para abrirla en el Dashboard y en el Ranking. Las que cargas o descargas quedan guardadas en este celular, aunque cierres la app; las de ejemplo van al final.</p>
+  <p class="note">Tus partidos quedan guardados en este celular, aunque cierres la app. Toca uno para verlo en Partido.</p>
   <input type="search" id="sessQ" placeholder="Buscar por nombre, rival o fecha" aria-label="Buscar sesión" autocomplete="off" style="width:100%;max-width:560px;margin-top:10px">
-  <div class="sess" id="sessList" style="margin:14px 0 22px"></div>
+  <div class="sess" id="sessList" style="margin:14px 0 8px"></div><div class="bar" style="margin:0 0 22px"><button type="button" id="sessAll" hidden></button></div>
   <details class="card" id="lgCard"><summary><h3 style="display:inline">Equipos rivales y calendario</h3></summary>
     <p class="note">Los rivales que agregues aparecen como botones en <b>En vivo</b> para elegirlos con un toque. El calendario es opcional.</p>
     <form class="cfg" id="lgForm"><label>Nombre de la liga<input id="lgName" autocomplete="off" placeholder="Ej.: Liga Súper Senior 2026"></label>
@@ -219,13 +230,13 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
       <p>En esta versión de prueba (app web), el celular deja de grabar si se bloquea la pantalla o cambias de app. Por eso ARTyGOL mantiene la pantalla encendida y te ofrece una <b>pantalla negra</b> que ahorra batería y evita toques en el bolsillo.</p>
       <ul><li><b>iPhone:</b> no bloquees el teléfono ni cambies de app mientras grabas.</li><li><b>Android:</b> lo mismo; si se corta, quita el ahorro de batería para el navegador.</li><li>Llévalo pegado al cuerpo (brazalete o banano) y espera a tener buena señal antes de empezar.</li><li>Con el celular la distancia y la velocidad máxima son <b>estimadas</b>. Sprints, aceleraciones y el Puntaje necesitan el pod ARTyGOL (10 lecturas por segundo).</li></ul>
       <p class="note">En la versión para Google Play y App Store se podrá grabar con la pantalla apagada.</p></details>
-    <form class="cfg" id="recForm" style="margin-top:10px"><div class="bar"><label>Nombre<input id="recName" value="Partido amistoso" autocomplete="off"></label><label>Tipo<select id="recType"><option value="amistoso">Amistoso</option><option value="partido">Partido</option><option value="entrenamiento">Entrenamiento</option></select></label></div><div class="bar" id="recMatch"><label style="flex:1 1 160px">Rival<input id="recRival" list="lgList2" autocomplete="off" placeholder="Nombre del rival"></label><label>Goles a favor<input type="number" id="recGF" min="0" max="50" inputmode="numeric" style="width:90px"></label><label>en contra<input type="number" id="recGA" min="0" max="50" inputmode="numeric" style="width:90px"></label></div><p class="note" style="margin-top:-6px">Tu equipo se toma de Mi perfil (Club o equipo). El resultado lo puedes completar al terminar.</p></form>
+    <form class="cfg" id="recForm" style="margin-top:10px"><div class="bar"><label>Nombre<input id="recName" autocomplete="off" placeholder="Ej.: vs Fluorescente (opcional)"></label><label>Tipo<select id="recType"><option value="amistoso">Amistoso</option><option value="partido">Partido</option><option value="entrenamiento">Entrenamiento</option></select></label></div><div class="bar" id="recMatch"><label style="flex:1 1 160px">Rival<input id="recRival" list="lgList2" autocomplete="off" placeholder="Nombre del rival"></label><label>Goles a favor<input type="number" id="recGF" min="0" max="50" inputmode="numeric" style="width:90px"></label><label>en contra<input type="number" id="recGA" min="0" max="50" inputmode="numeric" style="width:90px"></label></div><p class="note" style="margin-top:-6px">Tu equipo se toma de Mi perfil (Club o equipo). El resultado lo puedes completar al terminar.</p></form>
     <div class="recstat" id="recStat" hidden><div><small>Tiempo</small><b id="recT">0:00</b></div><div><small>Lecturas</small><b id="recN">0</b></div><div><small>Señal</small><b id="recA">–</b></div><div><small>Cortes</small><b id="recG">0</b></div></div>
     <div class="bar"><button class="pri" id="recGo">Empezar a grabar</button><button id="recDark" hidden>Pantalla negra</button><button id="recEnd" hidden>Terminar y analizar</button><button id="recDrop" hidden>Descartar</button></div>
     <p class="note" id="recMsg" role="status"></p>
   </div>
   <div id="recBlack" hidden><b id="recBT">0:00</b><span>Grabando · mantén apretado 2 segundos para volver</span></div>
-  <div class="card">
+  <div class="card" id="bleCard">
     <h3>Descargar los pods por Bluetooth</h3>
     <p>Al terminar, con los pods en la base de carga, conéctalos uno a uno. La app baja la sesión, revisa que llegó completa y la asigna al jugador de ese chaleco. La app recuerda qué pod es de quién.</p>
     <div class="bar"><button class="pri" id="bleGo">Conectar pod por Bluetooth</button><button id="simGo">Probar con pod simulado</button></div>
@@ -234,7 +245,7 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
     <div class="rows" id="dlList" style="margin:10px 0"></div>
     <div class="bar"><button class="pri" id="dlDone" hidden>Ver sesión descargada</button></div>
   </div>
-  <div class="card">
+  <div class="card" id="impCard">
     <h3>Cargar archivos</h3>
     <p class="note">Sube archivos .bin del pod (por cable USB-C), o exportaciones de otros GPS en formato GPX, TCX o CSV.</p>
     <form class="cfg" id="imp">
@@ -247,6 +258,7 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
       <div class="bar"><label>Usar desde el minuto<input type="number" id="impFrom" min="0" step="1" placeholder="0" inputmode="numeric"></label><label>hasta el minuto<input type="number" id="impTo" min="1" step="1" placeholder="final" inputmode="numeric"></label></div>
       <p class="note" style="margin-top:-8px">Opcional: deja fuera la caminata de llegada o salida, o el calentamiento. Los minutos se cuentan desde que empieza el archivo.</p>
       <label id="impFxL">Partido del calendario (opcional)<select id="impFx"></select></label>
+      <label id="impPnL">Nombre del jugador<input id="impPn" autocomplete="off" placeholder="Tu nombre"></label>
       <label id="impWhoL">¿De quién es el archivo? (si subes uno solo)<select id="impWho"></select></label>
       <label>Archivos de los pods (uno por jugador)<input type="file" id="impFile" accept=".csv,.bin,.gpx,.tcx,.txt,text/csv,application/octet-stream,application/gpx+xml" multiple></label>
       <label>…o pega el contenido de un CSV<textarea id="impText" placeholder="t_ms,lat,lon,speed_kmh,sats,hdop"></textarea></label>
@@ -294,24 +306,11 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
 <!-- AJUSTES -->
 <section class="view" id="v-ajustes">
   <h2>Ajustes y marca</h2>
-  <div class="card"><h3>Plan</h3><p class="note">Para la demo puedes cambiar de plan aquí y ver qué se habilita en cada uno. Los precios están por definir.</p><div class="plans" id="plans"></div>
-    <details id="cmpBox" style="margin-top:14px"><summary><b>Celular o pod ARTyGOL: qué mide cada uno</b></summary><div style="overflow-x:auto"><table class="cmp">
-      <thead><tr><th></th><th>Solo celular</th><th>Pod ARTyGOL</th></tr></thead><tbody>
-      <tr><th>Lecturas por segundo</th><td>1 o menos</td><td>10, fijo</td></tr>
-      <tr><th>En un sprint a 25 km/h, un punto cada</th><td>7 a 14 m</td><td>0,7 m</td></tr>
-      <tr><th>Error de posición</th><td>aprox. 3 a 10 m</td><td>aprox. 1,5 m</td></tr>
-      <tr><th>Error de velocidad</th><td>no publicado</td><td>0,2 km/h</td></tr>
-      <tr><th>Sensor de movimiento</th><td>no se usa</td><td>200 lecturas por segundo</td></tr>
-      <tr><th>Distancia y velocidad máx.</th><td>estimadas</td><td>precisas</td></tr>
-      <tr><th>Mapa de calor</th><td>aproximado</td><td>con recorrido completo</td></tr>
-      <tr><th>Sprints, arranques y frenadas</th><td>🔒</td><td>sí</td></tr>
-      <tr><th>Zonas, carga y Puntaje 0–100</th><td>🔒</td><td>sí</td></tr>
-      <tr><th>Cortes de señal</th><td>frecuentes</td><td>no depende del teléfono</td></tr>
-      <tr><th>Batería</th><td>la del teléfono</td><td>propia, aprox. 6 a 10 h</td></tr>
-      </tbody></table></div><p class="note">El celular es gratis y sirve para ver cuánto corriste y por dónde. El pod mide cómo corriste. Los planes Equipo y Pro DT suman plantel, goles en vivo y análisis táctico.</p></details></div>
+  <div class="card"><h3>Plan</h3><p class="note">Básico viene con tu dispositivo. Equipo $1.990 al mes y Pro DT $3.980 al mes. En esta versión de prueba puedes cambiarte gratis. <a href="#info" style="color:var(--acc)">Información del dispositivo</a></p><div class="plans" id="plans"></div>
+</div>
   <p>Todo lo que cambies se aplica al instante y queda guardado en este navegador. Así cada club o marca puede tener su propia versión.</p>
   <div class="card"><form class="cfg" id="cfg">
-    <div id="brandBox" data-tier="equipo" style="display:grid;gap:14px"><div class="lockmsg"></div>
+    <div id="brandBox" data-tier="equipo" data-hidelock style="display:grid;gap:14px"><div class="lockmsg"></div>
     <label>Nombre de la marca<input id="cBrand" autocomplete="off"></label>
     <label>Frase bajo la marca<input id="cTag" autocomplete="off"></label>
     <label>Nombre del equipo<input id="cTeam" autocomplete="off"></label>
@@ -330,9 +329,36 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
     <label>Umbral de sprint (km/h)<input type="number" id="cSpr" min="10" max="35" step="0.1"></label>
     <label>Umbral de alta intensidad (km/h)<input type="number" id="cHsr" min="8" max="30" step="0.1"></label>
     <label>Aceleración que cuenta como arranque (m/s²)<input type="number" id="cAcc" min="1.5" max="5" step="0.1"></label>
-    <div class="bar"><button class="pri" type="submit">Guardar</button><button type="button" id="cReset">Valores de fábrica</button></div>
+    <div class="bar"><button class="pri" type="submit">Guardar</button></div>
     <p class="note" id="cMsg" role="status"></p>
   </form></div>
+  <div class="card" data-tier="equipo" data-hidelock><div class="lockmsg"></div><h3>Perfil de cada jugador</h3><p class="note">Opcional. La edad ajusta los umbrales de sprint y alta intensidad (en amateur y senior) y el peso permite estimar las calorías. La altura queda guardada para próximos análisis. Se guarda solo, en este celular.</p>
+    <div class="scroll"><table id="profT"></table></div><p class="note" id="profMsg" role="status"></p></div>
+  <div class="card risk" id="riskCard"><h3>Zona de riesgo</h3><p class="note">Borra todo lo guardado en este celular: tu perfil y foto, tus partidos, el club, los rivales y los ajustes. La app queda como recién instalada.</p>
+    <div class="bar"><button type="button" class="danger" id="wipe">Borrar todo y volver a empezar</button></div></div>
+  <p class="note" style="text-align:center">Versión de la app: <b id="appV"></b> · <a href="#" id="updChk" style="color:var(--acc)">Buscar actualización</a></p>
+</section>
+<!-- INFORMACIÓN DEL DISPOSITIVO -->
+<section class="view" id="v-info">
+  <div class="bar" style="margin-top:0"><button type="button" id="infoBack">← Volver</button></div>
+  <h2>Información del dispositivo</h2>
+  <p class="note">Qué mide ARTyGOL y qué cambia entre grabar con el celular y usar el pod.</p>
+  <div class="card"><h3>Lo que mide cada dato</h3><div class="mt" id="mtList"></div></div>
+  <div id="infoLast"></div>
+  <div class="card"><h3>Celular o pod ARTyGOL</h3><div style="overflow-x:auto"><table class="cmp">
+      <thead><tr><th></th><th>Solo celular</th><th>Pod ARTyGOL</th></tr></thead><tbody>
+      <tr><th>Lecturas por segundo</th><td>1 o menos</td><td>10, fijo</td></tr>
+      <tr><th>En un sprint a 25 km/h, un punto cada</th><td>7 a 14 m</td><td>0,7 m</td></tr>
+      <tr><th>Error de posición</th><td>aprox. 3 a 10 m</td><td>aprox. 1,5 m</td></tr>
+      <tr><th>Error de velocidad</th><td>no publicado</td><td>0,2 km/h</td></tr>
+      <tr><th>Sensor de movimiento</th><td>no se usa</td><td>200 lecturas por segundo</td></tr>
+      <tr><th>Distancia y velocidad máx.</th><td>estimadas</td><td>precisas</td></tr>
+      <tr><th>Mapa de calor</th><td>aproximado</td><td>con recorrido completo</td></tr>
+      <tr><th>Sprints, arranques y frenadas</th><td>🔒</td><td>sí</td></tr>
+      <tr><th>Zonas, carga y Puntaje 0–100</th><td>🔒</td><td>sí</td></tr>
+      <tr><th>Cortes de señal</th><td>frecuentes</td><td>no depende del teléfono</td></tr>
+      <tr><th>Batería</th><td>la del teléfono</td><td>propia, aprox. 6 a 10 h</td></tr>
+      </tbody></table></div><p class="note">El celular es gratis y sirve para ver cuánto corriste y por dónde. El pod mide cómo corriste. Los planes Equipo y Pro DT suman plantel, goles en vivo y análisis táctico.</p></div>
   <div class="card">
     <h3>Del pod al dashboard</h3>
     <div class="flow">
@@ -342,11 +368,9 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
       <div><b>4 · Comparte</b>Con internet, la sesión sube a la nube del club. El cuerpo técnico la ve desde cualquier celular o computador, y cada club solo ve sus datos.</div>
     </div>
   </div>
-  <div class="card" data-tier="equipo"><div class="lockmsg"></div><h3>Perfil de cada jugador</h3><p class="note">Opcional. La edad ajusta los umbrales de sprint y alta intensidad (en amateur y senior) y el peso permite estimar las calorías. La altura queda guardada para próximos análisis. Se guarda solo, en este celular.</p>
-    <div class="scroll"><table id="profT"></table></div><p class="note" id="profMsg" role="status"></p></div>
-  <p class="note" style="text-align:center">Versión de la app: <b id="appV"></b> · <a href="#" id="updChk" style="color:var(--acc)">Buscar actualización</a></p>
   <div class="card"><h3>Cómo se calcula cada número</h3><table><tbody id="defs"></tbody></table></div>
 </section>
+
 </main>
 
 <div id="upd" hidden style="position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:98;background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:12px 14px;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 30px #000a;display:none"><span>Hay una versión nueva de ARTyGOL.</span><button class="pri" type="button" id="updGo">Actualizar</button></div>
@@ -364,7 +388,7 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
 </dialog>
 <dialog id="share" aria-labelledby="shTitle" style="background:var(--bg);color:var(--ink);border:0;padding:0;width:100%;max-width:520px;max-height:100dvh;height:100dvh;margin:auto">
   <div style="display:flex;flex-direction:column;height:100%">
-  <div class="head" style="padding:10px 14px;border-bottom:1px solid var(--rule)"><button type="button" id="shClose" aria-label="Cerrar">✕</button><h3 id="shTitle" style="margin:0">Comparte tu resumen</h3><span style="width:44px"></span></div>
+  <div class="head" style="padding:10px 14px;border-bottom:1px solid var(--rule)"><button type="button" id="shClose" aria-label="Cerrar">✕</button><h3 id="shTitle" style="margin:0">Comparte tu performance</h3><span style="width:44px"></span></div>
   <div style="flex:1;overflow:auto;padding:12px 14px">
     <canvas id="shCv" width="1080" height="1920" style="width:100%;max-width:320px;display:block;margin:0 auto;border-radius:12px;background:#111" aria-label="Vista previa de la imagen"></canvas>
     <div class="bar" style="justify-content:center"><label class="chip" style="cursor:pointer;padding:10px 14px">📷 Tu foto<input type="file" id="shFoto" accept="image/*" hidden></label><button type="button" id="shNoFoto">Sin foto</button></div>
@@ -386,7 +410,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(n,d=0)=>Number(n).toLocaleString('es',{minimumFractionDigits:d,maximumFractionDigits:d});
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const I={dist:'M5 19h.01M19 5h.01M7 18c7 0 3-12 10-12',speed:'M4 17a8 8 0 1 1 16 0M12 17l4-5',bolt:'M13 3L5 14h6l-1 7 8-11h-6z',acc:'M4 18l6-6 4 4 6-8M15 8h5v5',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2',pace:'M3 12h4l3-7 4 14 3-7h4',load:'M4 16a8 8 0 0 1 16 0M12 16l3-4M12 5v2M5 9l1.5 1M19 9l-1.5 1',run:'M14 4h.01M9 20l3-6 3 2 1 4M6 12l4-4 4 1 2 3h3',
+const I={phone:'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M11 18h2',pod:'M7 7h10v10H7zM12 3v4M9.5 10.5a3.5 3.5 0 0 1 5 0M10.8 12.3a1.6 1.6 0 0 1 2.4 0',file:'M7 3h7l4 4v14H7zM14 3v4h4M12 11v6M9.5 14.5 12 17l2.5-2.5',info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 11v6M12 7.5h.01',dist:'M5 19h.01M19 5h.01M7 18c7 0 3-12 10-12',speed:'M4 17a8 8 0 1 1 16 0M12 17l4-5',bolt:'M13 3L5 14h6l-1 7 8-11h-6z',acc:'M4 18l6-6 4 4 6-8M15 8h5v5',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2',pace:'M3 12h4l3-7 4 14 3-7h4',load:'M4 16a8 8 0 0 1 16 0M12 16l3-4M12 5v2M5 9l1.5 1M19 9l-1.5 1',run:'M14 4h.01M9 20l3-6 3 2 1 4M6 12l4-4 4 1 2 3h3',
  dash:'M3 11l9-7 9 7M5 9.5V20h14V9.5',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',rank:'M6 20V11M12 20V4M18 20v-6',user:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 8 0 0 1 16 0',ball:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z',swap:'M4 8h14l-3-3M20 16H6l3 3',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',gear:'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'};
 const ic=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+I[k]+'"/></svg>';
 const MARK={"net": "M26.5 43.9Q83.5 25.9 138.5 25.5M29.0 52.8Q80.0 37.4 127.0 37.0M31.5 61.6Q76.5 48.8 115.5 48.5M34.0 70.5Q73.0 60.2 104.0 60.0M36.5 79.4Q69.5 71.7 92.5 71.5M39.0 88.2Q66.0 83.1 81.0 83.0M41.5 97.1Q62.5 94.6 69.5 94.5M36.6 29.8Q42.5 71.2 36.4 100.6M49.2 24.9Q50.0 69.1 38.8 101.2M61.8 20.6Q57.5 67.2 41.2 101.8M74.4 17.1Q65.0 65.7 43.6 102.4M87.0 14.5Q72.5 64.8 46.0 103.0M99.6 12.9Q80.0 64.2 48.4 103.6M112.2 12.2Q87.5 64.2 50.8 104.2M124.8 12.3Q95.0 64.6 53.2 104.8M137.4 13.0Q102.5 65.2 55.6 105.4", "clip": "M22 34Q84 14 150 14C132 56 98 92 50 110C34 90 26 64 22 34Z", "lip": "M6 29Q80 6 158 7Q153 12 150 15Q84 16 24 35C26 64 34 90 46 113C18 92 4 62 6 29Z", "sw": "M18 133C92 128 152 84 166 2C150 56 106 104 18 133Z"};
@@ -631,7 +655,7 @@ function drawSpeed(){
 }
 function dashboard(){
   const S=sess(),P=S.players,p=P[sel],avgS=P.reduce((a,q)=>a+q.sprints.length,0)/P.length,dS=Math.round(p.sprints.length-avgS);
-  $('#dTitle').textContent='Dashboard · '+S.name;{const k=cs+'|'+S.name+'|'+sel;if($('#pdfCard').dataset.k!=k){$('#pdfCard').dataset.k=k;$('#pdfOut').hidden=true;$('#pdfMsg').textContent=''}$('#pdfOne').hidden=P.length<2;$('#pdfAll').textContent=P.length>1?'PDF de todo el equipo':'Exportar informe PDF'}radar(S,p);$('#dChip').textContent=S.imported?meas(p):'Datos de ejemplo';
+  $('#dTitle').textContent='Dashboard · '+S.name;{const k=cs+'|'+S.name+'|'+sel;if($('#pdfCard').dataset.k!=k){$('#pdfCard').dataset.k=k;$('#pdfOut').hidden=true;$('#pdfMsg').textContent=''}$('#pdfOne').hidden=P.length<2;$('#pdfAll').textContent=P.length>1?'PDF de todo el equipo':'Exportar informe PDF';$('#exNote').hidden=!!S.imported;$('#pick').hidden=P.length<2||!has('equipo')}radar(S,p);$('#dChip').textContent=S.imported?meas(p):'Datos de ejemplo';
   $('#pick').innerHTML=P.map((q,i)=>'<option value="'+i+'"'+(i==sel?' selected':'')+'>'+(q.num?q.num+' · ':'')+esc(q.name)+'</option>').join('');
   const EV=S.events||[],ng=EV.filter(e=>e.type=='gol'&&e.p==p.name).length,na=EV.filter(e=>e.type=='gol'&&e.a==p.name).length;
   $('#pinfo').textContent=p.pos+' · jugó '+mmss(p.dur)+' min'+(ng?' · '+ng+' gol'+(ng>1?'es':''):'')+(na?' · '+na+' asistencia'+(na>1?'s':''):'');
@@ -645,7 +669,7 @@ function dashboard(){
   $('#sprints').innerHTML=est(p)?'<tbody><tr><td>🔒 Los sprints necesitan el pod ARTyGOL: con 1 lectura por segundo o menos, un sprint de 3 s son solo 2 o 3 puntos.</td></tr></tbody>':p.sprints.length?'<thead><tr><th>Minuto</th><th>Duración</th><th>Distancia</th><th>Vel. máx</th></tr></thead><tbody>'+p.sprints.map(s=>'<tr><td>'+mmss(p.raw.t[s.i0])+'</td><td>'+fmt(p.raw.t[s.i1]-p.raw.t[s.i0],1)+' s</td><td>'+fmt(s.d)+' m</td><td>'+fmt(s.vm*3.6,1)+' km/h</td></tr>').join('')+'</tbody>':'<tbody><tr><td>Sin sprints sobre '+fmt(p.spr,1)+' km/h en esta sesión.</td></tr></tbody>';
   const mx=S.dur;['#w0','#w1'].forEach(id=>$(id).max=mx);if($('#w1').dataset.k!=cs+'-'+sel){$('#w0').value=0;$('#w1').value=mx;$('#w1').dataset.k=cs+'-'+sel;rpReset();$('#rpT').max=Math.ceil(p.raw.t[p.raw.t.length-1])}
 
-  $('#celNote').innerHTML=est(p)?celNote(p):'';
+  $('#celNote').innerHTML=est(p)?'<p class="note" style="margin:-4px 0 10px">Medición estimada con el GPS del celular. <a href="#info" style="color:var(--acc)">¿Qué mide cada dato?</a></p>':'';
   drawPitch();drawSpeed();feedback();
 }
 
@@ -716,44 +740,49 @@ $('#meForm').addEventListener('submit',e=>{e.preventDefault();const old=cfg.me&&
 function inicio(){const solo=!has('equipo'),me=cfg.me||{};meUI();
   // equipo (planes Equipo y Pro DT)
   $('#hoTeam').innerHTML=solo?'':'<div class="card"><div class="head"><div style="display:flex;gap:12px;align-items:center">'+(cfg.logo?'<img src="'+esc(cfg.logo)+'" alt="Escudo de '+esc(cfg.team)+'" style="width:56px;height:56px;object-fit:contain">':'')+'<div><h3 style="margin:0">'+esc(cfg.team)+'</h3><small class="note">'+esc([cfg.sub,cfg.dt?'DT '+cfg.dt:''].filter(Boolean).join(' · '))+'</small></div></div><a class="chip" href="#ranking" style="text-decoration:none">Ver ranking</a></div></div>';
-  // último partido: el tuyo (o el del equipo)
-  const mine=S=>S.players&&S.players.find(q=>q.me||me.nombre&&q.name==me.nombre),idx=SESS.findIndex(S=>S.imported&&(solo?mine(S):S.players)),S=idx>=0?SESS[idx]:null;
-  if(!S){$('#hoLast').innerHTML='<div class="card"><h3>Tu primer partido</h3><p class="note">Carga el archivo de tu GPS (o descarga el pod) y aquí verás tu rendimiento.</p><div class="bar"><a class="chip" href="#sesiones" style="text-decoration:none;padding:10px 16px">Cargar partido</a><a class="chip" href="#dashboard" style="text-decoration:none;padding:10px 16px">Ver datos de ejemplo</a></div></div>'}
-  else{const p=mine(S)||S.players.reduce((a,b)=>b.dist>a.dist?b:a),k=kcalOf(p),m=pitchSVG(p,-1,1e9,'heat',2);
-    $('#hoLast').innerHTML='<div class="card"><div class="head"><h3 style="margin:0">'+(S.type=='entrenamiento'?'Último entrenamiento':S.type=='amistoso'?'Último amistoso':'Último partido')+'</h3><span class="chip">'+esc(S.date)+'</span></div><p class="note" style="margin:4px 0 8px">'+esc(S.name)+(S.score?' · '+S.score[0]+' – '+S.score[1]:'')+' · '+esc((MODS[S.mod]||MODS.F11).name)+(solo?'':' · '+esc(p.name))+'</p>'+
-      '<div class="last"><div class="hero-k">'+[['Distancia',fmt(p.dist/1000,2)+' km'],['Velocidad máx',fmt(p.vmax*3.6,1)+' km/h'],['Sprints',p.sprints.length],k!=null?['Calorías',fmt(k)+' kcal']:['Carga',p.load+' UA']].map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div>'+
-      '<svg class="pitch" viewBox="'+m.vb+'" role="img" aria-label="Mapa de calor del último partido">'+m.g+'</svg></div>'+
-      '<div class="bar"><button class="pri" type="button" data-open="'+idx+'">Ver análisis completo</button><button type="button" data-pdfo="'+idx+'">Informe PDF</button><button type="button" data-sho="'+idx+'">Compartir</button></div></div>'}
-  // evolución resumida
-  const hist=SESS.filter(x=>x.players&&(solo?mine(x):x.imported)).map(x=>({s:x,p:solo?mine(x):x.players.reduce((a,b)=>b.dist>a.dist?b:a)}));
-  if(hist.length>1){const b=f=>hist.reduce((a,c)=>f(c.p)>f(a.p)?c:a),bd=b(q=>q.dist),bv=b(q=>q.vmax),bs=b(q=>q.sprints.length),mx=Math.max(...hist.map(h=>h.p.dist));
-    $('#hoEvo').innerHTML='<div class="card"><div class="head"><h3 style="margin:0">'+(solo?'Tu evolución':'Evolución')+'</h3><a class="chip" href="#jugador" style="text-decoration:none">Ver todo</a></div>'+
-      '<div class="hero-k">'+[['Mejor distancia',fmt(bd.p.dist/1000,2)+' km'],['Récord de velocidad',fmt(bv.p.vmax*3.6,1)+' km/h'],['Más sprints',bs.p.sprints.length]].map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div>'+
-      '<div class="rows">'+hist.slice(0,5).map(h=>'<div class="row"><span>'+esc(h.s.date)+'</span><div class="track"><span style="width:'+(h.p.dist/mx*100)+'%;background:var(--acc)"></span></div><span class="v">'+fmt(h.p.dist/1000,2)+' km</span></div>').join('')+'</div></div>'}
-  else $('#hoEvo').innerHTML=solo?'':'<div class="card"><div class="head"><h3 style="margin:0">Cada jugador</h3><a class="chip" href="#jugador" style="text-decoration:none">Ver evolución</a></div></div>';
+  // partido destacado: el mejor de todas tus sesiones (Puntaje si hay datos del pod; si no, distancia)
+  const mine=S=>S.players&&S.players.find(q=>q.me||me.nombre&&q.name==me.nombre)||(solo&&S.players&&S.players.length==1?S.players[0]:null);
+  const cand=SESS.map((S,i)=>({S,i,p:S.imported?(mine(S)||(!solo&&S.players?S.players.reduce((a,b)=>b.dist>a.dist?b:a):null)):null})).filter(x=>x.p);
+  const val=x=>est(x.p)?x.p.dist/1000:100+score(x.p).reduce((a,b)=>a+b,0)/5;
+  if(!cand.length)$('#hoBest').innerHTML='<div class="card"><h3>Tu partido destacado</h3><div class="ghost"><b>Aquí aparecerá tu mejor partido</b>Graba o carga tu primer partido y ARTyGOL guardará aquí el mejor, listo para compartir.</div></div>';
+  else{const x=cand.reduce((a,c)=>val(c)>val(a)?c:a),S=x.S,p=x.p,m=pitchSVG(p,-1,1e9,'heat',2),ce=est(p),sc=ce?null:Math.round(score(p).reduce((a,b)=>a+b,0)/5);
+    const head=S.rival?(ownTeam(S)?ownTeam(S)+' vs ':'vs ')+S.rival+(S.score?'  '+S.score[0]+' – '+S.score[1]:''):S.name;
+    $('#hoBest').innerHTML='<div class="card"><div class="head"><h3 style="margin:0">Tu partido destacado</h3><span class="chip">'+esc(S.date)+'</span></div>'+
+      '<div class="best" style="margin-top:10px"><div><small class="note">'+esc((TYPES[S.type]||'Partido').toUpperCase())+' · '+esc(meas(p))+'</small><h4>'+esc(head)+'</h4>'+
+      '<div class="hero-k">'+[['Distancia',fmt(p.dist/1000,2)+' km'],['Vel. máx',fmt(p.vmax*3.6,1)+' km/h']].concat(ce?[['Tiempo',mmss(p.dur)]]:[['Sprints',p.sprints.length],['Puntaje',sc+'/100']]).map(k=>'<div><small>'+k[0]+'</small><b>'+k[1]+'</b></div>').join('')+'</div></div>'+
+      '<svg class="pitch" viewBox="'+m.vb+'" role="img" aria-label="Mapa de calor del partido destacado">'+m.g+'</svg></div>'+
+      '<div class="bar"><button class="pri" type="button" data-sho="'+x.i+'">Compartir</button><button type="button" data-open="'+x.i+'">Ver partido</button><button type="button" data-pdfo="'+x.i+'">Informe PDF</button></div></div>'}
   // plan
   const cur=TIERS.find(x=>x[0]==(cfg.tier||'basico'));$('#hoPlanChip').textContent=cur[1].split(' · ')[0];
-  $('#hoPlanNote').textContent=TRIAL?'Versión de prueba: puedes cambiar de plan con un clic para ver qué incluye cada uno.':'Toca otro plan para ver cuánto cuesta mejorar.';
   $('#hoPlans').innerHTML=TIERS.map((t,i)=>'<button type="button" data-t="'+t[0]+'" aria-pressed="'+(t[0]==cur[0])+'">'+(i+1)+' · '+esc(t[1].split(' · ')[0])+'</button>').join('');
-  $('#hoPlanMsg').textContent=cur[3].join(' · ')+'.'}
+  $('#hoPlanMsg').textContent=cur[3].join(' · ')+'.';
+  document.querySelectorAll('#hoLoad [data-ic]').forEach(e=>{if(!e.innerHTML)e.innerHTML=ic(e.dataset.ic)})}
+// Al tocar un plan superior: aviso con el precio y opción de cambiarse (en la prueba es gratis)
+function upOffer(t){const n=TIERS.find(x=>x[0]==t),pr=PRICE[t];if(!pr){choosePlan(t,$('#hoPlanMsg'));$('#hoUp').innerHTML='';return}
+  $('#hoUp').innerHTML='<div class="upc"><b>Cámbiate al plan '+esc(n[1])+' por $'+pr.toLocaleString('es-CL')+' al mes</b><p class="note" style="margin:6px 0">'+esc(n[3].join(' · '))+'.</p><div class="bar" style="margin:0"><button class="pri" type="button" data-upok="'+t+'">'+(TRIAL?'Probar gratis ahora':'Cambiarme')+'</button><button type="button" data-upno>Ahora no</button></div></div>'}
 $('#v-inicio').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-pdfo]'),sh=e.target.closest('[data-sho]'),t=e.target.closest('#hoPlans [data-t]');
   if(o){cs=+o.dataset.open;const S=SESS[cs],i=S.players.findIndex(q=>q.me||cfg.me&&q.name==cfg.me.nombre);sel=i>=0?i:0;location.hash='dashboard';render();scrollTo(0,0)}
   if(d){cs=+d.dataset.pdfo;const S=SESS[cs],i=S.players.findIndex(q=>q.me||cfg.me&&q.name==cfg.me.nombre);sel=i>=0?i:0;location.hash='dashboard';render();exportPDF(S.players.length==1||i<0);$('#pdfCard').scrollIntoView()}
   if(sh){cs=+sh.dataset.sho;const S=SESS[cs],i=S.players.findIndex(q=>q.me||cfg.me&&q.name==cfg.me.nombre);sel=i>=0?i:0;location.hash='dashboard';render();shOpen()}
-  if(t)choosePlan(t.dataset.t,$('#hoPlanMsg'))});
+  if(t){if(t.dataset.t==(cfg.tier||'basico'))return;upOffer(t.dataset.t)}
+  const ok=e.target.closest('[data-upok]');if(ok){$('#hoUp').innerHTML='';choosePlan(ok.dataset.upok,$('#hoPlanMsg'))}
+  if(e.target.closest('[data-upno]'))$('#hoUp').innerHTML='';
+  const go=e.target.closest('[data-go]');if(go){e.preventDefault();location.hash='sesiones';setTimeout(()=>{const c=$('#'+go.dataset.go);if(c){c.scrollIntoView({behavior:'smooth',block:'start'});c.style.boxShadow='0 0 0 2px var(--acc)';setTimeout(()=>c.style.boxShadow='',2500)}},80)}});
 
 /* ---------- ventana de inicio: jugador individual, equipo o cuerpo técnico ---------- */
 // menú corto: Jugador (evolución) se abre desde Inicio; En vivo y Ranking solo con equipo
-function navUI(){const solo=!has('equipo'),V=VIEWS.filter(v=>v[0]!='jugador'&&!(solo&&(v[0]=='envivo'||v[0]=='ranking')));
+function navUI(){const solo=!has('equipo'),V=VIEWS.filter(v=>v[0]!='jugador'&&v[0]!='info'&&!(solo&&(v[0]=='envivo'||v[0]=='ranking')));
   $('#nav').innerHTML=V.map(v=>'<a href="#'+v[0]+'">'+ic(v[2])+v[1]+'</a>').join('');render()}
 $('#welcome').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;cfg.tier=b.dataset.w;cfg.welcomed=1;save();$('#welcome').close();brand();gate();
   location.hash='inicio';navUI();if(cfg.tier=='basico'&&(!cfg.me||!cfg.me.nombre))meForm(true)});
 $('#welcome').addEventListener('cancel',e=>e.preventDefault());
 
 function sesiones(){const q=($('#sessQ').value||'').trim().toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,''),norm=t=>String(t||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');
-  const L=SESS.map((s,i)=>({s,i})).filter(({s})=>!q||norm(s.name+' '+(s.rival||'')+' '+(TYPES[s.type]||'')+' '+s.date+' '+(MODS[s.mod]?MODS[s.mod].name:'')).includes(q));
+  const all=SESS.map((s,i)=>({s,i})).filter(({s})=>s.imported).filter(({s})=>!q||norm(s.name+' '+(s.rival||'')+' '+(TYPES[s.type]||'')+' '+s.date+' '+(MODS[s.mod]?MODS[s.mod].name:'')).includes(q));
+  const L=q||sessAll?all:all.slice(0,3);$('#sessAll').hidden=!!q||all.length<=3;$('#sessAll').textContent=sessAll?'Ver menos':'Ver todas ('+all.length+')';$('#lgCard').hidden=!has('equipo');
   $('#sessList').innerHTML=L.length?L.map(({s,i})=>'<div class="si"><button data-s="'+i+'"'+(i==cs?' aria-current="true"':'')+'><small>'+esc(s.date)+' · '+(TYPES[s.type]||(s.match||s.rival?'Partido':'Entrenamiento'))+(s.imported?'':' · ejemplo')+(s.mod&&s.mod!='F11'&&MODS[s.mod]?' · '+esc(MODS[s.mod].name):'')+'</small><b>'+esc(s.name)+'</b><small>'+s.dur+' min · '+(s.players?s.players.length:ROSTER.length)+' jugadores'+(s.players?' · '+fmt(s.players.reduce((a,p)=>a+p.dist,0)/1000,1)+' km en total':'')+'</small></button>'+
-    (s.imported?'<div class="sa"><button type="button" data-ren="'+i+'">Editar</button><button type="button" data-del="'+i+'">Borrar</button></div>':'')+'</div>').join(''):'<p class="note">No hay sesiones que coincidan con “'+esc(q)+'”.</p>'}
+    (s.imported?'<div class="sa"><button type="button" data-ren="'+i+'">Editar</button><button type="button" data-del="'+i+'">Borrar</button></div>':'')+'</div>').join(''):q?'<p class="note">No hay sesiones que coincidan con “'+esc(q)+'”.</p>':'<div class="ghost"><b>Aún no tienes partidos</b>Graba con tu celular, descarga el pod o sube un archivo más abajo.</div>'}
+let sessAll=false;$('#sessAll').addEventListener('click',()=>{sessAll=!sessAll;sesiones()});
 $('#sessQ').addEventListener('input',sesiones);
 
 /* ---------- sesiones guardadas en el celular (IndexedDB: aguanta varios partidos con todas las lecturas) ---------- */
@@ -816,7 +845,7 @@ function addSession(files,name,opt={}){
   const ok=[],bad=[];
   files.forEach(f=>{try{const s=trimRaw(f.bin?decodeSession(f.bin):/^\s*</.test(f.txt)?parseXMLTrack(f.txt):parseCSV(f.txt),opt.from,opt.to);ok.push(analyze(Object.assign(s,{name:f.name,pos:'Jugador',num:0})))}catch(e){bad.push(f.name+': '+e.message)}});
   if(!ok.length){$('#impMsg').textContent='No se pudo leer. '+bad.join(' ');return}
-  if(ok.length==1&&(opt.who=='me'||!has('equipo')&&!opt.who))Object.assign(ok[0],meAsPlayer());
+  if(ok.length==1&&(opt.who=='me'||!has('equipo')&&!opt.who)){Object.assign(ok[0],meAsPlayer());if(opt.pname)ok[0].name=opt.pname}
   else if(ok.length==1&&opt.who){const R=liveRoster(),w=R.find(r=>r[0]+'|'+r[1]==opt.who);if(w)Object.assign(ok[0],{name:w[1],num:+w[0]||0,pos:w[2]||'Jugador'})}
   else{const R=liveRoster();ok.forEach(p=>{const w=R.find(r=>p.name.toLowerCase().includes(r[1].toLowerCase()));if(w)Object.assign(p,{name:w[1],num:+w[0]||0,pos:w[2]||'Jugador'})})}
   const fx=opt.type!='entrenamiento'&&opt.fx&&LG.fx.find(f=>f.id==opt.fx),rv=opt.rival||(fx?fx.rival:'');if(!name||name=='Sesión importada')name=opt.type=='entrenamiento'?'Entrenamiento'+(opt.focus?' · '+opt.focus.toLowerCase():''):rv?'vs '+rv:TYPES[opt.type||'partido'];
@@ -828,11 +857,11 @@ $('#imp').addEventListener('submit',e=>{e.preventDefault();const f=[...$('#impFi
   else if($('#impText').value.trim())addSession([{txt:$('#impText').value,name:'Jugador 1'}],nm,impOpt());else $('#impMsg').textContent='Elige un archivo o pega el contenido.'});
 const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,3500)};
 const TYPES={partido:'Partido',amistoso:'Amistoso',entrenamiento:'Entrenamiento'};let impType='partido';
-function impTypeUI(){const tr=impType=='entrenamiento';$('#impType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==impType));$('#impMatch').hidden=tr;$('#impFxL').hidden=impType!='partido';$('#impFocusL').hidden=!tr;$('#impName').placeholder=tr?'Ej.: Entrenamiento jueves':'Ej.: vs '+(LG.teams[0]||'Torino')}
+function impTypeUI(){const tr=impType=='entrenamiento';$('#impType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==impType));$('#impMatch').hidden=tr;$('#impFxL').hidden=impType!='partido'||!has('equipo');$('#impFocusL').hidden=!tr;$('#impName').placeholder=tr?'Ej.: Entrenamiento jueves':'Ej.: vs '+(LG.teams[0]||'Torino')}
 $('#impType').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){impType=b.dataset.k;impTypeUI()}});
-const impOpt=()=>({type:impType,rival:impType=='entrenamiento'?'':$('#impRival').value.trim(),gf:$('#impGF').value,ga:$('#impGA').value,focus:impType=='entrenamiento'?$('#impFocus').value:'',from:+$('#impFrom').value||0,to:+$('#impTo').value||0,fx:$('#impFx').value,mod:$('#impMod').value,size:{L:+$('#impL').value,W:+$('#impW').value},who:$('#impWho').value});
+const impOpt=()=>({type:impType,rival:impType=='entrenamiento'?'':$('#impRival').value.trim(),gf:$('#impGF').value,ga:$('#impGA').value,focus:impType=='entrenamiento'?$('#impFocus').value:'',from:+$('#impFrom').value||0,to:+$('#impTo').value||0,fx:$('#impFx').value,mod:$('#impMod').value,size:{L:+$('#impL').value,W:+$('#impW').value},who:$('#impWho').value,pname:has('equipo')?'':$('#impPn').value.trim()});
 function impUI(){$('#impFx').innerHTML='<option value="">(ninguno)</option>'+LG.fx.filter(f=>f.rival).map(f=>'<option value="'+esc(f.id)+'">'+esc(fxDate(f)+' · vs '+f.rival+' ('+(f.lv=='V'?'visita':'local')+')')+'</option>').join('');const m=MODS[cfg.mod]?cfg.mod:'F11';$('#impMod').value=m;$('#impL').value=MODS[m].L;$('#impW').value=MODS[m].W;
-  $('#impWhoL').hidden=!has('equipo');$('#lgList2').innerHTML=LG.teams.map(t=>'<option value="'+esc(t)+'">').join('');impTypeUI();const R=liveRoster(),cur=$('#impWho').value;$('#impWho').innerHTML='<option value="">(usar el nombre del archivo)</option>'+(cfg.me&&cfg.me.nombre?'<option value="me">Yo · '+esc(cfg.me.nombre)+'</option>':'')+R.map(r=>'<option value="'+esc(r[0]+'|'+r[1])+'">'+esc(r[0]+' · '+r[1])+'</option>').join('');if(cur)$('#impWho').value=cur}
+  impTypeUI();$('#impWhoL').hidden=!has('equipo');$('#impPnL').hidden=has('equipo');if(!$('#impPn').value)$('#impPn').value=cfg.me&&cfg.me.nombre||'';$('#lgList2').innerHTML=LG.teams.map(t=>'<option value="'+esc(t)+'">').join('');impTypeUI();const R=liveRoster(),cur=$('#impWho').value;$('#impWho').innerHTML='<option value="">(usar el nombre del archivo)</option>'+(cfg.me&&cfg.me.nombre?'<option value="me">Yo · '+esc(cfg.me.nombre)+'</option>':'')+R.map(r=>'<option value="'+esc(r[0]+'|'+r[1])+'">'+esc(r[0]+' · '+r[1])+'</option>').join('');if(cur)$('#impWho').value=cur}
 $('#impMod').addEventListener('change',e=>{const m=MODS[e.target.value];$('#impL').value=m.L;$('#impW').value=m.W});
 $('#sample').addEventListener('click',()=>{const p=build(SESS.find(s=>!s.imported)).players[6],r=p.raw;let o='t_ms,lat,lon,speed_kmh,sats,hdop\n';for(let i=0;i<3000;i++)o+=Math.round(r.t[i]*1000)+','+r.lat[i].toFixed(7)+','+r.lon[i].toFixed(7)+','+(r.spd[i]*3.6).toFixed(2)+',14,0.8\n';
   const fb=()=>{$('#impText').value=o;$('#impMsg').textContent='Dejé 5 minutos de ejemplo en el cuadro. Pulsa Analizar sesión.'};
@@ -846,7 +875,7 @@ const MEAS=['Medición estimada','Medición GPS ARTyGOL','Medición GPS de alta 
 function celQ(p){const t=p.raw.t;let g=0,mx=0;for(let i=1;i<t.length;i++){const d=t[i]-t[i-1];if(d>5)g++;if(d>mx)mx=d}return{g,mx,every:1/(p.hz||1)}}
 function celNote(p){const q=celQ(p);return'<div class="card celn"><div class="head"><h3 style="margin:0">Medición estimada</h3><span class="chip">GPS del celular</span></div>'+
   '<p class="note">Tu celular grabó <b>1 lectura cada '+fmt(q.every,1)+' s</b>'+(q.g?' y tuvo <b>'+q.g+' corte'+(q.g>1?'s':'')+'</b> de más de 5 s (el más largo, '+mmss(q.mx)+')':' y no tuvo cortes largos')+'. El pod ARTyGOL graba <b>10 lecturas por segundo</b>, sin cortes.</p>'+
-  '<p class="note">Con el celular ves tu distancia, velocidad máxima y mapa de calor con la precisión del GPS del teléfono (unos 5 m). Los sprints, arranques, frenadas, zonas y el Puntaje 0–100 necesitan el pod. <a href="#ajustes" data-cmp style="color:var(--acc)">Ver qué cambia con el pod</a></p></div>'}
+  '<p class="note">Con el celular ves tu distancia, velocidad máxima y mapa de calor con la precisión del GPS del teléfono (unos 5 m). Los sprints, arranques, frenadas, zonas y el Puntaje 0–100 necesitan el pod. <a href="#info" style="color:var(--acc)">Ver qué cambia con el pod</a></p></div>'}
 function radarCel(){const R=105,pt=(k,v)=>[Math.cos(-Math.PI/2+k*2*Math.PI/5)*R*v/100,Math.sin(-Math.PI/2+k*2*Math.PI/5)*R*v/100];
   $('#radar').innerHTML=[50,100].map(v=>'<polygon points="'+[0,1,2,3,4].map(k=>pt(k,v).map(n=>n.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="var(--rule)" stroke-dasharray="4 4"/>').join('')+
     '<text x="0" y="-6" text-anchor="middle" font-size="40">🔒</text><text x="0" y="30" text-anchor="middle">Puntaje 0–100</text><text x="0" y="50" text-anchor="middle" fill="var(--mut)" font-size="13">disponible con el pod ARTyGOL</text>';
@@ -870,7 +899,7 @@ function recPos(g){if(!REC_||!REC_.on)return;const c=g.coords,t=g.timestamp||Dat
   P.push([t,+c.latitude.toFixed(7),+c.longitude.toFixed(7),c.speed!=null&&c.speed>=0?+c.speed.toFixed(2):null,Math.round(c.accuracy)]);
   if(P.length%10==0)recSave();recUI()}
 function recStart(){if(!('geolocation'in navigator)){$('#recMsg').textContent='Este navegador no permite usar el GPS.';return}
-  if(!REC_)REC_={name:$('#recName').value.trim()||'Partido amistoso',t0:Date.now(),pts:[],gaps:0,acc:null};REC_.on=true;REC_.lk=null;
+  if(!REC_)REC_={name:$('#recName').value.trim(),t0:Date.now(),pts:[],gaps:0,acc:null};REC_.on=true;REC_.lk=null;
   $('#recMsg').textContent='Buscando señal… Espera a que la señal diga Buena antes de que empiece el partido.';
   REC_.w=navigator.geolocation.watchPosition(recPos,e=>{$('#recMsg').textContent=e.code==1?'Sin permiso para usar la ubicación. Actívalo en los ajustes del navegador y vuelve a intentar.':'El GPS no responde todavía ('+e.message+'). Sigue intentando…';if(e.code==1)recStop()},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
   recLock();if(!('wakeLock'in navigator))$('#recMsg').textContent+=' Este navegador no puede mantener la pantalla encendida: desactiva el bloqueo automático mientras grabas.';
@@ -880,8 +909,8 @@ function recGPX(){const P=REC_.pts,sp=P.every(x=>x[3]!=null);return'<?xml versio
 $('#recGo').addEventListener('click',recStart);$('#recType').addEventListener('change',e=>{$('#recMatch').hidden=e.target.value=='entrenamiento'});
 $('#recEnd').addEventListener('click',()=>{if(!REC_)return;if(REC_.on&&!confirm('¿Terminar la grabación y analizar el partido?'))return;recStop();
   if(REC_.pts.length<50){$('#recMsg').textContent='Hay muy pocas lecturas ('+REC_.pts.length+') para analizar. Sigue grabando o descarta.';return}
-  const nm=REC_.name;addSession([{txt:recGPX(),name:(cfg.me&&cfg.me.nombre)||'Jugador 1'}],nm,Object.assign(impOpt(),{type:$('#recType').value,rival:$('#recType').value=='entrenamiento'?'':$('#recRival').value.trim(),gf:$('#recGF').value,ga:$('#recGA').value,focus:'',from:0,to:0,fx:'',who:cfg.me&&cfg.me.nombre?'me':''}));
-  if(SESS[0]&&SESS[0].name==nm){REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent='';setTimeout(()=>{if($('#shOpen'))shOpen()},700)}else $('#recMsg').textContent=$('#impMsg').textContent});
+  const nm=REC_.name,before=SESS[0];addSession([{txt:recGPX(),name:(cfg.me&&cfg.me.nombre)||'Jugador 1'}],nm,Object.assign(impOpt(),{type:$('#recType').value,rival:$('#recType').value=='entrenamiento'?'':$('#recRival').value.trim(),gf:$('#recGF').value,ga:$('#recGA').value,focus:'',from:0,to:0,fx:'',who:cfg.me&&cfg.me.nombre?'me':''}));
+  if(SESS[0]&&SESS[0]!==before){REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent='';setTimeout(()=>{if($('#shOpen'))shOpen()},700)}else $('#recMsg').textContent=$('#impMsg').textContent});
 $('#recDrop').addEventListener('click',()=>{if(!confirm('¿Descartar esta grabación? No se puede deshacer.'))return;recStop();REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent=''});
 $('#recDark').addEventListener('click',()=>{$('#recBlack').hidden=false});
 {let tm=null;const bl=$('#recBlack'),up=()=>{clearTimeout(tm)};bl.addEventListener('pointerdown',()=>{tm=setTimeout(()=>{bl.hidden=true},2000)});['pointerup','pointercancel','pointerleave'].forEach(k=>bl.addEventListener(k,up));bl.addEventListener('contextmenu',e=>e.preventDefault())}
@@ -889,6 +918,21 @@ document.addEventListener('visibilitychange',()=>{if(!REC_||!REC_.on)return;if(d
 try{const o=JSON.parse(localStorage.getItem(RK_)||'null');if(o&&o.pts&&o.pts.length){REC_=Object.assign(o,{on:false,w:null,lk:null});$('#recMsg').textContent='Hay una grabación sin terminar ('+fmt(o.pts.length)+' lecturas). Puedes seguir grabando, analizarla o descartarla.'}}catch(e){}
 recUI();
 
+
+/* ---------- información del dispositivo ---------- */
+const MT=[['dist','Distancia','Cuántos metros recorriste en el partido.',1],['speed','Velocidad máxima','Tu punta más alta, en km/h.',1],['heat','Mapa de calor','Dónde estuviste más tiempo en la cancha.',1],['bolt','Sprints','Cada vez que corriste a fondo: cuántos, cuánto y a qué velocidad.',0],['acc','Arranques y frenadas','Tus cambios de ritmo, medidos con el sensor de movimiento.',0],['load','Carga y zonas','Cuánto te exigió el partido y cuánto tiempo pasaste en cada velocidad.',0],['star','Puntaje 0–100','Tu partido comparado con una referencia de fútbol amateur.',0]];
+function infoV(){$('#mtList').innerHTML=MT.map(m=>'<div>'+ic(m[0]=='heat'?'dist':m[0])+'<b>'+m[1]+'</b><small>'+m[2]+'</small><em class="'+(m[3]?'c':'p')+'">'+(m[3]?'Celular: medición estimada · Pod: medición GPS ARTyGOL':'Solo con el pod ARTyGOL')+'</em></div>').join('');
+  const S=SESS.find(x=>x.imported&&x.players&&x.players.some(est)),p=S&&S.players.find(est);$('#infoLast').innerHTML=p?celNote(p):''}
+$('#infoBack').addEventListener('click',()=>{if(history.length>1)history.back();else location.hash='ajustes'});
+/* ---------- Volver: cada sección desplegable trae su botón para cerrarla ---------- */
+function closers(){document.querySelectorAll('details').forEach(d=>{if(d.querySelector(':scope>.closeD'))return;const b=document.createElement('button');b.type='button';b.className='closeD';b.textContent='▲ Volver';b.addEventListener('click',()=>{d.open=false;const sm=d.querySelector('summary');(sm||d).scrollIntoView({block:'nearest',behavior:'smooth'})});d.appendChild(b)})}
+closers();
+/* ---------- zona de riesgo: borrar todo ---------- */
+$('#wipe').addEventListener('click',async()=>{if(!confirm('¿Realmente quieres resetear la app?'))return;if(!confirm('Perderás toda tu información guardada: perfil, foto, partidos y ajustes. No se puede deshacer. ¿Borrar todo?'))return;
+  try{Object.keys(localStorage).filter(k=>k.startsWith('artygol')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  try{const db=DB.p&&await DB.p;if(db)db.close()}catch(e){}
+  await new Promise(r=>{try{const q=indexedDB.deleteDatabase('artygol');q.onsuccess=q.onerror=q.onblocked=()=>r()}catch(e){r()}});
+  location.hash='';location.reload()});
 /* ---------- protocolo pod <-> app (v1, ver PROTOCOLO_BLE.md) ---------- */
 const UUID={svc:'a7c0f000-6d1e-4c2b-9b4a-2f1e7a0c5d01',info:'a7c0f001-6d1e-4c2b-9b4a-2f1e7a0c5d01',ctrl:'a7c0f002-6d1e-4c2b-9b4a-2f1e7a0c5d01',data:'a7c0f003-6d1e-4c2b-9b4a-2f1e7a0c5d01'};
 const REC=20,HDR=16,ENDM=0xFFFFFFFF,sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1300,7 +1344,6 @@ function profUI(){const R=liveRoster();$('#profT').innerHTML='<thead><tr><th>Jug
   return'<tr><td style="white-space:normal">'+esc(r[0]+' · '+r[1])+'</td>'+[['edad',10,90],['peso',30,160],['altura',120,220]].map(k=>'<td><input type="number" inputmode="numeric" data-n="'+esc(r[0])+'" data-k="'+k[0]+'" min="'+k[1]+'" max="'+k[2]+'" value="'+esc(o[k[0]]||'')+'" aria-label="'+k[0]+' de '+esc(r[1])+'" style="width:76px;min-height:38px;padding:4px 8px"></td>').join('')+'<td>'+fmt(t.spr,1)+' km/h</td></tr>'}).join('')+'</tbody>'}
 $('#profT').addEventListener('change',e=>{const i=e.target.closest('input[data-n]');if(!i)return;const n=i.dataset.n,o=PROF[n]||(PROF[n]={});if(i.value)o[i.dataset.k]=+i.value;else delete o[i.dataset.k];if(!Object.keys(o).length)delete PROF[n];
   try{localStorage.setItem('artygol-perfiles',JSON.stringify(PROF))}catch(x){}recompute();profUI();$('#profMsg').textContent='Guardado. Los análisis se recalcularon con el perfil.'});
-$('#cReset').addEventListener('click',()=>{cfg={...DEF};fillCfg();applied('Valores de fábrica restaurados.')});
 function defs(){$('#defs').innerHTML=[['Distancia','Suma de la velocidad que mide el GPS por el tiempo de cada lectura. Es más precisa que unir puntos en el mapa.'],['Velocidad máxima','El valor más alto tras suavizar medio segundo, para que un salto de señal no cuente como récord.'],['Sprint','Al menos 1 segundo seguido sobre '+fmt(cfg.spr,1)+' km/h (nivel '+({pro:'profesional',amateur:'amateur',senior:'senior',custom:'personalizado'}[cfg.level]||'personalizado')+'; en amateur y senior baja con la edad de cada jugador).'],['Alta intensidad','Metros recorridos sobre '+fmt(cfg.hsr,1)+' km/h.'],['Arranques y frenadas','Cambios de velocidad de al menos '+fmt(cfg.acc2,1)+' m/s² durante medio segundo.'],['Ritmo medio','Minutos por kilómetro recorrido.'],['Carga estimada (UA)','Índice simple: distancia ÷ 25 + metros de alta intensidad ÷ 4 + 2 por cada arranque o frenada. Sirve para comparar dentro del mismo equipo; se afinará con los datos del sensor de movimiento.'],['Calorías','Estimación con el peso del perfil: unas 1,05 kcal por kilo y kilómetro, más un extra por cada arranque y frenada.'],['Mapa de calor','Tiempo pasado en cada cuadro de 2 × 2 metros de la cancha.']].map(r=>'<tr><td style="vertical-align:top">'+r[0]+'</td><td style="text-align:left;white-space:normal">'+esc(r[1])+'</td></tr>').join('')}
 
 /* ---------- informe en PDF (sin internet ni librerías: cada página se dibuja en un canvas y se arma el PDF a mano) ---------- */
@@ -1522,12 +1565,12 @@ $('#shGo').addEventListener('click',async()=>{if(!SH.blob)return;const f=new Fil
   else{$('#shDl').click();$('#shMsg').textContent='Imagen guardada. Súbela desde tu galería a Instagram o WhatsApp.'}});
 
 /* ---------- navegación ---------- */
-const VIEWS=[['inicio','Inicio','user'],['dashboard','Partido','dash'],['envivo','En vivo','ball'],['sesiones','Sesiones','list'],['ranking','Ranking','rank'],['jugador','Jugador','user'],['ajustes','Ajustes','gear']];
+const VIEWS=[['inicio','Inicio','user'],['dashboard','Partido','dash'],['envivo','En vivo','ball'],['sesiones','Sesiones','list'],['ranking','Ranking','rank'],['jugador','Jugador','user'],['ajustes','Ajustes','gear'],['info','Información','info']];
 function render(){
   const h=location.hash.slice(1),v=VIEWS.some(x=>x[0]==h)&&!(!has('equipo')&&(h=='envivo'||h=='ranking'))?h:'inicio';
   if(sel>=pl().length)sel=0;
-  VIEWS.forEach(x=>$('#v-'+x[0]).classList.toggle('on',x[0]==v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+(v=='jugador'?'inicio':v)));
-  ({inicio,dashboard,envivo:()=>{envivo();lineup()},sesiones:()=>{sesiones();liga();impUI()},ranking:()=>{ranking();summary();formation()},jugador,ajustes:()=>{defs();photosUI();profUI()}})[v]();
+  VIEWS.forEach(x=>$('#v-'+x[0]).classList.toggle('on',x[0]==v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+(v=='jugador'?'inicio':v=='info'?'ajustes':v)));
+  ({inicio,dashboard,envivo:()=>{envivo();lineup()},sesiones:()=>{sesiones();liga();impUI()},ranking:()=>{ranking();summary();formation()},jugador,ajustes:()=>{photosUI();profUI()},info:()=>{infoV();defs()}})[v]();
 }
 const openP=i=>{sel=+i;location.hash='dashboard';render();scrollTo(0,0)};
 $('#rkList').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)openP(b.dataset.p)});
@@ -1544,7 +1587,7 @@ fillCfg();brand();gate();navUI();sessLoad();
 if(!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.04-3';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.04-4';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   if(m&&m[1]!=APPV){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').')}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
 $('#updGo').addEventListener('click',async()=>{try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(e){}location.reload()});
