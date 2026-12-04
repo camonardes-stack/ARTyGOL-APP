@@ -140,6 +140,7 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
 <section class="view" id="v-dashboard">
   <div class="card head"><strong id="dTitle">Dashboard</strong><span class="chip" id="dChip">Datos de ejemplo</span></div>
   <div class="bar"><select id="pick" aria-label="Jugador"></select><span class="note" id="pinfo"></span></div>
+  <div class="card" id="shCard" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><h3 style="margin:0">Comparte tu resumen</h3><p class="note" style="margin:0">Una imagen para Instagram o WhatsApp con tu foto y tus datos del partido.</p></div><button class="pri" type="button" id="shOpen">Crear imagen</button></div>
   <div class="card" id="pdfCard"><div class="head"><h3 style="margin:0">Informe en PDF</h3><div class="bar" style="margin:0"><button class="pri" data-pdf="team" id="pdfAll">PDF de todo el equipo</button><button data-pdf="one" id="pdfOne">Solo este jugador</button></div></div>
     <p class="note">Lo mismo que ves en la app (mapa de calor, recorrido, sprints, métricas, gráfico de araña y marcador), listo para mandar por WhatsApp o imprimir. Funciona sin internet.</p>
     <div class="bar" id="pdfOut" hidden><button class="pri" id="pdfShare">Compartir PDF</button><a id="pdfDl" class="btn" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--acc);border-radius:10px;color:var(--acc);font-weight:600;text-decoration:none">Descargar PDF</a></div>
@@ -316,6 +317,18 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
 </main>
 
 <div id="toast" role="status" aria-live="polite" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--acc);color:#0a0c0a;font-weight:700;padding:12px 18px;border-radius:12px;z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:calc(100% - 28px);text-align:center"></div>
+<dialog id="share" aria-labelledby="shTitle" style="background:var(--bg);color:var(--ink);border:0;padding:0;width:100%;max-width:520px;max-height:100dvh;height:100dvh;margin:auto">
+  <div style="display:flex;flex-direction:column;height:100%">
+  <div class="head" style="padding:10px 14px;border-bottom:1px solid var(--rule)"><button type="button" id="shClose" aria-label="Cerrar">✕</button><h3 id="shTitle" style="margin:0">Comparte tu resumen</h3><span style="width:44px"></span></div>
+  <div style="flex:1;overflow:auto;padding:12px 14px">
+    <canvas id="shCv" width="1080" height="1920" style="width:100%;max-width:320px;display:block;margin:0 auto;border-radius:12px;background:#111" aria-label="Vista previa de la imagen"></canvas>
+    <div class="bar" style="justify-content:center"><label class="chip" style="cursor:pointer;padding:10px 14px">📷 Tu foto<input type="file" id="shFoto" accept="image/*" hidden></label><button type="button" id="shNoFoto">Sin foto</button></div>
+    <p class="note" style="margin:6px 0 4px">Color del texto</p><div class="seg" id="shCol"></div>
+    <p class="note" style="margin:10px 0 4px">Diseño</p><div class="seg" id="shLay"></div>
+  </div>
+  <div class="bar" style="padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--rule);margin:0"><button class="pri" type="button" id="shGo" style="flex:1;min-height:52px;font-size:18px">Compartir</button><a id="shDl" download="ARTyGOL_resumen.png" style="display:inline-flex;align-items:center;min-height:52px;padding:8px 14px;border:1px solid var(--acc);border-radius:10px;color:var(--acc);font-weight:600;text-decoration:none">Guardar imagen</a></div>
+  <p class="note" id="shMsg" role="status" style="padding:0 14px 8px;margin:0"></p></div>
+</dialog>
 <nav class="tabs" id="nav"></nav>
 <dialog id="welcome" aria-labelledby="wTitle"><h2 id="wTitle">¿Cómo vas a usar ARTyGOL?</h2><p class="note">Puedes cambiarlo cuando quieras en Ajustes. Durante la prueba, todo está disponible.</p>
   <div class="wopts"><button data-w="basico"><b>Jugador individual</b><span>Mido mis partidos y veo mi evolución. Plan Básico.</span></button>
@@ -664,7 +677,7 @@ function inicio(){const solo=!has('equipo'),me=cfg.me||{};meUI();
     $('#hoLast').innerHTML='<div class="card"><div class="head"><h3 style="margin:0">'+(S.type=='entrenamiento'?'Último entrenamiento':S.type=='amistoso'?'Último amistoso':'Último partido')+'</h3><span class="chip">'+esc(S.date)+'</span></div><p class="note" style="margin:4px 0 8px">'+esc(S.name)+(S.score?' · '+S.score[0]+' – '+S.score[1]:'')+' · '+esc((MODS[S.mod]||MODS.F11).name)+(solo?'':' · '+esc(p.name))+'</p>'+
       '<div class="last"><div class="hero-k">'+[['Distancia',fmt(p.dist/1000,2)+' km'],['Velocidad máx',fmt(p.vmax*3.6,1)+' km/h'],['Sprints',p.sprints.length],k!=null?['Calorías',fmt(k)+' kcal']:['Carga',p.load+' UA']].map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div>'+
       '<svg class="pitch" viewBox="'+m.vb+'" role="img" aria-label="Mapa de calor del último partido">'+m.g+'</svg></div>'+
-      '<div class="bar"><button class="pri" type="button" data-open="'+idx+'">Ver análisis completo</button><button type="button" data-pdfo="'+idx+'">Informe PDF</button></div></div>'}
+      '<div class="bar"><button class="pri" type="button" data-open="'+idx+'">Ver análisis completo</button><button type="button" data-pdfo="'+idx+'">Informe PDF</button><button type="button" data-sho="'+idx+'">Compartir</button></div></div>'}
   // evolución resumida
   const hist=SESS.filter(x=>x.players&&(solo?mine(x):x.imported)).map(x=>({s:x,p:solo?mine(x):x.players.reduce((a,b)=>b.dist>a.dist?b:a)}));
   if(hist.length>1){const b=f=>hist.reduce((a,c)=>f(c.p)>f(a.p)?c:a),bd=b(q=>q.dist),bv=b(q=>q.vmax),bs=b(q=>q.sprints.length),mx=Math.max(...hist.map(h=>h.p.dist));
@@ -677,9 +690,10 @@ function inicio(){const solo=!has('equipo'),me=cfg.me||{};meUI();
   $('#hoPlanNote').textContent=TRIAL?'Versión de prueba: puedes cambiar de plan con un clic para ver qué incluye cada uno.':'Toca otro plan para ver cuánto cuesta mejorar.';
   $('#hoPlans').innerHTML=TIERS.map((t,i)=>'<button type="button" data-t="'+t[0]+'" aria-pressed="'+(t[0]==cur[0])+'">'+(i+1)+' · '+esc(t[1].split(' · ')[0])+'</button>').join('');
   $('#hoPlanMsg').textContent=cur[3].join(' · ')+'.'}
-$('#v-inicio').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-pdfo]'),t=e.target.closest('#hoPlans [data-t]');
+$('#v-inicio').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-pdfo]'),sh=e.target.closest('[data-sho]'),t=e.target.closest('#hoPlans [data-t]');
   if(o){cs=+o.dataset.open;const S=SESS[cs],i=S.players.findIndex(q=>q.me||cfg.me&&q.name==cfg.me.nombre);sel=i>=0?i:0;location.hash='dashboard';render();scrollTo(0,0)}
   if(d){cs=+d.dataset.pdfo;const S=SESS[cs],i=S.players.findIndex(q=>q.me||cfg.me&&q.name==cfg.me.nombre);sel=i>=0?i:0;location.hash='dashboard';render();exportPDF(S.players.length==1||i<0);$('#pdfCard').scrollIntoView()}
+  if(sh){cs=+sh.dataset.sho;const S=SESS[cs],i=S.players.findIndex(q=>q.me||cfg.me&&q.name==cfg.me.nombre);sel=i>=0?i:0;location.hash='dashboard';render();shOpen()}
   if(t)choosePlan(t.dataset.t,$('#hoPlanMsg'))});
 
 /* ---------- ventana de inicio: jugador individual, equipo o cuerpo técnico ---------- */
@@ -752,7 +766,7 @@ function addSession(files,name,opt={}){
   else if(ok.length==1&&opt.who){const R=liveRoster(),w=R.find(r=>r[0]+'|'+r[1]==opt.who);if(w)Object.assign(ok[0],{name:w[1],num:+w[0]||0,pos:w[2]||'Jugador'})}
   else{const R=liveRoster();ok.forEach(p=>{const w=R.find(r=>p.name.toLowerCase().includes(r[1].toLowerCase()));if(w)Object.assign(p,{name:w[1],num:+w[0]||0,pos:w[2]||'Jugador'})})}
   const fx=opt.type!='entrenamiento'&&opt.fx&&LG.fx.find(f=>f.id==opt.fx),rv=opt.rival||(fx?fx.rival:'');if(!name||name=='Sesión importada')name=opt.type=='entrenamiento'?'Entrenamiento'+(opt.focus?' · '+opt.focus.toLowerCase():''):rv?'vs '+rv:TYPES[opt.type||'partido'];
-  const st0=ok.map(p=>p.start).filter(v=>v>1e9),S={name,type:opt.type||'partido',focus:opt.focus||undefined,score:opt.type!='entrenamiento'&&opt.gf!==''&&opt.ga!==''&&opt.gf!=null?[+opt.gf,+opt.ga]:undefined,rival:rv||undefined,fx:fx?fx.id:undefined,mod:opt.mod||'F11',date:(st0.length?new Date(Math.min(...st0)*1000):new Date()).toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:ok};attachLive(S);fitTeam(ok,opt.size);SESS.unshift(S);sessSave(S).then(()=>toast('✓ Sesión guardada en este celular'));
+  const st0=ok.map(p=>p.start).filter(v=>v>1e9),S={name,type:opt.type||'partido',focus:opt.focus||undefined,score:opt.type!='entrenamiento'&&opt.gf!==''&&opt.ga!==''&&opt.gf!=null?[+opt.gf,+opt.ga]:undefined,rival:rv||undefined,fx:fx?fx.id:undefined,mod:opt.mod||'F11',date:(st0.length?new Date(Math.min(...st0)*1000):new Date()).toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:ok};attachLive(S);fitTeam(ok,opt.size);SESS.unshift(S);sessSave(S).then(()=>{toast('✓ Sesión guardada en este celular');const c=$('#shCard');c.style.boxShadow='0 0 0 2px var(--acc)';setTimeout(()=>c.style.boxShadow='',4000)});
   cs=0;sel=0;$('#impMsg').textContent='Listo: '+ok.length+' jugador(es) cargados.'+(bad.length?' No se pudieron leer: '+bad.join(' '):'');location.hash='dashboard';render();
 }
 $('#imp').addEventListener('submit',e=>{e.preventDefault();const f=[...$('#impFile').files],nm=$('#impName').value.trim()||'Sesión importada';
@@ -1357,6 +1371,45 @@ async function exportPDF(all){const S=sess(),P=S.players,msg=t=>$('#pdfMsg').tex
   finally{btns.forEach(b=>b.disabled=false);radar(S,P[sel]);if(has('pro')&&$('#v-ranking').classList.contains('on'))formation()}}
 $('#pdfCard').addEventListener('click',e=>{const b=e.target.closest('[data-pdf]');if(b)exportPDF(b.dataset.pdf=='team')});
 $('#pdfShare').addEventListener('click',async()=>{if(!pdfFile)return;try{await navigator.share({files:[pdfFile],title:pdfFile.name.replace(/_/g,' ').replace(/\.pdf$/,'')})}catch(e){if(e.name!='AbortError')$('#pdfMsg').textContent='No se pudo compartir; usa Descargar.'}});
+
+/* ---------- comparte tu resumen: imagen 1080 × 1920 (historia de Instagram) ---------- */
+const SH={img:null,col:0,lay:0,blob:null,url:null};
+const SHCOLS=[['Blanco','#ffffff'],['Negro','#0a0c0a'],['Equipo',()=>COL.acc],['Celeste','#6cd3ff']],SHLAYS=['Datos abajo','Datos arriba','Columna','Con mapa'];
+async function shDraw(){const S=sess(),p=S.players[sel],cv=$('#shCv'),g=cv.getContext('2d'),W=1080,H=1920,F='"Barlow Condensed","Arial Narrow",sans-serif';
+  let col=SHCOLS[SH.col][1];if(typeof col=='function')col=col();const dark=lum(col)<.3,sub=dark?'rgba(10,12,10,.75)':'rgba(255,255,255,.85)';
+  g.clearRect(0,0,W,H);g.fillStyle='#0a0c0a';g.fillRect(0,0,W,H);
+  const map=async(x,y,w,h)=>{const r=pitchSVG(p,-1,1e9,'heat',2),[,,vw,vh]=r.vb.split(' ').map(Number),k=Math.min(w/vw,h/vh),im=await svgImg(r.vb,r.g,vw*k/PDK,vh*k/PDK);if(im)g.drawImage(im,x+(w-vw*k)/2,y+(h-vh*k)/2,vw*k,vh*k)};
+  if(SH.img){const im=SH.img,k=Math.max(W/im.width,H/im.height);g.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k)}
+  else{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#101810');gr.addColorStop(1,'#050705');g.fillStyle=gr;g.fillRect(0,0,W,H);if(SH.lay!=3)await map(60,560,W-120,800)}
+  // velo para que el texto se lea sobre cualquier foto
+  const veil=(y0,y1,a)=>{const gr=g.createLinearGradient(0,y0,0,y1),c=dark?'255,255,255':'0,0,0';gr.addColorStop(0,'rgba('+c+','+(a[0])+')');gr.addColorStop(1,'rgba('+c+','+(a[1])+')');g.fillStyle=gr;g.fillRect(0,Math.min(y0,y1),W,Math.abs(y1-y0))};
+  if(SH.img){veil(0,620,[.55,0]);veil(H,H-760,[.7,0]);if(SH.lay==2){const gr=g.createLinearGradient(0,0,W*.75,0),c=dark?'255,255,255':'0,0,0';gr.addColorStop(0,'rgba('+c+',.6)');gr.addColorStop(1,'rgba('+c+',0)');g.fillStyle=gr;g.fillRect(0,0,W,H)}}
+  const T=(t,x,y,sz,w=700,f=F,c=col,al='left')=>{g.font=w+' '+sz+'px '+f;g.fillStyle=c;g.textAlign=al;g.fillText(t,x,y);g.textAlign='left'};
+  // marca
+  drawMark(g,70,80,.62,col);let x=190;g.font='500 52px Inter,Arial,sans-serif';for(const ch of 'ARTyGOL'){g.fillStyle=col;g.fillText(ch,x,150);x+=g.measureText(ch).width+6}
+  const sc=Math.round(score(p).reduce((a,b)=>a+b,0)/5),k=kcalOf(p),EV=S.events||[],res=S.score||pdfScore(S);
+  const head=[(TYPES[S.type]||'Partido').toUpperCase(),S.rival?'vs '+S.rival+(res?'  '+res[0]+' – '+res[1]:''):S.name,S.date].filter(Boolean);
+  const stats=[['T. juego (min)',mmss(p.dur)],['Distancia (km)',fmt(p.dist/1000,2)],['Vel. máx (km/h)',fmt(p.vmax*3.6,1)],['Sprints',String(p.sprints.length)]].concat(k!=null?[['Calorías',fmt(k)]]:[]);
+  const scoreBlock=(x,y)=>{T('PUNTAJE ARTyGOL',x,y,40,600,'Inter,Arial,sans-serif',sub);T(String(sc),x,y+150,170,800);g.font='800 170px '+F;T('/100',x+g.measureText(String(sc)).width+14,y+150,52,600,F,sub)};
+  const headBlock=(x,y)=>{T(head[0],x,y,40,600,'Inter,Arial,sans-serif',sub);T(head[1],x,y+70,72,700);if(head[2])T(head[2],x,y+120,38,500,'Inter,Arial,sans-serif',sub)};
+  const row=(y,items)=>{const w=(W-140)/items.length;items.forEach((it,i)=>{T(it[0],70+i*w,y,34,500,'Inter,Arial,sans-serif',sub);T(it[1],70+i*w,y+105,104,800)})};
+  if(SH.lay==0){headBlock(70,260);scoreBlock(70,470);row(H-330,stats.slice(0,3));if(stats.length>3)row(H-170,stats.slice(3))}
+  else if(SH.lay==1){headBlock(70,260);row(470,stats.slice(0,3));if(stats.length>3)row(640,stats.slice(3));scoreBlock(70,H-330)}
+  else if(SH.lay==2){headBlock(70,260);stats.forEach((st,i)=>{T(st[0],70,520+i*230,36,500,'Inter,Arial,sans-serif',sub);T(st[1],70,520+i*230+120,120,800)});T('PUNTAJE '+sc,W-70,H-90,56,800,F,col,'right')}
+  else{headBlock(70,260);if(SH.img){g.fillStyle='rgba(10,12,10,.55)';g.fillRect(40,470,W-80,760)}await map(60,490,W-120,720);row(1330,stats.slice(0,3));if(stats.length>3)row(1520,stats.slice(3));scoreBlock(70,H-230)}
+  T((cfg.me&&cfg.me.nombre)||p.name,W-70,H-40,34,600,'Inter,Arial,sans-serif',sub,'right');
+  SH.blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(SH.url)URL.revokeObjectURL(SH.url);SH.url=URL.createObjectURL(SH.blob);$('#shDl').href=SH.url}
+function shUI(){$('#shCol').innerHTML=SHCOLS.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i==SH.col)+'">'+c[0]+'</button>').join('');$('#shLay').innerHTML=SHLAYS.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i==SH.lay)+'">'+c+'</button>').join('');shDraw()}
+async function shOpen(){if(!SH.img&&PH.me&&!SH.tried){SH.tried=1}$('#shMsg').textContent='';$('#share').showModal();try{await document.fonts.load('800 40px "Barlow Condensed"')}catch(e){}shUI()}
+$('#shOpen').addEventListener('click',shOpen);
+$('#shClose').addEventListener('click',()=>$('#share').close());
+$('#shCol').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){SH.col=+b.dataset.i;shUI()}});
+$('#shLay').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){SH.lay=+b.dataset.i;shUI()}});
+$('#shNoFoto').addEventListener('click',()=>{SH.img=null;shDraw()});
+$('#shFoto').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);loadImg(u).then(im=>{SH.img=im;shDraw()});e.target.value=''});
+$('#shGo').addEventListener('click',async()=>{if(!SH.blob)return;const f=new File([SH.blob],'ARTyGOL_resumen.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!='AbortError')$('#shMsg').textContent='No se pudo compartir; usa Guardar imagen.'}}
+  else{$('#shDl').click();$('#shMsg').textContent='Imagen guardada. Súbela desde tu galería a Instagram o WhatsApp.'}});
 
 /* ---------- navegación ---------- */
 const VIEWS=[['inicio','Inicio','user'],['dashboard','Partido','dash'],['envivo','En vivo','ball'],['sesiones','Sesiones','list'],['ranking','Ranking','rank'],['jugador','Jugador','user'],['ajustes','Ajustes','gear']];
