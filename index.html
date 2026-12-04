@@ -220,7 +220,7 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
       <p>En esta versión de prueba (app web), el celular deja de grabar si se bloquea la pantalla o cambias de app. Por eso ARTyGOL mantiene la pantalla encendida y te ofrece una <b>pantalla negra</b> que ahorra batería y evita toques en el bolsillo.</p>
       <ul><li><b>iPhone:</b> no bloquees el teléfono ni cambies de app mientras grabas.</li><li><b>Android:</b> lo mismo; si se corta, quita el ahorro de batería para el navegador.</li><li>Llévalo pegado al cuerpo (brazalete o banano) y espera a tener buena señal antes de empezar.</li><li>Con el celular la distancia y la velocidad máxima son <b>estimadas</b>. Sprints, aceleraciones y el Puntaje necesitan el pod ARTyGOL (10 lecturas por segundo).</li></ul>
       <p class="note">En la versión para Google Play y App Store se podrá grabar con la pantalla apagada.</p></details>
-    <form class="cfg" id="recForm" style="margin-top:10px"><label>Nombre del partido<input id="recName" value="Partido amistoso" autocomplete="off"></label></form>
+    <form class="cfg" id="recForm" style="margin-top:10px"><div class="bar"><label>Nombre<input id="recName" value="Partido amistoso" autocomplete="off"></label><label>Tipo<select id="recType"><option value="amistoso">Amistoso</option><option value="partido">Partido</option><option value="entrenamiento">Entrenamiento</option></select></label></div></form>
     <div class="recstat" id="recStat" hidden><div><small>Tiempo</small><b id="recT">0:00</b></div><div><small>Lecturas</small><b id="recN">0</b></div><div><small>Señal</small><b id="recA">–</b></div><div><small>Cortes</small><b id="recG">0</b></div></div>
     <div class="bar"><button class="pri" id="recGo">Empezar a grabar</button><button id="recDark" hidden>Pantalla negra</button><button id="recEnd" hidden>Terminar y analizar</button><button id="recDrop" hidden>Descartar</button></div>
     <p class="note" id="recMsg" role="status"></p>
@@ -837,7 +837,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-cmp]'))setTimeo
 // por eso se pide Wake Lock y se ofrece una pantalla negra. Las lecturas se guardan cada 10 s por si la app se cierra.
 const RK_='artygolRec';let REC_=null;
 const recSave=()=>{try{localStorage.setItem(RK_,JSON.stringify(REC_))}catch(e){}};
-function recUI(){const on=!!(REC_&&REC_.on),has_=!!(REC_&&REC_.pts.length);$('#recGo').hidden=on;$('#recGo').textContent=has_?'Seguir grabando':'Empezar a grabar';$('#recDark').hidden=!on;$('#recEnd').hidden=!has_;$('#recDrop').hidden=!has_||on;$('#recStat').hidden=!REC_;$('#recName').disabled=on;
+function recUI(){const on=!!(REC_&&REC_.on),has_=!!(REC_&&REC_.pts.length);$('#recGo').hidden=on;$('#recGo').textContent=has_?'Seguir grabando':'Empezar a grabar';$('#recDark').hidden=!on;$('#recEnd').hidden=!has_;$('#recDrop').hidden=!has_||on;$('#recStat').hidden=!REC_;$('#recName').disabled=$('#recType').disabled=on;
   if(!REC_)return;const P=REC_.pts,dur=P.length?(P[P.length-1][0]-P[0][0])/1000:0,a=REC_.acc;
   $('#recT').textContent=$('#recBT').textContent=mmss(dur);$('#recN').textContent=fmt(P.length);$('#recG').textContent=REC_.gaps;
   $('#recA').textContent=a==null?'–':a<=8?'Buena':a<=20?'Regular':'Mala';$('#recA').style.color=a==null?'':a<=8?'var(--acc)':a<=20?'#ffc24b':'#ff6b5b';$('#recA').title=a==null?'':'Error estimado: '+Math.round(a)+' m'}
@@ -858,8 +858,8 @@ function recGPX(){const P=REC_.pts,sp=P.every(x=>x[3]!=null);return'<?xml versio
 $('#recGo').addEventListener('click',recStart);
 $('#recEnd').addEventListener('click',()=>{if(!REC_)return;if(REC_.on&&!confirm('¿Terminar la grabación y analizar el partido?'))return;recStop();
   if(REC_.pts.length<50){$('#recMsg').textContent='Hay muy pocas lecturas ('+REC_.pts.length+') para analizar. Sigue grabando o descarta.';return}
-  const nm=REC_.name;addSession([{txt:recGPX(),name:(cfg.me&&cfg.me.nombre)||'Jugador 1'}],nm,Object.assign(impOpt(),{from:0,to:0,fx:'',who:cfg.me&&cfg.me.nombre?'me':''}));
-  if(SESS[0]&&SESS[0].name==nm){REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent=''}else $('#recMsg').textContent=$('#impMsg').textContent});
+  const nm=REC_.name;addSession([{txt:recGPX(),name:(cfg.me&&cfg.me.nombre)||'Jugador 1'}],nm,Object.assign(impOpt(),{type:$('#recType').value,rival:'',gf:'',ga:'',focus:'',from:0,to:0,fx:'',who:cfg.me&&cfg.me.nombre?'me':''}));
+  if(SESS[0]&&SESS[0].name==nm){REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent='';setTimeout(()=>{if($('#shOpen'))shOpen()},700)}else $('#recMsg').textContent=$('#impMsg').textContent});
 $('#recDrop').addEventListener('click',()=>{if(!confirm('¿Descartar esta grabación? No se puede deshacer.'))return;recStop();REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent=''});
 $('#recDark').addEventListener('click',()=>{$('#recBlack').hidden=false});
 {let tm=null;const bl=$('#recBlack'),up=()=>{clearTimeout(tm)};bl.addEventListener('pointerdown',()=>{tm=setTimeout(()=>{bl.hidden=true},2000)});['pointerup','pointercancel','pointerleave'].forEach(k=>bl.addEventListener(k,up));bl.addEventListener('contextmenu',e=>e.preventDefault())}
@@ -1472,13 +1472,13 @@ async function shDraw(){const S=sess(),p=S.players[sel],cv=$('#shCv'),g=cv.getCo
   drawMark(g,70,80,.62,col);let x=190;g.font='500 52px Inter,Arial,sans-serif';for(const ch of 'ARTyGOL'){g.fillStyle=col;g.fillText(ch,x,150);x+=g.measureText(ch).width+6}
   const sc=Math.round(score(p).reduce((a,b)=>a+b,0)/5),k=kcalOf(p),EV=S.events||[],res=S.score||pdfScore(S);
   const head=[(TYPES[S.type]||'Partido').toUpperCase(),S.rival?'vs '+S.rival+(res?'  '+res[0]+' – '+res[1]:''):S.name,S.date].filter(Boolean);
-  const stats=[['T. juego (min)',mmss(p.dur)],['Distancia (km)',fmt(p.dist/1000,2)],['Vel. máx (km/h)',fmt(p.vmax*3.6,1)],['Sprints',String(p.sprints.length)]].concat(k!=null?[['Calorías',fmt(k)]]:[]);
-  const scoreBlock=(x,y)=>{T('PUNTAJE ARTyGOL',x,y,40,600,'Inter,Arial,sans-serif',sub);T(String(sc),x,y+150,170,800);g.font='800 170px '+F;T('/100',x+g.measureText(String(sc)).width+14,y+150,52,600,F,sub)};
+  const ce=est(p),stats=[['T. juego (min)',mmss(p.dur)],[ce?'Distancia* (km)':'Distancia (km)',fmt(p.dist/1000,2)],[ce?'Vel. máx* (km/h)':'Vel. máx (km/h)',fmt(p.vmax*3.6,1)]].concat(ce?[]:[['Sprints',String(p.sprints.length)]]).concat(k!=null?[['Calorías',fmt(k)]]:[]);
+  const scoreBlock=(x,y)=>{if(ce){T('* GRABADO CON CELULAR',x,y,40,600,'Inter,Arial,sans-serif',sub);T('Datos estimados',x,y+110,96,800);T('Sprints y Puntaje: con el pod ARTyGOL',x,y+170,34,500,'Inter,Arial,sans-serif',sub);return}T('PUNTAJE ARTyGOL',x,y,40,600,'Inter,Arial,sans-serif',sub);T(String(sc),x,y+150,170,800);g.font='800 170px '+F;T('/100',x+g.measureText(String(sc)).width+14,y+150,52,600,F,sub)};
   const headBlock=(x,y)=>{T(head[0],x,y,40,600,'Inter,Arial,sans-serif',sub);T(head[1],x,y+70,72,700);if(head[2])T(head[2],x,y+120,38,500,'Inter,Arial,sans-serif',sub)};
   const row=(y,items)=>{const w=(W-140)/items.length;items.forEach((it,i)=>{T(it[0],70+i*w,y,34,500,'Inter,Arial,sans-serif',sub);T(it[1],70+i*w,y+105,104,800)})};
   if(SH.lay==0){headBlock(70,260);scoreBlock(70,470);row(H-330,stats.slice(0,3));if(stats.length>3)row(H-170,stats.slice(3))}
   else if(SH.lay==1){headBlock(70,260);row(470,stats.slice(0,3));if(stats.length>3)row(640,stats.slice(3));scoreBlock(70,H-330)}
-  else if(SH.lay==2){headBlock(70,260);stats.forEach((st,i)=>{T(st[0],70,520+i*230,36,500,'Inter,Arial,sans-serif',sub);T(st[1],70,520+i*230+120,120,800)});T('PUNTAJE '+sc,W-70,H-90,56,800,F,col,'right')}
+  else if(SH.lay==2){headBlock(70,260);stats.forEach((st,i)=>{T(st[0],70,520+i*230,36,500,'Inter,Arial,sans-serif',sub);T(st[1],70,520+i*230+120,120,800)});T(ce?'* DATOS ESTIMADOS · CELULAR':'PUNTAJE '+sc,W-70,H-90,ce?36:56,800,ce?'Inter,Arial,sans-serif':F,col,'right')}
   else{headBlock(70,260);if(SH.img){g.fillStyle='rgba(10,12,10,.55)';g.fillRect(40,470,W-80,760)}await map(60,490,W-120,720);row(1330,stats.slice(0,3));if(stats.length>3)row(1520,stats.slice(3));scoreBlock(70,H-230)}
   T((cfg.me&&cfg.me.nombre)||p.name,W-70,H-40,34,600,'Inter,Arial,sans-serif',sub,'right');
   SH.blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(SH.url)URL.revokeObjectURL(SH.url);SH.url=URL.createObjectURL(SH.blob);$('#shDl').href=SH.url}
