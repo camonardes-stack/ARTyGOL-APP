@@ -189,6 +189,8 @@ ul.conc{margin:10px 0;padding-left:20px}
       <label>Nombre de la sesión<input id="impName" value="Prueba de campo" autocomplete="off"></label>
       <label>Modalidad<select id="impMod"><option value="F11">Fútbol 11</option><option value="F7">Fútbol 7</option><option value="F5">Fútbol 5 / Baby fútbol</option></select></label>
       <div class="bar"><label>Largo de la cancha (m)<input type="number" id="impL" min="15" max="120" step="1"></label><label>Ancho (m)<input type="number" id="impW" min="10" max="90" step="1"></label></div>
+      <div class="bar"><label>Usar desde el minuto<input type="number" id="impFrom" min="0" step="1" placeholder="0" inputmode="numeric"></label><label>hasta el minuto<input type="number" id="impTo" min="1" step="1" placeholder="final" inputmode="numeric"></label></div>
+      <p class="note" style="margin-top:-8px">Opcional: deja fuera la caminata de llegada o salida, o el calentamiento. Los minutos se cuentan desde que empieza el archivo.</p>
       <label>Partido del calendario (opcional)<select id="impFx"></select></label>
       <label>¿De quién es el archivo? (si subes uno solo)<select id="impWho"></select></label>
       <label>Archivos de los pods (uno por jugador)<input type="file" id="impFile" accept=".csv,.bin,.gpx,.tcx,.txt,text/csv,application/octet-stream,application/gpx+xml" multiple></label>
@@ -591,9 +593,13 @@ function rawFrom(t,lat,lon,spd){
     for(let i=0;i<n;i++){let a=0,b=0,m=0;for(let j=Math.max(0,i-k);j<=Math.min(n-1,i+k);j++){a+=E[j];b+=N[j];m++}sE.push(a/m);sN.push(b/m)}
     for(let i=0;i<n;i++){const i0=Math.max(0,i-1),i1=Math.min(n-1,i+1);spd[i]=Math.min(12,Math.hypot(sE[i1]-sE[i0],sN[i1]-sN[i0])/((t[i1]-t[i0])||1))}}
   const raw={t:Float64Array.from(t),lat:Float64Array.from(lat),lon:Float64Array.from(lon),spd:Float64Array.from(spd)};return{raw,pitch:fitPitch(raw),start:t0>1e9?t0:0}}
+// Recorta el archivo a los minutos elegidos (antes de analizar)
+function trimRaw(s,from,to){const r=s.raw,a=(+from||0)*60,b=to>0?to*60:1e12;if(!a&&b>=1e12)return s;const k=[];for(let i=0;i<r.t.length;i++)if(r.t[i]>=a&&r.t[i]<=b)k.push(i);
+  if(k.length<50)throw new Error('con ese recorte quedan muy pocas lecturas ('+k.length+').');const t0=r.t[k[0]],pk=A=>Float64Array.from(k,i=>A[i]);
+  const raw={t:Float64Array.from(k,i=>r.t[i]-t0),lat:pk(r.lat),lon:pk(r.lon),spd:pk(r.spd)};return Object.assign(s,{raw,pitch:fitPitch(raw),start:s.start>1e9?s.start+t0:s.start})}
 function addSession(files,name,opt={}){
   const ok=[],bad=[];
-  files.forEach(f=>{try{const s=f.bin?decodeSession(f.bin):/^\s*</.test(f.txt)?parseXMLTrack(f.txt):parseCSV(f.txt);ok.push(analyze(Object.assign(s,{name:f.name,pos:'Jugador',num:0})))}catch(e){bad.push(f.name+': '+e.message)}});
+  files.forEach(f=>{try{const s=trimRaw(f.bin?decodeSession(f.bin):/^\s*</.test(f.txt)?parseXMLTrack(f.txt):parseCSV(f.txt),opt.from,opt.to);ok.push(analyze(Object.assign(s,{name:f.name,pos:'Jugador',num:0})))}catch(e){bad.push(f.name+': '+e.message)}});
   if(!ok.length){$('#impMsg').textContent='No se pudo leer. '+bad.join(' ');return}
   if(ok.length==1&&opt.who){const R=liveRoster(),w=R.find(r=>r[0]+'|'+r[1]==opt.who);if(w)Object.assign(ok[0],{name:w[1],num:+w[0]||0,pos:w[2]||'Jugador'})}
   else{const R=liveRoster();ok.forEach(p=>{const w=R.find(r=>p.name.toLowerCase().includes(r[1].toLowerCase()));if(w)Object.assign(p,{name:w[1],num:+w[0]||0,pos:w[2]||'Jugador'})})}
@@ -604,7 +610,7 @@ function addSession(files,name,opt={}){
 $('#imp').addEventListener('submit',e=>{e.preventDefault();const f=[...$('#impFile').files],nm=$('#impName').value.trim()||'Sesión importada';
   if(f.length)Promise.all(f.map(fl=>/\.bin$/i.test(fl.name)?fl.arrayBuffer().then(b=>({bin:new Uint8Array(b),name:fl.name.replace(/\.bin$/i,'')})):fl.text().then(txt=>({txt,name:fl.name.replace(/\.(csv|gpx|tcx|txt)$/i,'')})))).then(a=>addSession(a,nm,impOpt()));
   else if($('#impText').value.trim())addSession([{txt:$('#impText').value,name:'Jugador 1'}],nm,impOpt());else $('#impMsg').textContent='Elige un archivo o pega el contenido.'});
-const impOpt=()=>({fx:$('#impFx').value,mod:$('#impMod').value,size:{L:+$('#impL').value,W:+$('#impW').value},who:$('#impWho').value});
+const impOpt=()=>({from:+$('#impFrom').value||0,to:+$('#impTo').value||0,fx:$('#impFx').value,mod:$('#impMod').value,size:{L:+$('#impL').value,W:+$('#impW').value},who:$('#impWho').value});
 function impUI(){$('#impFx').innerHTML='<option value="">(ninguno)</option>'+LG.fx.filter(f=>f.rival).map(f=>'<option value="'+esc(f.id)+'">'+esc(fxDate(f)+' · vs '+f.rival+' ('+(f.lv=='V'?'visita':'local')+')')+'</option>').join('');const m=MODS[cfg.mod]?cfg.mod:'F11';$('#impMod').value=m;$('#impL').value=MODS[m].L;$('#impW').value=MODS[m].W;
   const R=liveRoster(),cur=$('#impWho').value;$('#impWho').innerHTML='<option value="">(usar el nombre del archivo)</option>'+R.map(r=>'<option value="'+esc(r[0]+'|'+r[1])+'">'+esc(r[0]+' · '+r[1])+'</option>').join('');if(cur)$('#impWho').value=cur}
 $('#impMod').addEventListener('change',e=>{const m=MODS[e.target.value];$('#impL').value=m.L;$('#impW').value=m.W});
