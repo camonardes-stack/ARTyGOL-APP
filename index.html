@@ -64,7 +64,8 @@ th{font-weight:600;color:var(--mut)}th[data-k]{cursor:pointer}td{font-variant-nu
 .rk .nm b{display:block;font-size:16px}.rk .nm small{color:var(--acc);font-size:12px}.rk .val{text-align:right}.rk .val b{font:700 22px "Barlow Condensed";white-space:nowrap}.rk .val small{display:block;color:var(--mut);font-size:12px;white-space:nowrap}.rk svg.mini{width:104px;height:66px;border-radius:6px}
 @media(max-width:560px){.rk{grid-template-columns:28px 36px minmax(0,1fr) auto}.rk svg.mini{display:none}.rk .dor{width:34px;height:34px}}
 .sess{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
-.sess button{text-align:left;background:var(--card);border:1px solid var(--accd);border-radius:14px;padding:14px;font-weight:400;display:grid;gap:4px}.sess button[aria-current]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.sess .si{display:grid;gap:6px;align-content:start}.sess .sa{display:flex;gap:6px;flex-wrap:wrap}.sess .sa button{min-height:38px;padding:4px 12px;font-size:14px;font-weight:600}
+.sess button[data-s]{width:100%;text-align:left;background:var(--card);border:1px solid var(--accd);border-radius:14px;padding:14px;font-weight:400;display:grid;gap:4px}.sess button[aria-current]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .sess b{font:700 22px/1.1 "Barlow Condensed"}.sess small{color:var(--mut)}
 form.cfg{display:grid;gap:14px;max-width:560px}form.cfg label{display:grid;gap:4px;font-weight:600;font-size:14px}
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.flow div{background:var(--card2);border-radius:12px;padding:14px;font-size:15px}.flow b{font:700 22px "Barlow Condensed";display:block;color:var(--acc)}
@@ -164,7 +165,8 @@ ul.conc{margin:10px 0;padding-left:20px}
 <!-- SESIONES -->
 <section class="view" id="v-sesiones">
   <h2>Sesiones</h2>
-  <p class="note">Toca una sesión para abrirla en el Dashboard y en el Ranking. Las tres primeras son de ejemplo.</p>
+  <p class="note">Toca una sesión para abrirla en el Dashboard y en el Ranking. Las que cargas o descargas quedan guardadas en este celular, aunque cierres la app; las de ejemplo van al final.</p>
+  <input type="search" id="sessQ" placeholder="Buscar por nombre, rival o fecha" aria-label="Buscar sesión" autocomplete="off" style="width:100%;max-width:560px;margin-top:10px">
   <div class="sess" id="sessList" style="margin:14px 0 22px"></div>
   <details class="card" id="lgCard"><summary><h3 style="display:inline">Equipos rivales y calendario</h3></summary>
     <p class="note">Los rivales que agregues aparecen como botones en <b>En vivo</b> para elegirlos con un toque. El calendario es opcional.</p>
@@ -564,7 +566,28 @@ function jugador(){
 }
 
 /* ---------- sesiones e importación ---------- */
-function sesiones(){$('#sessList').innerHTML=SESS.map((s,i)=>'<button data-s="'+i+'"'+(i==cs?' aria-current="true"':'')+'><small>'+esc(s.date)+(s.imported?' · importada':'')+'</small><b>'+esc(s.name)+'</b><small>'+s.dur+' min · '+(s.players?s.players.length:ROSTER.length)+' jugadores'+(s.players?' · '+fmt(s.players.reduce((a,p)=>a+p.dist,0)/1000,1)+' km en total':'')+'</small></button>').join('')}
+function sesiones(){const q=($('#sessQ').value||'').trim().toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,''),norm=t=>String(t||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');
+  const L=SESS.map((s,i)=>({s,i})).filter(({s})=>!q||norm(s.name+' '+(s.rival||'')+' '+s.date+' '+(MODS[s.mod]?MODS[s.mod].name:'')).includes(q));
+  $('#sessList').innerHTML=L.length?L.map(({s,i})=>'<div class="si"><button data-s="'+i+'"'+(i==cs?' aria-current="true"':'')+'><small>'+esc(s.date)+(s.imported?' · guardada':' · ejemplo')+(s.mod&&s.mod!='F11'&&MODS[s.mod]?' · '+esc(MODS[s.mod].name):'')+'</small><b>'+esc(s.name)+'</b><small>'+s.dur+' min · '+(s.players?s.players.length:ROSTER.length)+' jugadores'+(s.players?' · '+fmt(s.players.reduce((a,p)=>a+p.dist,0)/1000,1)+' km en total':'')+'</small></button>'+
+    (s.imported?'<div class="sa"><button type="button" data-ren="'+i+'">Renombrar</button><button type="button" data-del="'+i+'">Borrar</button></div>':'')+'</div>').join(''):'<p class="note">No hay sesiones que coincidan con “'+esc(q)+'”.</p>'}
+$('#sessQ').addEventListener('input',sesiones);
+
+/* ---------- sesiones guardadas en el celular (IndexedDB: aguanta varios partidos con todas las lecturas) ---------- */
+const DB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('artygol',1);r.onupgradeneeded=()=>r.result.createObjectStore('sess',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async run(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('sess',mode),q=fn(t.objectStore('sess'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})}};
+function sessSave(S){if(!S.imported||!window.indexedDB)return Promise.resolve();S.id=S.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.saved=S.saved||Date.now();
+  const o={id:S.id,saved:S.saved,name:S.name,date:S.date,mod:S.mod,rival:S.rival,fx:S.fx,events:S.events,half:S.half,dur:S.dur,
+    players:S.players.map(p=>({name:p.name,num:p.num,pos:p.pos,start:p.start,mir:p.mir,ht:p.ht,raw:p.raw,pitch:p.pitch}))};
+  return DB.run('readwrite',st=>st.put(o)).catch(e=>{const m=$('#impMsg');if(m)m.textContent+=' Ojo: no se pudo guardar en el celular ('+(e&&e.name||'error')+').'})}
+const sessDel=id=>id&&window.indexedDB?DB.run('readwrite',st=>st.delete(id)).catch(()=>{}):Promise.resolve();
+async function sessLoad(){if(!window.indexedDB)return;let all=[];try{all=await DB.run('readonly',st=>st.getAll())||[]}catch(e){return}if(!all.length)return;
+  all.sort((a,b)=>b.saved-a.saved);const pit={};
+  const loaded=all.map(o=>{const S=Object.assign({},o,{imported:true});S.players=o.players.map(pp=>{const k=JSON.stringify(pp.pitch),pc=pit[k]||(pit[k]=pp.pitch);return analyze(Object.assign({},pp,{pitch:pc}))});return S});
+  SESS.unshift(...loaded);cs=0;sel=0;render();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+$('#sessList').addEventListener('click',async e=>{const r=e.target.closest('[data-ren]'),d=e.target.closest('[data-del]');
+  if(r){const S=SESS[+r.dataset.ren],n=prompt('Nuevo nombre de la sesión',S.name);if(n&&n.trim()){const old=S.name;S.name=n.trim();Object.keys(FB).forEach(k=>{if(k.startsWith(old+'|')){FB[S.name+k.slice(old.length)]=FB[k];delete FB[k]}});saveFB();await sessSave(S);sesiones()}return}
+  if(d){const i=+d.dataset.del,S=SESS[i];if(!confirm('¿Borrar “'+S.name+'” de este celular? No se puede deshacer.'))return;SESS.splice(i,1);await sessDel(S.id);if(cs>i||cs>=SESS.length)cs=Math.max(0,cs-1);sel=0;sesiones();return}});
 function parseCSV(txt){
   const lines=txt.trim().split(/\r?\n/),h=lines[0].toLowerCase().split(/[,;]/).map(s=>s.trim()),ix=k=>h.indexOf(k);
   const fx=(...k)=>{for(const n of k){const i=h.findIndex(c=>c==n);if(i>=0)return i}for(const n of k){const i=h.findIndex(c=>c.includes(n));if(i>=0)return i}return-1};const ms=ix('t_ms')>=0,it=ms?ix('t_ms'):fx('t','time','tiempo','timestamp'),la=fx('lat','latitude','latitud'),lo=fx('lon','lng','long','longitude','longitud'),sk=fx('speed_kmh','kmh','km/h','velocidad'),sm=ix('speed_ms')>=0?ix('speed_ms'):fx('speed');
@@ -604,7 +627,7 @@ function addSession(files,name,opt={}){
   if(ok.length==1&&opt.who){const R=liveRoster(),w=R.find(r=>r[0]+'|'+r[1]==opt.who);if(w)Object.assign(ok[0],{name:w[1],num:+w[0]||0,pos:w[2]||'Jugador'})}
   else{const R=liveRoster();ok.forEach(p=>{const w=R.find(r=>p.name.toLowerCase().includes(r[1].toLowerCase()));if(w)Object.assign(p,{name:w[1],num:+w[0]||0,pos:w[2]||'Jugador'})})}
   const fx=opt.fx&&LG.fx.find(f=>f.id==opt.fx);if(fx&&(!name||name=='Prueba de campo'||name=='Sesión importada'))name='vs '+fx.rival;
-  const st0=ok.map(p=>p.start).filter(v=>v>1e9),S={name,rival:fx?fx.rival:undefined,fx:fx?fx.id:undefined,mod:opt.mod||'F11',date:(st0.length?new Date(Math.min(...st0)*1000):new Date()).toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:ok};attachLive(S);fitTeam(ok,opt.size);SESS.unshift(S);
+  const st0=ok.map(p=>p.start).filter(v=>v>1e9),S={name,rival:fx?fx.rival:undefined,fx:fx?fx.id:undefined,mod:opt.mod||'F11',date:(st0.length?new Date(Math.min(...st0)*1000):new Date()).toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:ok};attachLive(S);fitTeam(ok,opt.size);SESS.unshift(S);sessSave(S);
   cs=0;sel=0;$('#impMsg').textContent='Listo: '+ok.length+' jugador(es) cargados.'+(bad.length?' No se pudieron leer: '+bad.join(' '):'');location.hash='dashboard';render();
 }
 $('#imp').addEventListener('submit',e=>{e.preventDefault();const f=[...$('#impFile').files],nm=$('#impName').value.trim()||'Sesión importada';
@@ -713,7 +736,7 @@ function attachLive(S){const P=S.players,st=P.map(p=>p.start).filter(v=>v>1e9),b
   const end=Math.max(...P.map(p=>p.raw.t[p.raw.t.length-1]));S.dur=Math.ceil(end/60);
   if(live.ev.length){S.name='vs '+live.rival;S.rival=live.rival;S.events=live.ev.map(e=>{const at=base?e.abs/1000-base:-1;return Object.assign({},e,{at:at>=0&&at<=end?at:e.t})});const ht=S.events.find(e=>e.type=='ht');if(ht){S.half=ht.at;P.forEach(p=>p.ht=ht.at)}}}
 $('#dlDone').addEventListener('click',()=>{const P=dl.splice(0),S={name:'Descarga '+new Date().toLocaleDateString('es',{day:'numeric',month:'short'}),date:new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:P};
-  attachLive(S);fitTeam(P);SESS.unshift(S);
+  attachLive(S);fitTeam(P);SESS.unshift(S);sessSave(S);
   cs=0;sel=0;dlRender();$('#bleProg').hidden=true;location.hash='dashboard';render()});
 
 /* ---------- planes ---------- */
@@ -871,7 +894,7 @@ function formation(){
 $('#fmTable').addEventListener('click',e=>{const tr=e.target.closest('tr[data-p]');if(tr){openP(tr.dataset.p);setTimeout(()=>$('#fbCard').scrollIntoView(),50)}});
 $('#fmHalf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fmHalf=b.dataset.h;$('#fmHalf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));formation()});
 $('#fmPlan').addEventListener('change',e=>{cfg.planName=e.target.value;save();formation()});
-$('#fmMirror').addEventListener('click',()=>{sess().players.forEach(p=>{p.mir=!p.mir;analyze(p)});ranking()});
+$('#fmMirror').addEventListener('click',()=>{sess().players.forEach(p=>{p.mir=!p.mir;analyze(p)});sessSave(sess());ranking()});
 const fmSvg=$('#fm');
 fmSvg.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-pl]');if(!c)return;drag={c,i:+c.dataset.pl};c.setPointerCapture(e.pointerId);e.preventDefault()});
 fmSvg.addEventListener('pointermove',e=>{if(!drag)return;const pt=fmSvg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=pt.matrixTransform(fmSvg.getScreenCTM().inverse());drag.c.setAttribute('cx',m.x);drag.c.setAttribute('cy',m.y);drag.m=m});
@@ -1212,7 +1235,7 @@ $('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 ['#w0','#w1'].forEach(id=>$(id).addEventListener('input',()=>{if(+$('#w0').value>=+$('#w1').value){if(id=='#w0')$('#w0').value=+$('#w1').value-1;else $('#w1').value=+$('#w0').value+1}drawPitch()}));
 window.addEventListener('hashchange',render);
 const spdRO=new ResizeObserver(()=>{if($('#v-dashboard').classList.contains('on'))drawSpeed()});spdRO.observe($('#spd'));
-fillCfg();brand();gate();render();
+fillCfg();brand();gate();render();sessLoad();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
