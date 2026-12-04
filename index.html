@@ -96,6 +96,8 @@ ul.conc{margin:10px 0;padding-left:20px}
 @media(max-width:600px){table{font-size:13px}.brand b{font-size:21px;letter-spacing:2px}.team{gap:8px}.team strong{font-size:14px}.team img{width:42px;height:42px}#tSub{display:none}.k3 b{font-size:17px}.row{grid-template-columns:78px minmax(0,1fr) 54px}}
 dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:16px;padding:20px;max-width:440px;width:calc(100% - 28px)}dialog#welcome::backdrop{background:rgba(0,0,0,.75)}
 .wopts{display:grid;gap:10px;margin:14px 0}.wopts button{text-align:left;display:grid;gap:2px;padding:14px;border-radius:12px;font-weight:400}.wopts b{font:700 22px/1.1 "Barlow Condensed";color:var(--acc)}
+.hero-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}.hero-k div{background:var(--card2);border-radius:10px;padding:10px;text-align:center}.hero-k small{display:block;color:var(--mut);font-size:12px}.hero-k b{font:700 26px/1.1 "Barlow Condensed";white-space:nowrap}
+.last{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}@media(max-width:560px){.last{grid-template-columns:minmax(0,1fr)}}
 .bio{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}.bio .ph{width:104px;height:104px;font-size:36px;border:3px solid var(--acc)}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:14px 0}.facts div{background:var(--card2);border-radius:10px;padding:8px 10px}.facts small{display:block;color:var(--mut);font-size:12px}.facts b{font:700 20px/1.1 "Barlow Condensed"}
 @media(prefers-reduced-motion:no-preference){.track span,.cols div{transition:width .4s,height .4s}}
@@ -109,6 +111,31 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
 </div></header>
 
 <main class="wrap">
+<!-- INICIO -->
+<section class="view" id="v-inicio">
+  <div class="card" id="meCard"><div id="meView"></div>
+    <form class="cfg" id="meForm" hidden style="margin-top:6px">
+      <h3>Mi perfil de jugador</h3>
+      <label>Nombre<input id="meNom" autocomplete="name" required></label>
+      <div class="bar"><label>Apodo<input id="meApo" autocomplete="off"></label><label>Dorsal<input type="number" id="meNum" min="0" max="99" inputmode="numeric" style="width:90px"></label></div>
+      <div class="bar"><label>Posición<input id="mePos" list="mePosL" autocomplete="off"><datalist id="mePosL"><option>Arquero</option><option>Defensa</option><option>Lateral</option><option>Mediocampista</option><option>Volante</option><option>Delantero</option><option>Ala</option><option>Pívot</option><option>Cierre</option></datalist></label>
+        <label>Pie hábil<select id="mePie"><option value="">–</option><option>Derecho</option><option>Izquierdo</option><option>Ambos</option></select></label></div>
+      <div class="bar"><label>Fecha de nacimiento<input type="date" id="meNac"></label><label>Peso (kg)<input type="number" id="mePeso" min="30" max="160" inputmode="decimal" style="width:100px"></label><label>Altura (cm)<input type="number" id="meAlt" min="120" max="220" inputmode="numeric" style="width:100px"></label></div>
+      <label>Club o equipo donde juegas<input id="meClub" autocomplete="off"></label>
+      <div class="bar"><label>Modalidad habitual<select id="meMod"><option value="F11">Fútbol 11</option><option value="F7">Fútbol 7</option><option value="F5">Fútbol 5 / Baby fútbol</option></select></label>
+        <label>Nivel<select id="meLvl"><option value="pro">Profesional</option><option value="amateur">Amateur adulto</option><option value="senior">Senior (+40)</option></select></label></div>
+      <label>Sobre mí (opcional)<textarea id="meBio" style="font:16px/1.5 Inter,sans-serif;min-height:80px" placeholder="Ej.: Juego los jueves en baby fútbol y los sábados en la Súper Senior. Quiero mejorar mis sprints."></textarea></label>
+      <label>Foto<input type="file" id="meFoto" accept="image/*"></label>
+      <div class="bar"><button class="pri" type="submit">Guardar perfil</button><button type="button" id="meCancel">Cancelar</button></div>
+      <p class="note">La edad y el nivel definen desde qué velocidad cuenta un sprint; el peso permite estimar calorías. Todo queda guardado solo en este celular.</p>
+    </form></div>
+  <div id="hoTeam"></div>
+  <div id="hoLast"></div>
+  <div id="hoEvo"></div>
+  <div class="card" id="hoPlan"><div class="head"><h3 style="margin:0">Tu plan</h3><span class="chip" id="hoPlanChip"></span></div>
+    <p class="note" id="hoPlanNote"></p><div class="seg" id="hoPlans" style="margin-top:8px"></div><p class="note" id="hoPlanMsg" role="status"></p></div>
+</section>
+
 <!-- DASHBOARD -->
 <section class="view" id="v-dashboard">
   <div class="card head"><strong id="dTitle">Dashboard</strong><span class="chip" id="dChip">Datos de ejemplo</span></div>
@@ -232,22 +259,6 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
 
 <!-- JUGADOR -->
 <section class="view" id="v-jugador">
-  <div class="card" id="meCard" hidden><div id="meView"></div>
-    <form class="cfg" id="meForm" hidden style="margin-top:6px">
-      <h3>Mi perfil de jugador</h3>
-      <label>Nombre<input id="meNom" autocomplete="name" required></label>
-      <div class="bar"><label>Apodo<input id="meApo" autocomplete="off"></label><label>Dorsal<input type="number" id="meNum" min="0" max="99" inputmode="numeric" style="width:90px"></label></div>
-      <div class="bar"><label>Posición<input id="mePos" list="mePosL" autocomplete="off"><datalist id="mePosL"><option>Arquero</option><option>Defensa</option><option>Lateral</option><option>Mediocampista</option><option>Volante</option><option>Delantero</option><option>Ala</option><option>Pívot</option><option>Cierre</option></datalist></label>
-        <label>Pie hábil<select id="mePie"><option value="">–</option><option>Derecho</option><option>Izquierdo</option><option>Ambos</option></select></label></div>
-      <div class="bar"><label>Fecha de nacimiento<input type="date" id="meNac"></label><label>Peso (kg)<input type="number" id="mePeso" min="30" max="160" inputmode="decimal" style="width:100px"></label><label>Altura (cm)<input type="number" id="meAlt" min="120" max="220" inputmode="numeric" style="width:100px"></label></div>
-      <label>Club o equipo donde juegas<input id="meClub" autocomplete="off"></label>
-      <div class="bar"><label>Modalidad habitual<select id="meMod"><option value="F11">Fútbol 11</option><option value="F7">Fútbol 7</option><option value="F5">Fútbol 5 / Baby fútbol</option></select></label>
-        <label>Nivel<select id="meLvl"><option value="pro">Profesional</option><option value="amateur">Amateur adulto</option><option value="senior">Senior (+40)</option></select></label></div>
-      <label>Sobre mí (opcional)<textarea id="meBio" style="font:16px/1.5 Inter,sans-serif;min-height:80px" placeholder="Ej.: Juego los jueves en baby fútbol y los sábados en la Súper Senior. Quiero mejorar mis sprints."></textarea></label>
-      <label>Foto<input type="file" id="meFoto" accept="image/*"></label>
-      <div class="bar"><button class="pri" type="submit">Guardar perfil</button><button type="button" id="meCancel">Cancelar</button></div>
-      <p class="note">La edad y el nivel definen desde qué velocidad cuenta un sprint; el peso permite estimar calorías. Todo queda guardado solo en este celular.</p>
-    </form></div>
   <div class="bar" id="pick2Bar"><select id="pick2" aria-label="Jugador"></select></div>
   <div style="display:flex;gap:14px;align-items:center"><span class="ph" id="jPh" style="width:84px;height:84px;font-size:30px;border:3px solid var(--acc);flex:none"></span><h2 id="jTitle">Jugador</h2></div>
   <p class="note" id="jNote">Evolución en todas las sesiones guardadas.</p>
@@ -592,9 +603,9 @@ function ranking(){
 /* ---------- jugador (todas las sesiones) ---------- */
 let jSel=6;
 function jugador(){
-  const solo=!has('equipo');$('#meCard').hidden=!solo&&!cfg.me;$('#pick2Bar').hidden=solo;meUI();
+  const solo=!has('equipo');$('#pick2Bar').hidden=solo;
   if(solo){const hist=SESS.filter(s=>s.players).map(s=>({s,p:s.players.find(q=>q.me||cfg.me&&cfg.me.nombre&&q.name==cfg.me.nombre)})).filter(h=>h.p);
-    $('#jPh').parentElement.hidden=true;$('#jNote').textContent=hist.length?'Tu evolución en las sesiones guardadas en este celular.':'Todavía no hay sesiones tuyas. Carga un archivo en Sesiones y aparecerá aquí.';return jHist(hist)}
+    $('#jPh').parentElement.hidden=false;$('#jTitle').textContent='Mi evolución';photo('me').then(im=>{$('#jPh').innerHTML=im?'<img alt="" src="'+esc(im.src)+'">':'<b>'+esc(initials(cfg.me&&cfg.me.nombre||'Yo'))+'</b>'});$('#jNote').textContent=hist.length?'Tu evolución en las sesiones guardadas en este celular.':'Todavía no hay sesiones tuyas. Carga un archivo en Sesiones y aparecerá aquí.';return jHist(hist)}
   $('#jPh').parentElement.hidden=false;$('#jNote').textContent='Evolución en todas las sesiones guardadas.';
   const roster=ROSTER.map((_,i)=>teamOf(i).name);if(jSel>=roster.length)jSel=0;
   $('#pick2').innerHTML=roster.map((n,i)=>'<option value="'+i+'"'+(i==jSel?' selected':'')+'>'+esc(teamOf(i).num)+' · '+esc(n)+'</option>').join('');
@@ -613,8 +624,8 @@ function jHist(hist){['#jRows','#jTable'].forEach(id=>$(id).closest('.card').hid
 /* ---------- sesiones e importación ---------- */
 /* ---------- mi perfil (jugador individual) ---------- */
 function meUI(){const m=cfg.me||{},v=$('#meView');if(!m.nombre){v.innerHTML='<h3>Crea tu perfil de jugador</h3><p class="note">Tu nombre, edad, peso y altura sirven para que tus sprints y calorías se midan a tu medida, y aparecen en tu informe en PDF.</p><div class="bar"><button class="pri" type="button" id="meEdit">Crear mi perfil</button></div>';return}
-  const a=meAge(),f=[['Edad',a?a+' años':'–'],['Altura',m.altura?fmt(m.altura)+' cm':'–'],['Peso',m.peso?fmt(m.peso,m.peso%1?1:0)+' kg':'–'],['Posición',m.pos||'–'],['Pie hábil',m.pie||'–'],['Dorsal',m.num||'–'],['Modalidad',(MODS[m.mod]||MODS.F11).name],['Nivel',{pro:'Profesional',amateur:'Amateur adulto',senior:'Senior (+40)'}[cfg.level]||'Personalizado'],['Sprint desde',fmt(thrOf({me:true}).spr,1)+' km/h']];
-  v.innerHTML='<div class="bio"><span class="ph" id="mePh"><b>'+esc(initials(m.nombre))+'</b></span><div><h2 style="margin:0">'+esc(m.nombre)+'</h2><p class="note" style="margin:2px 0 0">'+esc([m.apodo?'“'+m.apodo+'”':'',m.club].filter(Boolean).join(' · ')||'Jugador')+'</p></div></div>'+
+  const a=meAge(),f=[['Edad',a?a+' años':'–'],['Altura',m.altura?fmt(m.altura)+' cm':'–'],['Peso',m.peso?fmt(m.peso,m.peso%1?1:0)+' kg':'–'],['Posición',m.pos||'–'],['Nivel',{pro:'Profesional',amateur:'Amateur adulto',senior:'Senior (+40)'}[cfg.level]||'Personalizado'],['Sprint desde',fmt(thrOf({me:true}).spr,1)+' km/h']];
+  v.innerHTML='<div class="bio"><span class="ph" id="mePh"><b>'+esc(initials(m.nombre))+'</b></span><div><h2 style="margin:0">'+esc(m.nombre)+'</h2><p class="note" style="margin:2px 0 0">'+esc([m.apodo?'“'+m.apodo+'”':'',m.club,m.num?'#'+m.num:'',m.pie?'pie '+m.pie.toLowerCase():'',(MODS[m.mod]||MODS.F11).name].filter(Boolean).join(' · ')||'Jugador')+'</p></div></div>'+
     '<div class="facts">'+f.map(x=>'<div><small>'+x[0]+'</small><b>'+esc(x[1])+'</b></div>').join('')+'</div>'+(m.bio?'<p>'+esc(m.bio)+'</p>':'')+'<div class="bar"><button type="button" id="meEdit">Editar perfil</button></div>';
   photo('me').then(im=>{const el=$('#mePh');if(el&&im)el.innerHTML='<img alt="Foto de '+esc(m.nombre)+'" src="'+esc(im.src)+'">'})}
 function meForm(open){const m=cfg.me||{};$('#meForm').hidden=!open;$('#meView').hidden=open;if(!open)return;
@@ -627,15 +638,45 @@ $('#meForm').addEventListener('submit',e=>{e.preventDefault();const old=cfg.me&&
   const L=LVL[$('#meLvl').value];if(L)Object.assign(cfg,{level:$('#meLvl').value,spr:L.spr,hsr:L.hsr});if(!has('equipo'))cfg.mod=cfg.me.mod;
   // las sesiones que ya eran tuyas toman el nombre nuevo
   SESS.forEach(S=>{let ch=false;(S.players||[]).forEach(p=>{if(p.me||old&&p.name==old){Object.assign(p,meAsPlayer());ch=true}});if(ch&&S.imported)sessSave(S)});
-  const fin=()=>{save();recompute();brand();meForm(false);jugador();fillCfg()};
+  const fin=()=>{save();recompute();brand();meForm(false);render();fillCfg()};
   const f=$('#meFoto').files[0];if(!f)return fin();const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),S=240,k=Math.max(S/im.width,S/im.height);c.width=c.height=S;c.getContext('2d').drawImage(im,(S-im.width*k)/2,(S-im.height*k)/2*.6,im.width*k,im.height*k);
     PH.me=c.toDataURL('image/jpeg',.82);delete IMG.me;try{localStorage.setItem('artygol-fotos',JSON.stringify(PH))}catch(x){}$('#meFoto').value='';fin()};im.src=rd.result};rd.readAsDataURL(f)});
 
+/* ---------- inicio: tu perfil arriba y, al bajar, tu rendimiento ---------- */
+function inicio(){const solo=!has('equipo'),me=cfg.me||{};meUI();
+  // equipo (planes Equipo y Pro DT)
+  $('#hoTeam').innerHTML=solo?'':'<div class="card"><div class="head"><div style="display:flex;gap:12px;align-items:center">'+(cfg.logo?'<img src="'+esc(cfg.logo)+'" alt="Escudo de '+esc(cfg.team)+'" style="width:56px;height:56px;object-fit:contain">':'')+'<div><h3 style="margin:0">'+esc(cfg.team)+'</h3><small class="note">'+esc([cfg.sub,cfg.dt?'DT '+cfg.dt:''].filter(Boolean).join(' · '))+'</small></div></div><a class="chip" href="#ranking" style="text-decoration:none">Ver ranking</a></div></div>';
+  // último partido: el tuyo (o el del equipo)
+  const mine=S=>S.players&&S.players.find(q=>q.me||me.nombre&&q.name==me.nombre),idx=SESS.findIndex(S=>S.imported&&(solo?mine(S):S.players)),S=idx>=0?SESS[idx]:null;
+  if(!S){$('#hoLast').innerHTML='<div class="card"><h3>Tu primer partido</h3><p class="note">Carga el archivo de tu GPS (o descarga el pod) y aquí verás tu rendimiento.</p><div class="bar"><a class="chip" href="#sesiones" style="text-decoration:none;padding:10px 16px">Cargar partido</a><a class="chip" href="#dashboard" style="text-decoration:none;padding:10px 16px">Ver datos de ejemplo</a></div></div>'}
+  else{const p=mine(S)||S.players.reduce((a,b)=>b.dist>a.dist?b:a),k=kcalOf(p),m=pitchSVG(p,-1,1e9,'heat',2);
+    $('#hoLast').innerHTML='<div class="card"><div class="head"><h3 style="margin:0">Último partido</h3><span class="chip">'+esc(S.date)+'</span></div><p class="note" style="margin:4px 0 8px">'+esc(S.name)+' · '+esc((MODS[S.mod]||MODS.F11).name)+(solo?'':' · '+esc(p.name))+'</p>'+
+      '<div class="last"><div class="hero-k">'+[['Distancia',fmt(p.dist/1000,2)+' km'],['Velocidad máx',fmt(p.vmax*3.6,1)+' km/h'],['Sprints',p.sprints.length],k!=null?['Calorías',fmt(k)+' kcal']:['Carga',p.load+' UA']].map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div>'+
+      '<svg class="pitch" viewBox="'+m.vb+'" role="img" aria-label="Mapa de calor del último partido">'+m.g+'</svg></div>'+
+      '<div class="bar"><button class="pri" type="button" data-open="'+idx+'">Ver análisis completo</button><button type="button" data-pdfo="'+idx+'">Informe PDF</button></div></div>'}
+  // evolución resumida
+  const hist=SESS.filter(x=>x.players&&(solo?mine(x):x.imported)).map(x=>({s:x,p:solo?mine(x):x.players.reduce((a,b)=>b.dist>a.dist?b:a)}));
+  if(hist.length>1){const b=f=>hist.reduce((a,c)=>f(c.p)>f(a.p)?c:a),bd=b(q=>q.dist),bv=b(q=>q.vmax),bs=b(q=>q.sprints.length),mx=Math.max(...hist.map(h=>h.p.dist));
+    $('#hoEvo').innerHTML='<div class="card"><div class="head"><h3 style="margin:0">'+(solo?'Tu evolución':'Evolución')+'</h3><a class="chip" href="#jugador" style="text-decoration:none">Ver todo</a></div>'+
+      '<div class="hero-k">'+[['Mejor distancia',fmt(bd.p.dist/1000,2)+' km'],['Récord de velocidad',fmt(bv.p.vmax*3.6,1)+' km/h'],['Más sprints',bs.p.sprints.length]].map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div>'+
+      '<div class="rows">'+hist.slice(0,5).map(h=>'<div class="row"><span>'+esc(h.s.date)+'</span><div class="track"><span style="width:'+(h.p.dist/mx*100)+'%;background:var(--acc)"></span></div><span class="v">'+fmt(h.p.dist/1000,2)+' km</span></div>').join('')+'</div></div>'}
+  else $('#hoEvo').innerHTML=solo?'':'<div class="card"><div class="head"><h3 style="margin:0">Cada jugador</h3><a class="chip" href="#jugador" style="text-decoration:none">Ver evolución</a></div></div>';
+  // plan
+  const cur=TIERS.find(x=>x[0]==(cfg.tier||'pro'));$('#hoPlanChip').textContent=cur[1].split(' · ')[0];
+  $('#hoPlanNote').textContent=TRIAL?'Versión de prueba: puedes cambiar de plan con un clic para ver qué incluye cada uno.':'Toca otro plan para ver cuánto cuesta mejorar.';
+  $('#hoPlans').innerHTML=TIERS.map((t,i)=>'<button type="button" data-t="'+t[0]+'" aria-pressed="'+(t[0]==cur[0])+'">'+(i+1)+' · '+esc(t[1].split(' · ')[0])+'</button>').join('');
+  $('#hoPlanMsg').textContent=cur[3].join(' · ')+'.'}
+$('#v-inicio').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-pdfo]'),t=e.target.closest('#hoPlans [data-t]');
+  if(o){cs=+o.dataset.open;const S=SESS[cs],i=S.players.findIndex(q=>q.me||cfg.me&&q.name==cfg.me.nombre);sel=i>=0?i:0;location.hash='dashboard';render();scrollTo(0,0)}
+  if(d){cs=+d.dataset.pdfo;const S=SESS[cs],i=S.players.findIndex(q=>q.me||cfg.me&&q.name==cfg.me.nombre);sel=i>=0?i:0;location.hash='dashboard';render();exportPDF(S.players.length==1||i<0);$('#pdfCard').scrollIntoView()}
+  if(t)choosePlan(t.dataset.t,$('#hoPlanMsg'))});
+
 /* ---------- ventana de inicio: jugador individual, equipo o cuerpo técnico ---------- */
-function navUI(){const solo=!has('equipo'),V=VIEWS.filter(v=>!(solo&&(v[0]=='envivo'||v[0]=='ranking')));
-  $('#nav').innerHTML=V.map(v=>'<a href="#'+v[0]+'">'+ic(v[2])+(v[0]=='jugador'&&solo?'Mi perfil':v[1])+'</a>').join('');render()}
+// menú corto: Jugador (evolución) se abre desde Inicio; En vivo y Ranking solo con equipo
+function navUI(){const solo=!has('equipo'),V=VIEWS.filter(v=>v[0]!='jugador'&&!(solo&&(v[0]=='envivo'||v[0]=='ranking')));
+  $('#nav').innerHTML=V.map(v=>'<a href="#'+v[0]+'">'+ic(v[2])+v[1]+'</a>').join('');render()}
 $('#welcome').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;cfg.tier=b.dataset.w;cfg.welcomed=1;save();$('#welcome').close();brand();gate();
-  if(cfg.tier=='basico'){location.hash='jugador';navUI();if(!cfg.me||!cfg.me.nombre)meForm(true)}else navUI()});
+  location.hash='inicio';navUI();if(cfg.tier=='basico'&&(!cfg.me||!cfg.me.nombre))meForm(true)});
 $('#welcome').addEventListener('cancel',e=>e.preventDefault());
 
 function sesiones(){const q=($('#sessQ').value||'').trim().toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,''),norm=t=>String(t||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');
@@ -986,7 +1027,12 @@ function teamColors(){const own=has('equipo');let c=own?cfg.acc:'#b6ff2e';for(le
   [.8,.6,.38,.15,0].forEach((t,i)=>st.setProperty('--z'+(i+1),mix(c,'#0a0c0a',t)));}
 const PRESETS=[['Verde ARTyGOL','#b6ff2e','#0a0c0a'],['Rojo','#d0021b','#ffffff'],['Azul','#1d4ed8','#ffffff'],['Celeste','#6cb4ee','#0a0c0a'],['Amarillo','#ffd400','#0a0c0a'],['Blanco','#ffffff','#0a0c0a'],['Naranja','#ff7a00','#ffffff'],['Negro','#111111','#ffffff'],['Granate','#7b1e2b','#ffffff']];
 $('#cPre').innerHTML=PRESETS.map((p,i)=>'<button type="button" data-i="'+i+'"><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:'+p[1]+';border:2px solid '+p[2]+';vertical-align:-2px;margin-right:6px"></i>'+p[0]+'</button>').join('');
-$('#plans').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;cfg.tier=b.dataset.t;save();brand();gate();navUI()});
+$('#plans').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)choosePlan(b.dataset.t,$('#cMsg'))});
+// Planes. Durante la prueba (TRIAL) se puede cambiar libremente. En la versión de tienda, un plan no comprado
+// muestra cuánto cuesta mejorar (precios de ejemplo, por definir).
+const TRIAL=true,PRICE={basico:0,equipo:1990,pro:3980},owned=t=>TRIAL||['basico','equipo','pro'].indexOf(cfg.paid||'basico')>=['basico','equipo','pro'].indexOf(t);
+function choosePlan(t,out){if(!owned(t)){const d=PRICE[t]-(PRICE[cfg.paid||'basico']||0),n=TIERS.find(x=>x[0]==t);if(out)out.textContent='No tienes el plan '+n[1]+'. Mejora tu plan pagando $'+d.toLocaleString('es-CL')+' más.';return}
+  cfg.tier=t;save();brand();gate();navUI();if(out)out.textContent=''}
 $('#cPre').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=PRESETS[+b.dataset.i];$('#cC1').value=p[1];$('#cC2').value=p[2]});
 function fitTeam(P,size){const n=P.reduce((s,p)=>s+Math.ceil(p.raw.t.length/5),0),raw={t:new Float64Array(n),lat:new Float64Array(n),lon:new Float64Array(n)};let k=0;
   P.forEach(p=>{for(let i=0;i<p.raw.t.length;i+=5){raw.t[k]=p.raw.t[i];raw.lat[k]=p.raw.lat[i];raw.lon[k]=p.raw.lon[i];k++}});const pitch=size&&size.L>0&&size.W>0?fitSized(raw,size):fitPitch(raw);P.forEach(p=>{p.pitch=pitch;analyze(p)})}
@@ -1298,12 +1344,12 @@ $('#pdfCard').addEventListener('click',e=>{const b=e.target.closest('[data-pdf]'
 $('#pdfShare').addEventListener('click',async()=>{if(!pdfFile)return;try{await navigator.share({files:[pdfFile],title:pdfFile.name.replace(/_/g,' ').replace(/\.pdf$/,'')})}catch(e){if(e.name!='AbortError')$('#pdfMsg').textContent='No se pudo compartir; usa Descargar.'}});
 
 /* ---------- navegación ---------- */
-const VIEWS=[['dashboard','Dashboard','dash'],['envivo','En vivo','ball'],['sesiones','Sesiones','list'],['ranking','Ranking','rank'],['jugador','Jugador','user'],['ajustes','Ajustes','gear']];
+const VIEWS=[['inicio','Inicio','user'],['dashboard','Partido','dash'],['envivo','En vivo','ball'],['sesiones','Sesiones','list'],['ranking','Ranking','rank'],['jugador','Jugador','user'],['ajustes','Ajustes','gear']];
 function render(){
-  const h=location.hash.slice(1),v=VIEWS.some(x=>x[0]==h)&&!(!has('equipo')&&(h=='envivo'||h=='ranking'))?h:'dashboard';
+  const h=location.hash.slice(1),v=VIEWS.some(x=>x[0]==h)&&!(!has('equipo')&&(h=='envivo'||h=='ranking'))?h:'inicio';
   if(sel>=pl().length)sel=0;
-  VIEWS.forEach(x=>$('#v-'+x[0]).classList.toggle('on',x[0]==v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+v));
-  ({dashboard,envivo:()=>{envivo();lineup()},sesiones:()=>{sesiones();liga();impUI()},ranking:()=>{ranking();summary();formation()},jugador,ajustes:()=>{defs();photosUI();profUI()}})[v]();
+  VIEWS.forEach(x=>$('#v-'+x[0]).classList.toggle('on',x[0]==v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+(v=='jugador'?'inicio':v)));
+  ({inicio,dashboard,envivo:()=>{envivo();lineup()},sesiones:()=>{sesiones();liga();impUI()},ranking:()=>{ranking();summary();formation()},jugador,ajustes:()=>{defs();photosUI();profUI()}})[v]();
 }
 const openP=i=>{sel=+i;location.hash='dashboard';render();scrollTo(0,0)};
 $('#rkList').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)openP(b.dataset.p)});
