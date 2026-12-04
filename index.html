@@ -350,6 +350,17 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
 </main>
 
 <div id="toast" role="status" aria-live="polite" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--acc);color:#0a0c0a;font-weight:700;padding:12px 18px;border-radius:12px;z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:calc(100% - 28px);text-align:center"></div>
+<dialog id="sEdit" aria-labelledby="seTitle" style="background:var(--card);color:var(--ink);border:1px solid var(--accd);border-radius:16px;padding:18px;width:min(92vw,460px)">
+  <h3 id="seTitle" style="margin-top:0">Editar partido</h3>
+  <form class="cfg" id="seForm" method="dialog">
+    <label>Nombre de la sesión<input id="seName" autocomplete="off"></label>
+    <label>Tu equipo<input id="seTeam" autocomplete="off" placeholder="Ej.: PDV Providencia"></label>
+    <label>Rival<input id="seRival" list="lgList2" autocomplete="off" placeholder="Nombre del rival"></label>
+    <div class="bar"><label>Goles a favor<input type="number" id="seGF" min="0" max="50" inputmode="numeric" style="width:90px"></label><label>en contra<input type="number" id="seGA" min="0" max="50" inputmode="numeric" style="width:90px"></label></div>
+    <p class="note" style="margin-top:-6px">Esto es lo que sale en el encabezado de la imagen para compartir y del PDF. Deja el rival vacío si fue un entrenamiento.</p>
+    <div class="bar"><button class="pri" type="submit" value="ok">Guardar</button><button type="submit" value="no">Cancelar</button></div>
+  </form>
+</dialog>
 <dialog id="share" aria-labelledby="shTitle" style="background:var(--bg);color:var(--ink);border:0;padding:0;width:100%;max-width:520px;max-height:100dvh;height:100dvh;margin:auto">
   <div style="display:flex;flex-direction:column;height:100%">
   <div class="head" style="padding:10px 14px;border-bottom:1px solid var(--rule)"><button type="button" id="shClose" aria-label="Cerrar">✕</button><h3 id="shTitle" style="margin:0">Comparte tu resumen</h3><span style="width:44px"></span></div>
@@ -357,7 +368,7 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
     <canvas id="shCv" width="1080" height="1920" style="width:100%;max-width:320px;display:block;margin:0 auto;border-radius:12px;background:#111" aria-label="Vista previa de la imagen"></canvas>
     <div class="bar" style="justify-content:center"><label class="chip" style="cursor:pointer;padding:10px 14px">📷 Tu foto<input type="file" id="shFoto" accept="image/*" hidden></label><button type="button" id="shNoFoto">Sin foto</button></div>
     <p class="note" style="margin:6px 0 4px">Color del texto</p><div class="seg" id="shCol"></div>
-    <p class="note" style="margin:10px 0 4px">Diseño</p><div class="seg" id="shLay"></div>
+    <p class="note" style="margin:10px 0 4px">Diseño</p><div class="seg" id="shLay"></div><div class="bar" style="margin-top:10px"><button type="button" id="shEdit">Editar equipos y resultado</button></div>
   </div>
   <div class="bar" style="padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--rule);margin:0"><button class="pri" type="button" id="shGo" style="flex:1;min-height:52px;font-size:18px">Compartir</button><a id="shDl" download="ARTyGOL_resumen.png" style="display:inline-flex;align-items:center;min-height:52px;padding:8px 14px;border:1px solid var(--acc);border-radius:10px;color:var(--acc);font-weight:600;text-decoration:none">Guardar imagen</a></div>
   <p class="note" id="shMsg" role="status" style="padding:0 14px 8px;margin:0"></p></div>
@@ -743,14 +754,14 @@ $('#welcome').addEventListener('cancel',e=>e.preventDefault());
 function sesiones(){const q=($('#sessQ').value||'').trim().toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,''),norm=t=>String(t||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');
   const L=SESS.map((s,i)=>({s,i})).filter(({s})=>!q||norm(s.name+' '+(s.rival||'')+' '+(TYPES[s.type]||'')+' '+s.date+' '+(MODS[s.mod]?MODS[s.mod].name:'')).includes(q));
   $('#sessList').innerHTML=L.length?L.map(({s,i})=>'<div class="si"><button data-s="'+i+'"'+(i==cs?' aria-current="true"':'')+'><small>'+esc(s.date)+' · '+(TYPES[s.type]||(s.match||s.rival?'Partido':'Entrenamiento'))+(s.imported?'':' · ejemplo')+(s.mod&&s.mod!='F11'&&MODS[s.mod]?' · '+esc(MODS[s.mod].name):'')+'</small><b>'+esc(s.name)+'</b><small>'+s.dur+' min · '+(s.players?s.players.length:ROSTER.length)+' jugadores'+(s.players?' · '+fmt(s.players.reduce((a,p)=>a+p.dist,0)/1000,1)+' km en total':'')+'</small></button>'+
-    (s.imported?'<div class="sa"><button type="button" data-ren="'+i+'">Renombrar</button><button type="button" data-del="'+i+'">Borrar</button></div>':'')+'</div>').join(''):'<p class="note">No hay sesiones que coincidan con “'+esc(q)+'”.</p>'}
+    (s.imported?'<div class="sa"><button type="button" data-ren="'+i+'">Editar</button><button type="button" data-del="'+i+'">Borrar</button></div>':'')+'</div>').join(''):'<p class="note">No hay sesiones que coincidan con “'+esc(q)+'”.</p>'}
 $('#sessQ').addEventListener('input',sesiones);
 
 /* ---------- sesiones guardadas en el celular (IndexedDB: aguanta varios partidos con todas las lecturas) ---------- */
 const DB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('artygol',1);r.onupgradeneeded=()=>r.result.createObjectStore('sess',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
   async run(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('sess',mode),q=fn(t.objectStore('sess'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})}};
 function sessSave(S){if(!S.imported||!window.indexedDB)return Promise.resolve();S.id=S.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.saved=S.saved||Date.now();
-  const o={id:S.id,saved:S.saved,name:S.name,type:S.type,focus:S.focus,score:S.score,date:S.date,mod:S.mod,rival:S.rival,fx:S.fx,events:S.events,half:S.half,dur:S.dur,
+  const o={id:S.id,saved:S.saved,name:S.name,team:S.team,type:S.type,focus:S.focus,score:S.score,date:S.date,mod:S.mod,rival:S.rival,fx:S.fx,events:S.events,half:S.half,dur:S.dur,
     players:S.players.map(p=>({me:p.me,name:p.name,num:p.num,pos:p.pos,start:p.start,mir:p.mir,ht:p.ht,raw:p.raw,pitch:p.pitch}))};
   return DB.run('readwrite',st=>st.put(o)).catch(e=>{const m=$('#impMsg');if(m)m.textContent+=' Ojo: no se pudo guardar en el celular ('+(e&&e.name||'error')+').'})}
 const sessDel=id=>id&&window.indexedDB?DB.run('readwrite',st=>st.delete(id)).catch(()=>{}):Promise.resolve();
@@ -759,8 +770,16 @@ async function sessLoad(){if(!window.indexedDB)return;let all=[];try{all=await D
   const loaded=all.map(o=>{const S=Object.assign({},o,{imported:true});S.players=o.players.map(pp=>{const k=JSON.stringify(pp.pitch),pc=pit[k]||(pit[k]=pp.pitch);return analyze(Object.assign({},pp,{pitch:pc}))});return S});
   SESS.unshift(...loaded);cs=0;sel=0;render();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+// Equipo propio: el que se escribió en la sesión; si no, el club del plan Equipo (si no es el de ejemplo) o el de Mi perfil.
+const ownTeam=S=>S&&S.team||(has('equipo')&&cfg.team&&cfg.team!=DEF.team?cfg.team:'')||(cfg.me&&cfg.me.club)||'';
+// Editar nombre, equipo, rival y resultado de una sesión guardada
+function sEdit(S){return new Promise(res=>{const d=$('#sEdit');$('#seName').value=S.name||'';$('#seTeam').value=ownTeam(S);$('#seRival').value=S.rival||'';$('#seGF').value=S.score?S.score[0]:'';$('#seGA').value=S.score?S.score[1]:'';
+  d.onclose=async()=>{if(d.returnValue!='ok')return res(false);const old=S.name,n=$('#seName').value.trim()||old;S.name=n;
+    if(n!=old){Object.keys(FB).forEach(k=>{if(k.startsWith(old+'|')){FB[n+k.slice(old.length)]=FB[k];delete FB[k]}});saveFB()}
+    S.team=$('#seTeam').value.trim()||undefined;S.rival=$('#seRival').value.trim()||undefined;const gf=$('#seGF').value,ga=$('#seGA').value;S.score=gf!==''&&ga!==''?[+gf,+ga]:undefined;
+    if(S.rival&&S.type=='entrenamiento')S.type='partido';await sessSave(S);res(true)};d.returnValue='';d.showModal()})}
 $('#sessList').addEventListener('click',async e=>{const r=e.target.closest('[data-ren]'),d=e.target.closest('[data-del]');
-  if(r){const S=SESS[+r.dataset.ren],n=prompt('Nuevo nombre de la sesión',S.name);if(n&&n.trim()){const old=S.name;S.name=n.trim();Object.keys(FB).forEach(k=>{if(k.startsWith(old+'|')){FB[S.name+k.slice(old.length)]=FB[k];delete FB[k]}});saveFB();await sessSave(S);sesiones()}return}
+  if(r){if(await sEdit(SESS[+r.dataset.ren]))sesiones();return}
   if(d){const i=+d.dataset.del,S=SESS[i];if(!confirm('¿Borrar “'+S.name+'” de este celular? No se puede deshacer.'))return;SESS.splice(i,1);await sessDel(S.id);if(cs>i||cs>=SESS.length)cs=Math.max(0,cs-1);sel=0;sesiones();return}});
 function parseCSV(txt){
   const lines=txt.trim().split(/\r?\n/),h=lines[0].toLowerCase().split(/[,;]/).map(s=>s.trim()),ix=k=>h.indexOf(k);
@@ -1351,7 +1370,7 @@ async function pdfTeam(D,S){const g=D.g,P=S.players,own=has('equipo'),solo=P.len
   const rv=S.rival||(S.events&&S.events.length?'Rival':null);
   if(rv){const sc=pdfScore(S),h=96;card(D,h);const cy=D.y+38,us=own&&cfg.logo?await loadImg(cfg.logo):null,them=await loadImg(rivalLogo(rv));
     crestDraw(g,us,PDW/2-150,cy,24,cfg.team);crestDraw(g,them,PDW/2+150,cy,24,rv);
-    tx(g,own?cfg.team:(cfg.me&&cfg.me.club)||'Mi equipo',PDW/2-150,cy+42,{w:600,s:10,a:'center',max:180});tx(g,rv,PDW/2+150,cy+42,{w:600,s:10,a:'center',max:180});
+    tx(g,ownTeam(S)||(own?cfg.team:'Mi equipo'),PDW/2-150,cy+42,{w:600,s:10,a:'center',max:180});tx(g,rv,PDW/2+150,cy+42,{w:600,s:10,a:'center',max:180});
     tx(g,sc?sc[0]+' – '+sc[1]:'vs',PDW/2,cy+16,{f:PFC,w:800,s:sc?46:30,a:'center'});D.y+=h+10}
   const tot=P.reduce((s,p)=>s+p.dist,0),top=P.reduce((a,b)=>b.vmax>a.vmax?b:a),hs=P.reduce((s,p)=>s+p.hsr,0),ns=P.reduce((s,p)=>s+p.sprints.length,0);
   if(solo)return;
@@ -1475,7 +1494,7 @@ async function shDraw(){const S=sess(),p=S.players[sel],cv=$('#shCv'),g=cv.getCo
   // marca
   drawMark(g,70,80,.62,col);let x=190;g.font='500 52px Inter,Arial,sans-serif';for(const ch of 'ARTyGOL'){g.fillStyle=col;g.fillText(ch,x,150);x+=g.measureText(ch).width+6}
   const sc=Math.round(score(p).reduce((a,b)=>a+b,0)/5),k=kcalOf(p),EV=S.events||[],res=S.score||pdfScore(S);
-  const head=[(TYPES[S.type]||'Partido').toUpperCase(),S.rival?((has('equipo')?cfg.team:(cfg.me&&cfg.me.club)||'')?(has('equipo')?cfg.team:cfg.me.club)+' vs ':'vs ')+S.rival+(res?'  '+res[0]+' – '+res[1]:''):S.name,S.date].filter(Boolean);
+  const head=[(TYPES[S.type]||'Partido').toUpperCase(),S.rival?(ownTeam(S)?ownTeam(S)+' vs ':'vs ')+S.rival+(res?'  '+res[0]+' – '+res[1]:''):S.name,S.date].filter(Boolean);
   const ce=est(p),stats=[['T. juego (min)',mmss(p.dur)],['Distancia (km)',fmt(p.dist/1000,2)],['Vel. máx (km/h)',fmt(p.vmax*3.6,1)]].concat(ce?[]:[['Sprints',String(p.sprints.length)]]).concat(k!=null?[['Calorías',fmt(k)]]:[]);
   const scoreBlock=(x,y)=>{if(ce){T('GPS DEL CELULAR',x,y,40,600,'Inter,Arial,sans-serif',sub);T(MEAS[0],x,y+110,96,800);T('Sprints y Puntaje: con el pod ARTyGOL',x,y+170,34,500,'Inter,Arial,sans-serif',sub);return}T('PUNTAJE ARTyGOL',x,y,40,600,'Inter,Arial,sans-serif',sub);T(String(sc),x,y+150,170,800);g.font='800 170px '+F;T('/100',x+g.measureText(String(sc)).width+14,y+150,52,600,F,sub)};
   const headBlock=(x,y)=>{T(head[0],x,y,40,600,'Inter,Arial,sans-serif',sub);{let z=72;g.font='700 '+z+'px '+F;while(z>40&&g.measureText(head[1]).width>W-140){z-=2;g.font='700 '+z+'px '+F}T(head[1],x,y+70,z,700)}if(head[2])T(head[2],x,y+120,38,500,'Inter,Arial,sans-serif',sub)};
@@ -1491,6 +1510,7 @@ async function shDraw(){const S=sess(),p=S.players[sel],cv=$('#shCv'),g=cv.getCo
 function shUI(){$('#shCol').innerHTML=SHCOLS.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i==SH.col)+'">'+c[0]+'</button>').join('');$('#shLay').innerHTML=SHLAYS.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i==SH.lay)+'">'+c+'</button>').join('');shDraw()}
 async function shOpen(){if(!SH.img&&PH.me&&!SH.tried){SH.tried=1}$('#shMsg').textContent='';$('#share').showModal();try{await document.fonts.load('800 40px "Barlow Condensed"')}catch(e){}shUI()}
 $('#shOpen').addEventListener('click',shOpen);
+$('#shEdit').addEventListener('click',async()=>{const S=sess();if(!S.imported){$('#shMsg').textContent='Las sesiones de ejemplo no se pueden editar.';return}if(await sEdit(S)){shDraw();render();if(!$('#share').open)$('#share').showModal()}});
 $('#shClose').addEventListener('click',()=>$('#share').close());
 $('#shCol').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){SH.col=+b.dataset.i;shUI()}});
 $('#shLay').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){SH.lay=+b.dataset.i;shUI()}});
