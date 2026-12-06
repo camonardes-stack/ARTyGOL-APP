@@ -226,7 +226,7 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
   <div class="card" id="recCard">
     <h3>Grabar partido con este celular</h3>
     <p class="note">Graba tu GPS desde ARTyGOL, sin otra app ni traspasar archivos. Al terminar, la sesión queda guardada y lista para el informe.</p>
-    <details class="recwarn"><summary><b>Antes de empezar: el celular debe quedar con la pantalla encendida</b></summary>
+    <details class="recwarn" open><summary><b>Antes de empezar: el celular debe quedar con la pantalla encendida</b></summary>
       <p>En esta versión de prueba (app web), el celular deja de grabar si se bloquea la pantalla o cambias de app. Por eso ARTyGOL mantiene la pantalla encendida y te ofrece una <b>pantalla negra</b> que ahorra batería y evita toques en el bolsillo.</p>
       <ul><li><b>iPhone:</b> no bloquees el teléfono ni cambies de app mientras grabas.</li><li><b>Android:</b> lo mismo; si se corta, quita el ahorro de batería para el navegador.</li><li>Llévalo pegado al cuerpo (brazalete o banano) y espera a tener buena señal antes de empezar.</li><li>Con el celular la distancia y la velocidad máxima son <b>estimadas</b>. Sprints, aceleraciones y el Puntaje necesitan el pod ARTyGOL (10 lecturas por segundo).</li></ul>
       <p class="note">En la versión para Google Play y App Store se podrá grabar con la pantalla apagada.</p></details>
@@ -487,17 +487,42 @@ const meAge=()=>{const n=cfg.me&&cfg.me.nac;if(!n)return null;const b=new Date(n
 const meAsPlayer=()=>({name:cfg.me&&cfg.me.nombre||'Yo',num:cfg.me&&+cfg.me.num||0,pos:cfg.me&&cfg.me.pos||'Jugador',me:true});
 function thrOf(p){const pr=profOf(p),a=pr&&+pr.edad,f=a>30&&(cfg.level=='amateur'||cfg.level=='senior')?Math.max(.8,1-.005*(a-30)):1;return{spr:Math.round(cfg.spr*f*10)/10,hsr:Math.round(cfg.hsr*f*10)/10,f}}
 const kcalOf=p=>{const pr=profOf(p),w=pr&&+pr.peso;return w>0?Math.round(w*p.dist/1000*1.05+(p.acc+p.dec)*w*.012):null};
+// Cortes de señal y saltos del GPS del celular.
+// Más de 10 s sin lecturas (o 4 veces el intervalo normal) es un corte: ese tramo no suma distancia ni velocidad y queda marcado.
+// En archivos lentos (celular o reloj, menos de 2 lecturas por segundo) se descartan los saltos que implican más de 36 km/h.
+const VMAXC=10;
+function medDt(t){const n=t.length;if(n<2)return .1;const d=[],st=Math.max(1,Math.floor(n/3000));for(let i=1;i<n;i+=st)d.push(t[i]-t[i-1]);d.sort((a,b)=>a-b);return Math.max(.05,d[d.length>>1]||.1)}
+const gapOf=dt=>Math.max(10,4*dt);
+function cleanRaw(raw){
+  const t=raw.t,n=t.length,c=Math.cos(raw.lat[0]*Math.PI/180),E=new Float64Array(n),N=new Float64Array(n);
+  for(let i=0;i<n;i++){E[i]=(raw.lon[i]-raw.lon[0])*M*c;N[i]=(raw.lat[i]-raw.lat[0])*M}
+  const ok=(a,b)=>Math.hypot(E[b]-E[a],N[b]-N[a])-5<=VMAXC*Math.abs(t[b]-t[a]);
+  // pasada hacia adelante y hacia atrás: un punto queda solo si ninguna de las dos lo ve como salto
+  const pass=dir=>{const k=new Uint8Array(n);let a=dir>0?0:n-1,rej=0;k[a]=1;for(let i=a+dir;i>=0&&i<n;i+=dir){if(ok(a,i)||++rej>=3){k[i]=1;a=i;rej=0}}return k};
+  const f=pass(1),b=pass(-1),I=[];for(let i=0;i<n;i++)if(f[i]&&b[i])I.push(i);
+  if(I.length<n*.5){I.length=0;for(let i=0;i<n;i++)I.push(i)}// si se descarta demasiado, mejor no tocar nada
+  const m=I.length,T=Float64Array.from(I,i=>t[i]),G=gapOf(medDt(T)),hz=1/medDt(T),k=Math.max(1,Math.round(hz*1.5)),sE=new Float64Array(m),sN=new Float64Array(m),V=new Float64Array(m);
+  // posiciones suavizadas sin cruzar un corte, y velocidad desde esas posiciones
+  const seg=new Int32Array(m);for(let i=1;i<m;i++)seg[i]=seg[i-1]+(T[i]-T[i-1]>G?1:0);
+  for(let i=0;i<m;i++){let a=0,q=0,w=0;for(let j=Math.max(0,i-k);j<=Math.min(m-1,i+k);j++){if(seg[j]!=seg[i])continue;a+=E[I[j]];q+=N[I[j]];w++}sE[i]=a/w;sN[i]=q/w}
+  for(let i=0;i<m;i++){let i0=i>0&&seg[i-1]==seg[i]?i-1:i,i1=i<m-1&&seg[i+1]==seg[i]?i+1:i;V[i]=i0==i1?0:Math.min(VMAXC,Math.hypot(sE[i1]-sE[i0],sN[i1]-sN[i0])/((T[i1]-T[i0])||1))
+    if(raw.dev){const v=raw.spd[I[i]];if(isFinite(v)&&v>=0&&v<=VMAXC)V[i]=v}}
+  return{t:T,lat:Float64Array.from(I,i=>raw.lat[i]),lon:Float64Array.from(I,i=>raw.lon[i]),spd:V,dev:raw.dev,cl:1,drop:n-m};
+}
 function analyze(p){
+  if(!p.raw.cl&&p.raw.t.length>2&&medDt(p.raw.t)>=.5)p.raw=cleanRaw(p.raw);
   const{raw,pitch:P}=p,n=raw.t.length,c=Math.cos(P.lat0*Math.PI/180),ca=Math.cos(-P.ang),sa=Math.sin(-P.ang);
   const X=new Float32Array(n),Y=new Float32Array(n),S=new Float32Array(n);
   for(let i=0;i<n;i++){const e=(raw.lon[i]-P.lon0)*M*c,q=(raw.lat[i]-P.lat0)*M;X[i]=e*ca-q*sa-P.x0;Y[i]=e*sa+q*ca-P.y0}
   if(p.mir||p.ht!=null)for(let i=0;i<n;i++){let f=!!p.mir;if(p.ht!=null&&raw.t[i]>=p.ht)f=!f;if(f){X[i]=P.L-X[i];Y[i]=P.W-Y[i]}}
-  const hz=n>1?(n-1)/((raw.t[n-1]-raw.t[0])||1):10,hw=hz<3?0:Math.max(1,Math.round(hz*.2)),ha=Math.max(1,hw),need=Math.max(1,Math.round(hz*.5));p.hz=hz;p.st=Math.max(1,Math.round(hz/2));
-  for(let i=0;i<n;i++){let s=0,k=0;for(let j=Math.max(0,i-hw);j<=Math.min(n-1,i+hw);j++){s+=raw.spd[j];k++}S[i]=s/k}
+  const dt0=n>1?medDt(raw.t):.1,hz=1/dt0,G=gapOf(dt0),hw=hz<3?0:Math.max(1,Math.round(hz*.2)),ha=Math.max(1,hw),need=Math.max(1,Math.round(hz*.5));p.hz=hz;p.st=Math.max(1,Math.round(hz/2));
+  for(let i=0;i<n;i++){let s=0,k=0;for(let j=Math.max(0,i-hw);j<=Math.min(n-1,i+hw);j++){if(Math.abs(raw.t[j]-raw.t[i])>G)continue;s+=raw.spd[j];k++}S[i]=s/k}
   const TH=thrOf(p),zt=[0,7,14,TH.hsr,TH.spr],zd=[0,0,0,0,0],zs=[0,0,0,0,0],dur=raw.t[n-1]-raw.t[0],blocks=new Array(Math.max(1,Math.ceil(dur/300))).fill(0);
-  let dist=0,vmax=0,acc=0,dec=0,apk=0,runA=0,runD=0,inA=false,inD=false,cur=null;const sprints=[],thr=TH.spr/3.6;
+  let dist=0,vmax=0,acc=0,dec=0,apk=0,runA=0,runD=0,inA=false,inD=false,cur=null;const sprints=[],gaps=[],thr=TH.spr/3.6;
   for(let i=1;i<n;i++){
-    const dt=Math.min(hz<1?20:5,raw.t[i]-raw.t[i-1]),v=S[i],kmh=v*3.6,dd=v*dt;dist+=dd;vmax=Math.max(vmax,v);
+    const rd=raw.t[i]-raw.t[i-1];
+    if(rd>G){gaps.push([raw.t[i-1],raw.t[i]]);if(cur&&raw.t[cur.i1]-raw.t[cur.i0]>=1)sprints.push(cur);cur=null;runA=runD=0;inA=inD=false;continue}// corte de señal: no se cuenta
+    const dt=Math.min(hz<1?20:5,rd),v=S[i],kmh=v*3.6,dd=v*dt;dist+=dd;vmax=Math.max(vmax,v);
     let z=0;for(let j=4;j>=0;j--)if(kmh>=zt[j]){z=j;break}
     zd[z]+=dd;zs[z]+=dt;blocks[Math.min(blocks.length-1,Math.floor((raw.t[i]-raw.t[0])/300))]+=dd;
     const a=i>=ha&&i<n-ha?(S[i+ha]-S[i-ha])/((raw.t[i+ha]-raw.t[i-ha])||.4):0;
@@ -509,9 +534,9 @@ function analyze(p){
     else if(cur){if(raw.t[cur.i1]-raw.t[cur.i0]>=1)sprints.push(cur);cur=null}
   }
   if(cur&&raw.t[cur.i1]-raw.t[cur.i0]>=1)sprints.push(cur);
-  const B=Math.max(1,Math.round(hz*5)),series=[];for(let i=0;i<n;i+=B){let s=0,k=0;for(let j=i;j<Math.min(n,i+B);j++){s+=S[j];k++}series.push([raw.t[i],s/k*3.6])}
-  const hsr=zd[3]+zd[4];
-  return Object.assign(p,{spr:TH.spr,hsr2:TH.hsr,thrF:TH.f,X,Y,S,dist,vmax,acc,dec,apk,zd,zs,dur,blocks,sprints,series,hsr,mpm:dist/(dur/60||1),load:Math.round(dist/25+hsr/4+2*(acc+dec)),pace:dist?dur/(dist/1000):0});
+  const B=Math.max(1,Math.round(hz*5)),series=[];for(let i=0;i<n;){let s=0,k=0,j=i;for(;j<Math.min(n,i+B);j++){if(j>i&&raw.t[j]-raw.t[j-1]>G)break;s+=S[j];k++}series.push([raw.t[i],s/k*3.6]);if(j<n&&j>i&&raw.t[j]-raw.t[j-1]>G)series.push([raw.t[j-1],null]);i=j}
+  const hsr=zd[3]+zd[4],gapT=gaps.reduce((a,q)=>a+q[1]-q[0],0),act=Math.max(1,dur-gapT);
+  return Object.assign(p,{spr:TH.spr,hsr2:TH.hsr,thrF:TH.f,X,Y,S,dist,vmax,acc,dec,apk,zd,zs,dur,blocks,sprints,series,hsr,gaps,gapT,act,mpm:dist/(act/60),load:Math.round(dist/25+hsr/4+2*(acc+dec)),pace:dist?act/(dist/1000):0});
 }
 
 /* ---------- estado ---------- */
@@ -547,9 +572,9 @@ function pitchSVG(p,t0,t1,m,cell){
     g+='</g>';
   }else if(m!='blank'){
     if(m=='track'){// recorrido suavizado (promedio de ~6 s) para quitar el temblor del GPS; más tenue si hay muchas vueltas en poco espacio
-      const st=p.st||5,hw=Math.max(1,Math.round((p.hz||1)*3));let pts='',np=0;
-      for(let i=0;i<tt.length;i+=st)if(inW(i)){let x=0,y=0,k=0;for(let j=Math.max(0,i-hw);j<=Math.min(tt.length-1,i+hw);j++){if(Math.abs(tt[j]-tt[i])>8)continue;x+=p.X[j];y+=p.Y[j];k++}pts+=(x/k).toFixed(1)+','+yy(y/k).toFixed(1)+' ';np++}
-      const dens=np/(l*w);g+='<polyline points="'+pts+'" fill="none" stroke="#ffffff" stroke-opacity="'+(dens>.6?.3:dens>.25?.4:.55)+'" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'}
+      const st=p.st||5,hw=Math.max(1,Math.round((p.hz||1)*3)),G=gapOf(1/(p.hz||1));let pts='',np=0,lt=null;const ln=[];// en un corte de señal la línea se interrumpe
+      for(let i=0;i<tt.length;i+=st)if(inW(i)){if(lt!=null&&tt[i]-lt>G){ln.push(pts);pts=''}lt=tt[i];let x=0,y=0,k=0;for(let j=Math.max(0,i-hw);j<=Math.min(tt.length-1,i+hw);j++){if(Math.abs(tt[j]-tt[i])>8)continue;x+=p.X[j];y+=p.Y[j];k++}pts+=(x/k).toFixed(1)+','+yy(y/k).toFixed(1)+' ';np++}
+      ln.push(pts);const dens=np/(l*w);g+=ln.filter(q=>q.indexOf(' ')<q.length-1).map(q=>'<polyline points="'+q+'" fill="none" stroke="#ffffff" stroke-opacity="'+(dens>.6?.3:dens>.25?.4:.55)+'" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>').join('')}
     p.sprints.filter(q=>inW(q.i0)).forEach(q=>{let pts='';for(let i=q.i0;i<=q.i1;i+=Math.max(1,(p.st||5)>>1))pts+=p.X[i].toFixed(1)+','+yy(p.Y[i]).toFixed(1)+' ';g+='<polyline points="'+pts+'" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="'+p.X[q.i1].toFixed(1)+'" cy="'+yy(p.Y[q.i1]).toFixed(1)+'" r=".9" fill="#fff"/>'});
   }
   g+='<rect x="0" y="0" width="'+l+'" height="'+w+'" '+s+'/><line x1="'+l/2+'" y1="0" x2="'+l/2+'" y2="'+w+'" '+s+'/><circle cx="'+l/2+'" cy="'+mid+'" r="'+Math.min(9.15,w*.143).toFixed(2)+'" '+s+'/>'+
@@ -627,14 +652,15 @@ function drawSpeed(){
   let g='';for(let v=0;v<=vm;v+=10)g+='<line x1="'+ml+'" x2="'+(W2-mr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--rule)"/><text x="'+(ml-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" fill="var(--mut)">'+v+'</text>';
   const step=W2<520?20:10;for(let m=0;m<=tm/60;m+=step)g+='<text x="'+x(m*60)+'" y="'+(H2-5)+'" text-anchor="middle" font-size="12" fill="var(--mut)">'+m+"'</text>";
   g+='<line x1="'+ml+'" x2="'+(W2-mr)+'" y1="'+y(p.spr)+'" y2="'+y(p.spr)+'" stroke="var(--mut)" stroke-dasharray="4 4"/><text x="'+(W2-mr)+'" y="'+(y(p.spr)-5)+'" text-anchor="end" font-size="12" fill="var(--mut)">umbral de sprint (km/h)</text>';
-  g+='<polyline fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" points="'+d.map(q=>x(q[0]).toFixed(1)+','+y(q[1]).toFixed(1)).join(' ')+'"/>';
+  (p.gaps||[]).filter(q=>q[1]-q[0]>=20).forEach(q=>{const a=x(q[0]),w=Math.max(2,x(q[1])-a);g+='<rect x="'+a+'" y="'+mt+'" width="'+w+'" height="'+(H2-mt-mb)+'" fill="#ff6b5b" fill-opacity=".1"/>'+(w>60?'<text x="'+(a+w/2)+'" y="'+(y(0)-8)+'" text-anchor="middle" font-size="12" fill="#ff6b5b">sin señal GPS · '+mmss(q[1]-q[0])+'</text>':'')});
+  {let pa='',mv=1;d.forEach(q=>{if(q[1]==null){mv=1;return}pa+=(mv?'M':'L')+x(q[0]).toFixed(1)+','+y(q[1]).toFixed(1);mv=0});g+='<path fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" d="'+pa+'"/>'}
   (sess().events||[]).filter(e=>e.type=='gol'||e.type=='golr').forEach(e=>{const at=e.at!=null?e.at:e.t;if(at>tm)return;const mine=e.p==p.name||e.a==p.name;g+='<line x1="'+x(at)+'" x2="'+x(at)+'" y1="'+mt+'" y2="'+(H2-mb)+'" stroke="'+(mine?'var(--acc)':'var(--mut)')+'" stroke-dasharray="2 3"/><text x="'+(x(at)+4)+'" y="'+(mt+10)+'" font-size="12" fill="'+(mine?'var(--acc)':'var(--mut)')+'">'+(e.type=='golr'?'Gol rival':e.p==p.name?'Su gol':e.a==p.name?'Su asistencia':'Gol')+'</text>'});
   g+=p.sprints.map(q=>'<circle cx="'+x(p.raw.t[q.i0])+'" cy="'+y(q.vm*3.6)+'" r="4" fill="#fff" stroke="var(--card)" stroke-width="2"/>').join('');
   g+='<line id="cx" y1="'+mt+'" y2="'+(H2-mb)+'" stroke="var(--mut)" visibility="hidden"/><rect x="'+ml+'" y="0" width="'+(W2-ml-mr)+'" height="'+H2+'" fill="transparent" id="hit"/>';
   s.innerHTML=g;const tip=$('#tip'),cxl=s.querySelector('#cx'),hit=s.querySelector('#hit');
-  hit.onpointermove=e=>{const rc=s.getBoundingClientRect(),t=(e.clientX-rc.left-ml)/(W2-ml-mr)*tm;let q=d[0];for(const z of d)if(Math.abs(z[0]-t)<Math.abs(q[0]-t))q=z;
+  hit.onpointermove=e=>{const rc=s.getBoundingClientRect(),t=(e.clientX-rc.left-ml)/(W2-ml-mr)*tm;let q=d[0];for(const z of d)if(z[1]!=null&&(q[1]==null||Math.abs(z[0]-t)<Math.abs(q[0]-t)))q=z;const gp=(p.gaps||[]).find(z=>t>=z[0]&&t<=z[1]);
     cxl.setAttribute('x1',x(q[0]));cxl.setAttribute('x2',x(q[0]));cxl.setAttribute('visibility','visible');
-    tip.style.display='block';tip.textContent="Min "+mmss(q[0])+' · '+fmt(q[1],1)+' km/h (promedio 5 s)';tip.style.left=Math.max(0,Math.min(x(q[0])+10,W2-tip.offsetWidth-4))+'px';tip.style.top='4px'};
+    tip.style.display='block';tip.textContent=gp?'Sin señal GPS entre min '+mmss(gp[0])+' y '+mmss(gp[1]):"Min "+mmss(q[0])+' · '+fmt(q[1],1)+' km/h (promedio 5 s)';tip.style.left=Math.max(0,Math.min(x(q[0])+10,W2-tip.offsetWidth-4))+'px';tip.style.top='4px'};
   hit.onpointerleave=()=>{tip.style.display='none';cxl.setAttribute('visibility','hidden')};
 }
 function dashboard(){
@@ -653,7 +679,7 @@ function dashboard(){
   $('#sprints').innerHTML=est(p)?'<tbody><tr><td>🔒 Los sprints necesitan el pod ARTyGOL: con 1 lectura por segundo o menos, un sprint de 3 s son solo 2 o 3 puntos.</td></tr></tbody>':p.sprints.length?'<thead><tr><th>Minuto</th><th>Duración</th><th>Distancia</th><th>Vel. máx</th></tr></thead><tbody>'+p.sprints.map(s=>'<tr><td>'+mmss(p.raw.t[s.i0])+'</td><td>'+fmt(p.raw.t[s.i1]-p.raw.t[s.i0],1)+' s</td><td>'+fmt(s.d)+' m</td><td>'+fmt(s.vm*3.6,1)+' km/h</td></tr>').join('')+'</tbody>':'<tbody><tr><td>Sin sprints sobre '+fmt(p.spr,1)+' km/h en esta sesión.</td></tr></tbody>';
   const mx=S.dur;['#w0','#w1'].forEach(id=>$(id).max=mx);if($('#w1').dataset.k!=cs+'-'+sel){$('#w0').value=0;$('#w1').value=mx;$('#w1').dataset.k=cs+'-'+sel;rpReset();$('#rpT').max=Math.ceil(p.raw.t[p.raw.t.length-1])}
 
-  $('#celNote').innerHTML=est(p)?'<p class="note" style="margin:-4px 0 10px">Medición estimada con el GPS del celular. <a href="#info" style="color:var(--acc)">¿Qué mide cada dato?</a></p>':'';
+  $('#celNote').innerHTML=(est(p)?'<p class="note" style="margin:-4px 0 10px">Medición estimada con el GPS del celular. <a href="#info" style="color:var(--acc)">¿Qué mide cada dato?</a></p>':'')+(gapTxt(p)?'<p class="note" style="margin:-4px 0 10px;color:#ff6b5b"><b>⚠ '+esc(gapTxt(p))+'</b></p>':'');
   drawPitch();drawSpeed();feedback();
 }
 
@@ -801,9 +827,9 @@ function parseCSV(txt){
   for(let i=1;i<lines.length;i++){const c=lines[i].split(/[,;]/),a=+c[la],b=+c[lo],tv=+c[it];if(!isFinite(a)||!isFinite(b)||!isFinite(tv)||(!a&&!b))continue;
     t.push(tv/(ms?1000:1));lat.push(a);lon.push(b);spd.push(sk>=0?+c[sk]/3.6:sm>=0?+c[sm]:NaN)}
   if(t.length<50)throw new Error('tiene muy pocas lecturas válidas ('+t.length+').');
-  const t0=t[0];for(let i=0;i<t.length;i++)t[i]-=t0;
-  if(spd.some(v=>!isFinite(v))){const c=Math.cos(lat[0]*Math.PI/180);spd[0]=0;for(let i=1;i<t.length;i++)spd[i]=Math.hypot((lon[i]-lon[i-1])*M*c,(lat[i]-lat[i-1])*M)/((t[i]-t[i-1])||.1)}
-  const raw={t:Float64Array.from(t),lat:Float64Array.from(lat),lon:Float64Array.from(lon),spd:Float64Array.from(spd)};
+  const t0=t[0];for(let i=0;i<t.length;i++)t[i]-=t0;const dev=!spd.some(v=>!isFinite(v));
+  if(!dev){const c=Math.cos(lat[0]*Math.PI/180);spd[0]=0;for(let i=1;i<t.length;i++)spd[i]=Math.hypot((lon[i]-lon[i-1])*M*c,(lat[i]-lat[i-1])*M)/((t[i]-t[i-1])||.1)}
+  let raw={t:Float64Array.from(t),lat:Float64Array.from(lat),lon:Float64Array.from(lon),spd:Float64Array.from(spd),dev};if(medDt(raw.t)>=.5)raw=cleanRaw(raw);
   return{raw,pitch:fitPitch(raw)};
 }
 function parseXMLTrack(txt){
@@ -816,15 +842,16 @@ function parseXMLTrack(txt){
 function rawFrom(t,lat,lon,spd){
   if(t.length<50)throw new Error('tiene muy pocas lecturas válidas ('+t.length+').');
   const t0=t[0];for(let i=0;i<t.length;i++)t[i]-=t0;
-  if(spd.some(v=>!isFinite(v))){// sin velocidad en el archivo: se calcula desde posiciones suavizadas (quita el temblor del GPS del celular)
+  const dev=!spd.some(v=>!isFinite(v));
+  if(!dev){// sin velocidad en el archivo: se calcula desde posiciones suavizadas (quita el temblor del GPS del celular)
     const c=Math.cos(lat[0]*Math.PI/180),n=t.length,E=lon.map(v=>(v-lon[0])*M*c),N=lat.map(v=>(v-lat[0])*M),hz=(n-1)/((t[n-1]-t[0])||1),k=Math.max(1,Math.round(hz*1.5)),sE=[],sN=[];
     for(let i=0;i<n;i++){let a=0,b=0,m=0;for(let j=Math.max(0,i-k);j<=Math.min(n-1,i+k);j++){a+=E[j];b+=N[j];m++}sE.push(a/m);sN.push(b/m)}
     for(let i=0;i<n;i++){const i0=Math.max(0,i-1),i1=Math.min(n-1,i+1);spd[i]=Math.min(12,Math.hypot(sE[i1]-sE[i0],sN[i1]-sN[i0])/((t[i1]-t[i0])||1))}}
-  const raw={t:Float64Array.from(t),lat:Float64Array.from(lat),lon:Float64Array.from(lon),spd:Float64Array.from(spd)};return{raw,pitch:fitPitch(raw),start:t0>1e9?t0:0}}
+  let raw={t:Float64Array.from(t),lat:Float64Array.from(lat),lon:Float64Array.from(lon),spd:Float64Array.from(spd),dev};if(t.length>2&&medDt(raw.t)>=.5)raw=cleanRaw(raw);return{raw,pitch:fitPitch(raw),start:t0>1e9?t0:0}}
 // Recorta el archivo a los minutos elegidos (antes de analizar)
 function trimRaw(s,from,to){const r=s.raw,a=(+from||0)*60,b=to>0?to*60:1e12;if(!a&&b>=1e12)return s;const k=[];for(let i=0;i<r.t.length;i++)if(r.t[i]>=a&&r.t[i]<=b)k.push(i);
   if(k.length<50)throw new Error('con ese recorte quedan muy pocas lecturas ('+k.length+').');const t0=r.t[k[0]],pk=A=>Float64Array.from(k,i=>A[i]);
-  const raw={t:Float64Array.from(k,i=>r.t[i]-t0),lat:pk(r.lat),lon:pk(r.lon),spd:pk(r.spd)};return Object.assign(s,{raw,pitch:fitPitch(raw),start:s.start>1e9?s.start+t0:s.start})}
+  const raw={t:Float64Array.from(k,i=>r.t[i]-t0),lat:pk(r.lat),lon:pk(r.lon),spd:pk(r.spd),dev:r.dev,cl:r.cl};return Object.assign(s,{raw,pitch:fitPitch(raw),start:s.start>1e9?s.start+t0:s.start})}
 function addSession(files,name,opt={}){
   const ok=[],bad=[];
   files.forEach(f=>{try{const s=trimRaw(f.bin?decodeSession(f.bin):/^\s*</.test(f.txt)?parseXMLTrack(f.txt):parseCSV(f.txt),opt.from,opt.to);ok.push(analyze(Object.assign(s,{name:f.name,pos:'Jugador',num:0})))}catch(e){bad.push(f.name+': '+e.message)}});
@@ -856,9 +883,12 @@ $('#sample').addEventListener('click',()=>{const p=build(SESS.find(s=>!s.importe
 const est=p=>p.hz<2;
 // Sello de la medición: celular (gratis), pod (Básico y Equipo) y pod con plan Pro DT. Textos por confirmar.
 const MEAS=['Medición estimada','Medición GPS ARTyGOL','Medición GPS de alta precisión'],meas=p=>est(p)?MEAS[0]:has('pro')?MEAS[2]:MEAS[1];
-function celQ(p){const t=p.raw.t;let g=0,mx=0;for(let i=1;i<t.length;i++){const d=t[i]-t[i-1];if(d>5)g++;if(d>mx)mx=d}return{g,mx,every:1/(p.hz||1)}}
+function celQ(p){const G=p.gaps||[];return{g:G.length,mx:G.reduce((a,q)=>Math.max(a,q[1]-q[0]),0),every:1/(p.hz||1)}}
+// Aviso de cortes de señal largos (1 min o más en total) para el dashboard y el PDF
+function gapTxt(p){const G=(p.gaps||[]).filter(q=>q[1]-q[0]>=20);if(!G.length||p.gapT<60)return'';const L=G.slice(0,3).map(q=>'min '+Math.floor(q[0]/60)+' a '+Math.ceil(q[1]/60));
+  return'Sin señal GPS '+mmss(p.gapT)+' min ('+L.join(', ')+(G.length>3?' y otros':'')+'). Ese tiempo no cuenta en distancia, velocidad ni mapa: pasa cuando se bloquea la pantalla o se cambia de app mientras graba.'}
 function celNote(p){const q=celQ(p);return'<div class="card celn"><div class="head"><h3 style="margin:0">Medición estimada</h3><span class="chip">GPS del celular</span></div>'+
-  '<p class="note">Tu celular grabó <b>1 lectura cada '+fmt(q.every,1)+' s</b>'+(q.g?' y tuvo <b>'+q.g+' corte'+(q.g>1?'s':'')+'</b> de más de 5 s (el más largo, '+mmss(q.mx)+')':' y no tuvo cortes largos')+'. El pod ARTyGOL graba <b>10 lecturas por segundo</b>, sin cortes.</p>'+
+  '<p class="note">Tu celular grabó <b>1 lectura cada '+fmt(q.every,1)+' s</b>'+(q.g?' y tuvo <b>'+q.g+' corte'+(q.g>1?'s':'')+'</b> de señal (el más largo, '+mmss(q.mx)+')':' y no tuvo cortes largos')+'. El pod ARTyGOL graba <b>10 lecturas por segundo</b>, sin cortes.</p>'+
   '<p class="note">Con el celular ves tu distancia, velocidad máxima y mapa de calor con la precisión del GPS del teléfono (unos 5 m). Los sprints, arranques, frenadas, zonas y el Puntaje 0–100 necesitan el pod. <a href="#info" style="color:var(--acc)">Ver qué cambia con el pod</a></p></div>'}
 function radarCel(){const R=105,pt=(k,v)=>[Math.cos(-Math.PI/2+k*2*Math.PI/5)*R*v/100,Math.sin(-Math.PI/2+k*2*Math.PI/5)*R*v/100];
   $('#radar').innerHTML=[50,100].map(v=>'<polygon points="'+[0,1,2,3,4].map(k=>pt(k,v).map(n=>n.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="var(--rule)" stroke-dasharray="4 4"/>').join('')+
@@ -876,15 +906,17 @@ function recUI(){const on=!!(REC_&&REC_.on),has_=!!(REC_&&REC_.pts.length);$('#r
   if(!REC_)return;const P=REC_.pts,dur=P.length?(P[P.length-1][0]-P[0][0])/1000:0,a=REC_.acc;
   $('#recT').textContent=$('#recBT').textContent=mmss(dur);$('#recN').textContent=fmt(P.length);$('#recG').textContent=REC_.gaps;
   $('#recA').textContent=a==null?'–':a<=8?'Buena':a<=20?'Regular':'Mala';$('#recA').style.color=a==null?'':a<=8?'var(--acc)':a<=20?'#ffc24b':'#ff6b5b';$('#recA').title=a==null?'':'Error estimado: '+Math.round(a)+' m'}
-async function recLock(){if(!REC_||!REC_.on||document.visibilityState!='visible')return;try{if('wakeLock'in navigator&&!REC_.lk){REC_.lk=await navigator.wakeLock.request('screen');REC_.lk.addEventListener('release',()=>{if(REC_)REC_.lk=null})}}catch(e){}}
+async function recLock(){if(!REC_||!REC_.on||document.visibilityState!='visible')return;try{if('wakeLock'in navigator&&!REC_.lk){REC_.lk=await navigator.wakeLock.request('screen');REC_.lk.addEventListener('release',()=>{if(REC_){REC_.lk=null;setTimeout(recLock,1000)}})}}catch(e){}}
 function recPos(g){if(!REC_||!REC_.on)return;const c=g.coords,t=g.timestamp||Date.now(),P=REC_.pts,last=P[P.length-1];REC_.acc=c.accuracy;
   if(c.accuracy>35){recUI();return}// lectura demasiado imprecisa: no se guarda
-  if(last&&t<=last[0])return;if(last&&t-last[0]>5000)REC_.gaps++;
+  if(last&&t<=last[0])return;if(last&&t-last[0]>10000){REC_.gaps++;REC_.lost=(REC_.lost||0)+(t-last[0])/1000;
+    if(t-last[0]>30000)recWarn('Se cortó la señal '+mmss((t-last[0])/1000)+' min: el teléfono dejó de entregar GPS (pantalla bloqueada o app en segundo plano). Ese tramo quedará marcado como “sin señal”.')}
   P.push([t,+c.latitude.toFixed(7),+c.longitude.toFixed(7),c.speed!=null&&c.speed>=0?+c.speed.toFixed(2):null,Math.round(c.accuracy)]);
   if(P.length%10==0)recSave();recUI()}
+function recWarn(m){const e=$('#recMsg');e.innerHTML='<b style="color:#ff6b5b">⚠ '+esc(m)+'</b>';try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}}
 function recStart(){if(!('geolocation'in navigator)){$('#recMsg').textContent='Este navegador no permite usar el GPS.';return}
   if(!REC_)REC_={name:$('#recName').value.trim(),t0:Date.now(),pts:[],gaps:0,acc:null};REC_.on=true;REC_.lk=null;
-  $('#recMsg').textContent='Buscando señal… Espera a que la señal diga Buena antes de que empiece el partido.';
+  $('#recMsg').innerHTML='Buscando señal… Cuando diga <b>Buena</b>, toca <b>Pantalla negra</b> y guarda el celular. <b>No lo bloquees ni cambies de app:</b> el navegador pausa el GPS y ese tramo queda sin datos.';
   REC_.w=navigator.geolocation.watchPosition(recPos,e=>{$('#recMsg').textContent=e.code==1?'Sin permiso para usar la ubicación. Actívalo en los ajustes del navegador y vuelve a intentar.':'El GPS no responde todavía ('+e.message+'). Sigue intentando…';if(e.code==1)recStop()},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
   recLock();if(!('wakeLock'in navigator))$('#recMsg').textContent+=' Este navegador no puede mantener la pantalla encendida: desactiva el bloqueo automático mientras grabas.';
   recSave();recUI()}
@@ -898,7 +930,9 @@ $('#recEnd').addEventListener('click',()=>{if(!REC_)return;if(REC_.on&&!confirm(
 $('#recDrop').addEventListener('click',()=>{if(!confirm('¿Descartar esta grabación? No se puede deshacer.'))return;recStop();REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent=''});
 $('#recDark').addEventListener('click',()=>{$('#recBlack').hidden=false});
 {let tm=null;const bl=$('#recBlack'),up=()=>{clearTimeout(tm)};bl.addEventListener('pointerdown',()=>{tm=setTimeout(()=>{bl.hidden=true},2000)});['pointerup','pointercancel','pointerleave'].forEach(k=>bl.addEventListener(k,up));bl.addEventListener('contextmenu',e=>e.preventDefault())}
-document.addEventListener('visibilitychange',()=>{if(!REC_||!REC_.on)return;if(document.visibilityState=='visible'){recLock();$('#recMsg').textContent='Volviste a la app: la grabación sigue. Si la pantalla se apagó, puede haber un corte en ese tramo.'}else recSave()});
+document.addEventListener('visibilitychange',()=>{if(!REC_||!REC_.on)return;if(document.visibilityState=='visible'){recLock();const off=REC_.hid?(Date.now()-REC_.hid)/1000:0;REC_.hid=0;
+  if(off>=10)recWarn('Estuviste '+mmss(off)+' min fuera de ARTyGOL o con la pantalla bloqueada. En ese tiempo el navegador pausa el GPS, así que ese tramo queda sin datos. Para que no pase, usa Pantalla negra en vez de bloquear el teléfono.');
+  else $('#recMsg').textContent='Volviste a la app: la grabación sigue.'}else{REC_.hid=Date.now();recSave()}});
 try{const o=JSON.parse(localStorage.getItem(RK_)||'null');if(o&&o.pts&&o.pts.length){REC_=Object.assign(o,{on:false,w:null,lk:null});$('#recMsg').textContent='Hay una grabación sin terminar ('+fmt(o.pts.length)+' lecturas). Puedes seguir grabando, analizarla o descartarla.'}}catch(e){}
 recUI();
 
@@ -1436,7 +1470,7 @@ async function pdfPlayer(D,S,j,cont){const P=S.players,p=P[j],g=()=>D.g;
   tx(g(),p.name,PDM+50,D.y+20,{f:PFC,w:700,s:24,max:PDW-2*PDM-60});
   tx(g(),[p.pos,'jugó '+mmss(p.dur)+' min',ng?ng+' gol'+(ng>1?'es':''):'',na?na+' asistencia'+(na>1?'s':''):'',S.name,S.date].filter(Boolean).join(' · '),PDM+50,D.y+34,{s:8.5,c:'#93a38e',max:PDW-2*PDM-60});D.y+=50;
   const avgS=P.reduce((a,q)=>a+q.sprints.length,0)/P.length,dS=Math.round(p.sprints.length-avgS);
-  await pdfTiles(D,[['Distancia',fmt(p.dist/1000,2)+' km',fmt(p.mpm)+' m por minuto'],['Velocidad máx',fmt(p.vmax*3.6,1)+' km/h','en esta sesión'],['Sprints',String(p.sprints.length),P.length>1?(dS>=0?'+':'')+dS+' vs promedio del equipo':'sobre '+fmt(p.spr,1)+' km/h'],['Arranques',p.hz<2?'–':String(p.acc),p.hz<2?'pocas lecturas por segundo':p.dec+' frenadas · pico '+fmt(p.apk,1)+' m/s²']]);
+  await pdfTiles(D,[['Distancia',fmt(p.dist/1000,2)+' km',fmt(p.mpm)+' m por minuto'],['Velocidad máx',fmt(p.vmax*3.6,1)+' km/h','en esta sesión'],['Sprints',est(p)?'–':String(p.sprints.length),est(p)?'necesitan el pod ARTyGOL':P.length>1?(dS>=0?'+':'')+dS+' vs promedio del equipo':'sobre '+fmt(p.spr,1)+' km/h'],['Arranques',p.hz<2?'–':String(p.acc),p.hz<2?'pocas lecturas por segundo':p.dec+' frenadas · pico '+fmt(p.apk,1)+' m/s²']]);
   await pdfTiles(D,[['Duración',mmss(p.dur)],['Ritmo medio',mmss(p.pace)+'/km'],['Carga estimada',p.load+' UA']].concat(kcalOf(p)!=null?[['Calorías (estimadas)',fmt(kcalOf(p))+' kcal']]:[]),34);
   // mapa de calor grande + radar
   const F=p.pitch,ar=(F.W+4)/(F.L+4),cw=PDW-2*PDM,sw0=(cw-10)/2,shN=(sw0-20)*ar+44,lay=f=>{const hw=cw*f,hh=hw*ar,rw=cw-hw-10;return{hw,hh,rw,bh:Math.max(hh+40,Math.min(rw*.8+70,235))}};
@@ -1473,8 +1507,10 @@ async function pdfPlayer(D,S,j,cont){const P=S.players,p=P[j],g=()=>D.g;
   g().setLineDash([3,3]);g().strokeStyle='#93a38e';g().beginPath();g().moveTo(gx0,Y(p.spr));g().lineTo(gx1,Y(p.spr));g().stroke();g().setLineDash([]);tx(g(),'umbral de sprint',gx1,Y(p.spr)-3,{s:6.5,c:'#93a38e',a:'right'});
   EV.filter(e=>e.type=='gol'||e.type=='golr').forEach(e=>{const at=e.at!=null?e.at:e.t;if(at>tm)return;const mine=e.p==p.name||e.a==p.name;g().strokeStyle=mine?COL.acc:'#93a38e';g().setLineDash([2,3]);g().beginPath();g().moveTo(X(at),gy0);g().lineTo(X(at),gy1);g().stroke();g().setLineDash([]);
     tx(g(),e.type=='golr'?'Gol rival':e.p==p.name?'Su gol':e.a==p.name?'Su asistencia':'Gol',X(at)+3,gy0+8,{s:6.5,c:mine?COL.acc:'#93a38e'})});
-  g().strokeStyle=COL.acc;g().lineWidth=1.2;g().lineJoin='round';g().beginPath();p.series.forEach((q,i)=>i?g().lineTo(X(q[0]),Y(Math.min(vm,q[1]))):g().moveTo(X(q[0]),Y(Math.min(vm,q[1]))));g().stroke();
+  (p.gaps||[]).filter(q=>q[1]-q[0]>=20).forEach(q=>{const a=X(q[0]),w=Math.max(1,X(q[1])-a);g().fillStyle='rgba(255,107,91,.12)';g().fillRect(a,gy0,w,gy1-gy0);if(w>50)tx(g(),'sin señal GPS · '+mmss(q[1]-q[0]),a+w/2,Y(0)-6,{s:7,c:'#ff6b5b',a:'center'})});
+  g().strokeStyle=COL.acc;g().lineWidth=1.2;g().lineJoin='round';g().beginPath();{let mv=1;p.series.forEach(q=>{if(q[1]==null){mv=1;return}mv?g().moveTo(X(q[0]),Y(Math.min(vm,q[1]))):g().lineTo(X(q[0]),Y(Math.min(vm,q[1])));mv=0})}g().stroke();
   p.sprints.forEach(q=>{g().fillStyle='#fff';g().beginPath();g().arc(X(p.raw.t[q.i0]),Y(Math.min(vm,q.vm*3.6)),2.2,0,7);g().fill()});D.y=top+vh+10;
+  if(gapTxt(p)){await D.room(24);wrapTx(g(),gapTxt(p),PDM,D.y+8,cw,10,{s:8,w:600,c:'#ff6b5b'});D.y+=24}
   // sprints
   const sp=p.sprints;let i=0;
   do{await D.room(70);const fit=Math.max(1,Math.min(sp.length-i,Math.floor((PDH-40-D.y-44)/14))),h=sp.length?40+fit*14:44;top=D.y;rr(g(),PDM,top,cw,h,8,'#111511',COL.acc+'60');tx(g(),'Sprints'+(i?' (continuación)':''),PDM+10,top+18,{f:PFC,w:700,s:13});
@@ -1572,7 +1608,7 @@ fillCfg();brand();gate();navUI();sessLoad();
 if(!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.04-5';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.06-1';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   if(m&&m[1]!=APPV){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').')}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
 $('#updGo').addEventListener('click',async()=>{try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(e){}location.reload()});
