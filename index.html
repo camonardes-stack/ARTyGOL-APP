@@ -28,7 +28,7 @@ h3{font-size:22px;margin:0 0 10px;font-weight:700}
 .fig{position:relative;min-height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;color:var(--acc)}
 header .wrap{display:flex;align-items:center;gap:12px;padding-top:16px;padding-bottom:12px}
-.logo{width:58px;height:47px;flex:none;color:#fff}.logo img{width:100%;height:100%;object-fit:contain}
+.logo{width:58px;height:47px;flex:none;color:#fff;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}.logo::after{content:'';position:absolute;right:-2px;top:-2px;width:12px;height:12px;border-radius:50%;border:2px solid var(--bg,#0a0c0a);background:#5d6b58;opacity:0;transition:opacity .3s}.logo.v-ok::after{background:var(--acc);opacity:1}.logo.v-new::after{background:#ff4d3d;opacity:1;animation:vpulse 1.6s infinite}@keyframes vpulse{50%{box-shadow:0 0 0 5px #ff4d3d55}}.logo img{width:100%;height:100%;object-fit:contain}
 .brand .by{font-size:1.12em}.brand b{display:block;font:500 25px/1.1 Inter,sans-serif;color:#fff;letter-spacing:3px}.brand small{color:var(--mut);font-size:13px}
 .team{margin-left:auto;display:flex;align-items:center;gap:10px;text-align:right;font-size:13px;color:var(--mut)}.team strong{display:block;color:var(--ink);font-size:16px;line-height:1.2}.team img{width:52px;height:52px;object-fit:contain;flex:none}
 .card{background:var(--card);border:1px solid var(--accd);border-radius:14px;padding:clamp(12px,2vw,18px);margin-bottom:14px}
@@ -116,7 +116,7 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
 </head>
 <body>
 <header><div class="wrap">
-  <div class="logo" id="logo"></div>
+  <div class="logo" id="logo" role="button" tabindex="0" aria-label="Versión de la app" title="Toca para buscar actualizaciones"></div>
   <div class="brand"><b id="bName">ARTyGOL</b><small id="bTag">GPS Football Tracker</small></div>
   <div class="team"><img id="tCrest" alt="" hidden><div><strong id="tName">Club</strong><span id="tSub"></span></div></div>
 </div></header>
@@ -1608,10 +1608,15 @@ fillCfg();brand();gate();navUI();sessLoad();
 if(!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.06-1';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.06-2';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
-  if(m&&m[1]!=APPV){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').')}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
-$('#updGo').addEventListener('click',async()=>{try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(e){}location.reload()});
+  const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
+  if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
+// Punto en el logo: verde = al día, rojo = hay versión nueva (tocar el logo actualiza al tiro)
+function verDot(st){const l=$('#logo');l.classList.toggle('v-ok',st=='ok');l.classList.toggle('v-new',st=='new');l.title=st=='new'?'Hay una versión nueva: toca para actualizar':st=='ok'?'App al día ('+APPV+'). Toca para revisar de nuevo':'Toca para buscar actualizaciones'}
+async function updNow(){toast('Actualizando ARTyGOL…');try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(e){}location.reload()}
+$('#updGo').addEventListener('click',updNow);
+{const go=async()=>{if($('#logo').classList.contains('v-new'))return updNow();if(await updCheck(true))updNow()};$('#logo').addEventListener('click',go);$('#logo').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go()}})}
 $('#updChk').addEventListener('click',e=>{e.preventDefault();updCheck(true)});
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(Date.now()-hidAt>60000)updCheck()});
 setTimeout(updCheck,4000);
