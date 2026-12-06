@@ -496,21 +496,30 @@ const gapOf=dt=>Math.max(10,4*dt);
 function cleanRaw(raw){
   const t=raw.t,n=t.length,c=Math.cos(raw.lat[0]*Math.PI/180),E=new Float64Array(n),N=new Float64Array(n);
   for(let i=0;i<n;i++){E[i]=(raw.lon[i]-raw.lon[0])*M*c;N[i]=(raw.lat[i]-raw.lat[0])*M}
-  const ok=(a,b)=>Math.hypot(E[b]-E[a],N[b]-N[a])-5<=VMAXC*Math.abs(t[b]-t[a]);
+  const ok=(a,b)=>Math.hypot(E[b]-E[a],N[b]-N[a])-5<=VMAXC*Math.abs(t[b]-t[a]),G0=gapOf(medDt(t));
+  // tramos entre cortes: cada tramo se filtra por separado (al volver la señal no se compara con el punto de antes del corte)
+  const sg0=new Int32Array(n);for(let i=1;i<n;i++)sg0[i]=sg0[i-1]+(t[i]-t[i-1]>G0?1:0);
   // pasada hacia adelante y hacia atrás: un punto queda solo si ninguna de las dos lo ve como salto
-  const pass=dir=>{const k=new Uint8Array(n);let a=dir>0?0:n-1,rej=0;k[a]=1;for(let i=a+dir;i>=0&&i<n;i+=dir){if(ok(a,i)||++rej>=3){k[i]=1;a=i;rej=0}}return k};
-  const f=pass(1),b=pass(-1),I=[];for(let i=0;i<n;i++)if(f[i]&&b[i])I.push(i);
+  const pass=dir=>{const k=new Uint8Array(n);let a=-1,rej=0;for(let i=dir>0?0:n-1;i>=0&&i<n;i+=dir){if(a<0||sg0[a]!=sg0[i]){k[i]=1;a=i;rej=0;continue}if(ok(a,i)||++rej>=3){k[i]=1;a=i;rej=0}}return k};
+  // al empezar o al volver la señal el GPS todavía se está ubicando: se descartan los primeros 3 s del tramo,
+  // y hasta 15 s más mientras las posiciones sigan saltando a más de 22 km/h
+  const fresh=new Uint8Array(n);{let s0=0,on=1;for(let i=0;i<n;i++){if(i&&sg0[i]!=sg0[i-1]){s0=i;on=1}if(!on)continue;const el=t[i]-t[s0];
+    if(el<3||el<18&&i+1<n&&sg0[i+1]==sg0[i]&&Math.hypot(E[i+1]-E[i],N[i+1]-N[i])/((t[i+1]-t[i])||1)>6)fresh[i]=1;else on=0}}
+  const f=pass(1),b=pass(-1);let I=[];for(let i=0;i<n;i++)if(f[i]&&b[i]&&!fresh[i])I.push(i);
   if(I.length<n*.5){I.length=0;for(let i=0;i<n;i++)I.push(i)}// si se descarta demasiado, mejor no tocar nada
-  const m=I.length,T=Float64Array.from(I,i=>t[i]),G=gapOf(medDt(T)),hz=1/medDt(T),k=Math.max(1,Math.round(hz*1.5)),sE=new Float64Array(m),sN=new Float64Array(m),V=new Float64Array(m);
   // posiciones suavizadas sin cruzar un corte, y velocidad desde esas posiciones
-  const seg=new Int32Array(m);for(let i=1;i<m;i++)seg[i]=seg[i-1]+(T[i]-T[i-1]>G?1:0);
-  for(let i=0;i<m;i++){let a=0,q=0,w=0;for(let j=Math.max(0,i-k);j<=Math.min(m-1,i+k);j++){if(seg[j]!=seg[i])continue;a+=E[I[j]];q+=N[I[j]];w++}sE[i]=a/w;sN[i]=q/w}
-  for(let i=0;i<m;i++){let i0=i>0&&seg[i-1]==seg[i]?i-1:i,i1=i<m-1&&seg[i+1]==seg[i]?i+1:i;V[i]=i0==i1?0:Math.min(VMAXC,Math.hypot(sE[i1]-sE[i0],sN[i1]-sN[i0])/((T[i1]-T[i0])||1))
-    if(raw.dev){const v=raw.spd[I[i]];if(isFinite(v)&&v>=0&&v<=VMAXC)V[i]=v}}
-  return{t:T,lat:Float64Array.from(I,i=>raw.lat[i]),lon:Float64Array.from(I,i=>raw.lon[i]),spd:V,dev:raw.dev,cl:1,drop:n-m};
+  const spdFor=I=>{const m=I.length,T=Float64Array.from(I,i=>t[i]),G=gapOf(medDt(T)),hz=1/medDt(T),k=Math.max(1,Math.round(hz*1.5)),sE=new Float64Array(m),sN=new Float64Array(m),V=new Float64Array(m);
+    const seg=new Int32Array(m);for(let i=1;i<m;i++)seg[i]=seg[i-1]+(T[i]-T[i-1]>G?1:0);
+    for(let i=0;i<m;i++){let a=0,q=0,w=0;for(let j=Math.max(0,i-k);j<=Math.min(m-1,i+k);j++){if(seg[j]!=seg[i])continue;a+=E[I[j]];q+=N[I[j]];w++}sE[i]=a/w;sN[i]=q/w}
+    for(let i=0;i<m;i++){const i0=i>0&&seg[i-1]==seg[i]?i-1:i,i1=i<m-1&&seg[i+1]==seg[i]?i+1:i;V[i]=i0==i1?0:Math.min(VMAXC,Math.hypot(sE[i1]-sE[i0],sN[i1]-sN[i0])/((T[i1]-T[i0])||1));
+      if(raw.dev){const v=raw.spd[I[i]];if(isFinite(v)&&v>=0&&v<VMAXC)V[i]=v}}
+    return{T,V}};
+  // una lectura que llega al tope (36 km/h) es un salto que pasó el filtro: se quita y se calcula de nuevo
+  let r=spdFor(I);for(let it=0;it<3;it++){const B=new Set();r.V.forEach((v,i)=>{if(v>=VMAXC-.01)B.add(I[i])});if(!B.size||B.size>I.length*.1)break;I=I.filter(i=>!B.has(i));r=spdFor(I)}
+  return{t:r.T,lat:Float64Array.from(I,i=>raw.lat[i]),lon:Float64Array.from(I,i=>raw.lon[i]),spd:r.V,dev:raw.dev,cl:2,drop:n-I.length};
 }
 function analyze(p){
-  if(!p.raw.cl&&p.raw.t.length>2&&medDt(p.raw.t)>=.5)p.raw=cleanRaw(p.raw);
+  if((p.raw.cl||0)<2&&p.raw.t.length>2&&medDt(p.raw.t)>=.5)p.raw=cleanRaw(p.raw);
   const{raw,pitch:P}=p,n=raw.t.length,c=Math.cos(P.lat0*Math.PI/180),ca=Math.cos(-P.ang),sa=Math.sin(-P.ang);
   const X=new Float32Array(n),Y=new Float32Array(n),S=new Float32Array(n);
   for(let i=0;i<n;i++){const e=(raw.lon[i]-P.lon0)*M*c,q=(raw.lat[i]-P.lat0)*M;X[i]=e*ca-q*sa-P.x0;Y[i]=e*sa+q*ca-P.y0}
@@ -575,7 +584,7 @@ function pitchSVG(p,t0,t1,m,cell){
       const st=p.st||5,hw=Math.max(1,Math.round((p.hz||1)*3)),G=gapOf(1/(p.hz||1));let pts='',np=0,lt=null;const ln=[];// en un corte de señal la línea se interrumpe
       for(let i=0;i<tt.length;i+=st)if(inW(i)){if(lt!=null&&tt[i]-lt>G){ln.push(pts);pts=''}lt=tt[i];let x=0,y=0,k=0;for(let j=Math.max(0,i-hw);j<=Math.min(tt.length-1,i+hw);j++){if(Math.abs(tt[j]-tt[i])>8)continue;x+=p.X[j];y+=p.Y[j];k++}pts+=(x/k).toFixed(1)+','+yy(y/k).toFixed(1)+' ';np++}
       ln.push(pts);const dens=np/(l*w);g+=ln.filter(q=>q.indexOf(' ')<q.length-1).map(q=>'<polyline points="'+q+'" fill="none" stroke="#ffffff" stroke-opacity="'+(dens>.6?.3:dens>.25?.4:.55)+'" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>').join('')}
-    p.sprints.filter(q=>inW(q.i0)).forEach(q=>{let pts='';for(let i=q.i0;i<=q.i1;i+=Math.max(1,(p.st||5)>>1))pts+=p.X[i].toFixed(1)+','+yy(p.Y[i]).toFixed(1)+' ';g+='<polyline points="'+pts+'" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="'+p.X[q.i1].toFixed(1)+'" cy="'+yy(p.Y[q.i1]).toFixed(1)+'" r=".9" fill="#fff"/>'});
+    (est(p)?[]:p.sprints).filter(q=>inW(q.i0)).forEach(q=>{let pts='';for(let i=q.i0;i<=q.i1;i+=Math.max(1,(p.st||5)>>1))pts+=p.X[i].toFixed(1)+','+yy(p.Y[i]).toFixed(1)+' ';g+='<polyline points="'+pts+'" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="'+p.X[q.i1].toFixed(1)+'" cy="'+yy(p.Y[q.i1]).toFixed(1)+'" r=".9" fill="#fff"/>'});
   }
   g+='<rect x="0" y="0" width="'+l+'" height="'+w+'" '+s+'/><line x1="'+l/2+'" y1="0" x2="'+l/2+'" y2="'+w+'" '+s+'/><circle cx="'+l/2+'" cy="'+mid+'" r="'+Math.min(9.15,w*.143).toFixed(2)+'" '+s+'/>'+
    (l<50?[0,1].map(e=>{// baby fútbol / futsal: área de 6 m en forma de D desde cada palo (arco de 3 m)
@@ -655,7 +664,7 @@ function drawSpeed(){
   (p.gaps||[]).filter(q=>q[1]-q[0]>=20).forEach(q=>{const a=x(q[0]),w=Math.max(2,x(q[1])-a);g+='<rect x="'+a+'" y="'+mt+'" width="'+w+'" height="'+(H2-mt-mb)+'" fill="#ff6b5b" fill-opacity=".1"/>'+(w>60?'<text x="'+(a+w/2)+'" y="'+(y(0)-8)+'" text-anchor="middle" font-size="12" fill="#ff6b5b">sin señal GPS · '+mmss(q[1]-q[0])+'</text>':'')});
   {let pa='',mv=1;d.forEach(q=>{if(q[1]==null){mv=1;return}pa+=(mv?'M':'L')+x(q[0]).toFixed(1)+','+y(q[1]).toFixed(1);mv=0});g+='<path fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" d="'+pa+'"/>'}
   (sess().events||[]).filter(e=>e.type=='gol'||e.type=='golr').forEach(e=>{const at=e.at!=null?e.at:e.t;if(at>tm)return;const mine=e.p==p.name||e.a==p.name;g+='<line x1="'+x(at)+'" x2="'+x(at)+'" y1="'+mt+'" y2="'+(H2-mb)+'" stroke="'+(mine?'var(--acc)':'var(--mut)')+'" stroke-dasharray="2 3"/><text x="'+(x(at)+4)+'" y="'+(mt+10)+'" font-size="12" fill="'+(mine?'var(--acc)':'var(--mut)')+'">'+(e.type=='golr'?'Gol rival':e.p==p.name?'Su gol':e.a==p.name?'Su asistencia':'Gol')+'</text>'});
-  g+=p.sprints.map(q=>'<circle cx="'+x(p.raw.t[q.i0])+'" cy="'+y(q.vm*3.6)+'" r="4" fill="#fff" stroke="var(--card)" stroke-width="2"/>').join('');
+  g+=(est(p)?[]:p.sprints).map(q=>'<circle cx="'+x(p.raw.t[q.i0])+'" cy="'+y(q.vm*3.6)+'" r="4" fill="#fff" stroke="var(--card)" stroke-width="2"/>').join('');
   g+='<line id="cx" y1="'+mt+'" y2="'+(H2-mb)+'" stroke="var(--mut)" visibility="hidden"/><rect x="'+ml+'" y="0" width="'+(W2-ml-mr)+'" height="'+H2+'" fill="transparent" id="hit"/>';
   s.innerHTML=g;const tip=$('#tip'),cxl=s.querySelector('#cx'),hit=s.querySelector('#hit');
   hit.onpointermove=e=>{const rc=s.getBoundingClientRect(),t=(e.clientX-rc.left-ml)/(W2-ml-mr)*tm;let q=d[0];for(const z of d)if(z[1]!=null&&(q[1]==null||Math.abs(z[0]-t)<Math.abs(q[0]-t)))q=z;const gp=(p.gaps||[]).find(z=>t>=z[0]&&t<=z[1]);
@@ -1489,7 +1498,7 @@ async function pdfPlayer(D,S,j,cont){const P=S.players,p=P[j],g=()=>D.g;
   const sw=(cw-10)/2,sh=(sw-20)*ar+34;await D.room(sh+10);top=D.y;
   for(const [k,m,t] of [[0,'track','Recorrido completo'],[1,'sprint','Sprints en la cancha']]){const x=PDM+k*(sw+10);rr(g(),x,top,sw,sh,8,'#111511',COL.acc+'60');tx(g(),t,x+10,top+18,{f:PFC,w:700,s:13});
     const r=pitchSVG(p,-1,1e9,m,2),ii=await svgImg(r.vb,r.g,sw-20,(sw-20)*ar);if(ii)g().drawImage(ii,x+10,top+26,sw-20,(sw-20)*ar);
-    if(m=='sprint'&&!p.sprints.length)tx(g(),'Sin sprints sobre '+fmt(p.spr,1)+' km/h',x+sw/2,top+26+(sw-20)*ar/2+4,{s:9,w:600,c:'#eef5ea',a:'center'})}
+    if(m=='sprint'&&(est(p)||!p.sprints.length))tx(g(),est(p)?'Los sprints necesitan el pod ARTyGOL':'Sin sprints sobre '+fmt(p.spr,1)+' km/h',x+sw/2,top+26+(sw-20)*ar/2+4,{s:9,w:600,c:'#eef5ea',a:'center'})}
   D.y=top+sh+10;
   // zonas de velocidad + metros por bloque
   const zh=150;await D.room(zh+10);top=D.y;rr(g(),PDM,top,sw,zh,8,'#111511',COL.acc+'60');tx(g(),'Tiempo en cada zona de velocidad',PDM+10,top+18,{f:PFC,w:700,s:13});
@@ -1509,12 +1518,12 @@ async function pdfPlayer(D,S,j,cont){const P=S.players,p=P[j],g=()=>D.g;
     tx(g(),e.type=='golr'?'Gol rival':e.p==p.name?'Su gol':e.a==p.name?'Su asistencia':'Gol',X(at)+3,gy0+8,{s:6.5,c:mine?COL.acc:'#93a38e'})});
   (p.gaps||[]).filter(q=>q[1]-q[0]>=20).forEach(q=>{const a=X(q[0]),w=Math.max(1,X(q[1])-a);g().fillStyle='rgba(255,107,91,.12)';g().fillRect(a,gy0,w,gy1-gy0);if(w>50)tx(g(),'sin señal GPS · '+mmss(q[1]-q[0]),a+w/2,Y(0)-6,{s:7,c:'#ff6b5b',a:'center'})});
   g().strokeStyle=COL.acc;g().lineWidth=1.2;g().lineJoin='round';g().beginPath();{let mv=1;p.series.forEach(q=>{if(q[1]==null){mv=1;return}mv?g().moveTo(X(q[0]),Y(Math.min(vm,q[1]))):g().lineTo(X(q[0]),Y(Math.min(vm,q[1])));mv=0})}g().stroke();
-  p.sprints.forEach(q=>{g().fillStyle='#fff';g().beginPath();g().arc(X(p.raw.t[q.i0]),Y(Math.min(vm,q.vm*3.6)),2.2,0,7);g().fill()});D.y=top+vh+10;
+  (est(p)?[]:p.sprints).forEach(q=>{g().fillStyle='#fff';g().beginPath();g().arc(X(p.raw.t[q.i0]),Y(Math.min(vm,q.vm*3.6)),2.2,0,7);g().fill()});D.y=top+vh+10;
   if(gapTxt(p)){await D.room(24);wrapTx(g(),gapTxt(p),PDM,D.y+8,cw,10,{s:8,w:600,c:'#ff6b5b'});D.y+=24}
   // sprints
-  const sp=p.sprints;let i=0;
+  const sp=est(p)?[]:p.sprints;let i=0;
   do{await D.room(70);const fit=Math.max(1,Math.min(sp.length-i,Math.floor((PDH-40-D.y-44)/14))),h=sp.length?40+fit*14:44;top=D.y;rr(g(),PDM,top,cw,h,8,'#111511',COL.acc+'60');tx(g(),'Sprints'+(i?' (continuación)':''),PDM+10,top+18,{f:PFC,w:700,s:13});
-    if(!sp.length){tx(g(),'Sin sprints sobre '+fmt(p.spr,1)+' km/h en esta sesión.',PDM+10,top+34,{s:8.5,c:'#93a38e'});D.y=top+h+10;break}
+    if(!sp.length){tx(g(),est(p)?'Los sprints necesitan el pod ARTyGOL: con 1 lectura por segundo o menos, un sprint de 3 s son solo 2 o 3 puntos.':'Sin sprints sobre '+fmt(p.spr,1)+' km/h en esta sesión.',PDM+10,top+34,{s:8.5,c:'#93a38e'});D.y=top+h+10;break}
     const cx=[PDM+10,PDM+cw*.38,PDM+cw*.64,PDM+cw-10];['Minuto','Duración','Distancia','Vel. máx'].forEach((t,k)=>tx(g(),t,cx[k],top+34,{s:7,w:600,c:'#93a38e',a:k?'right':'left'}));
     for(let k=0;k<fit;k++,i++){const s=sp[i],yy=top+48+k*14;[mmss(p.raw.t[s.i0]),fmt(p.raw.t[s.i1]-p.raw.t[s.i0],1)+' s',fmt(s.d)+' m',fmt(s.vm*3.6,1)+' km/h'].forEach((t,c)=>tx(g(),t,cx[c],yy,{s:8.5,a:c?'right':'left'}))}
     D.y=top+h+10}while(i<sp.length);
@@ -1608,7 +1617,7 @@ fillCfg();brand();gate();navUI();sessLoad();
 if(!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.06-2';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.06-3';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
