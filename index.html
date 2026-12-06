@@ -494,6 +494,10 @@ const VMAXC=10;
 function medDt(t){const n=t.length;if(n<2)return .1;const d=[],st=Math.max(1,Math.floor(n/3000));for(let i=1;i<n;i+=st)d.push(t[i]-t[i-1]);d.sort((a,b)=>a-b);return Math.max(.05,d[d.length>>1]||.1)}
 const gapOf=dt=>Math.max(10,4*dt);
 function cleanRaw(raw){
+  // lecturas pegadas (menos de 0,5 s entre sí): el celular a veces entrega dos posiciones casi juntas y un par de metros
+  // de diferencia en 0,2 s parecen 35 km/h. Se deja una por cada medio segundo.
+  {const t=raw.t,K=[0];for(let i=1;i<t.length;i++)if(t[i]-t[K[K.length-1]]>=.5)K.push(i);
+    if(K.length<t.length){const pk=A=>Float64Array.from(K,i=>A[i]);return cleanRaw({t:pk(raw.t),lat:pk(raw.lat),lon:pk(raw.lon),spd:pk(raw.spd),dev:raw.dev})}}
   const t=raw.t,n=t.length,c=Math.cos(raw.lat[0]*Math.PI/180),E=new Float64Array(n),N=new Float64Array(n);
   for(let i=0;i<n;i++){E[i]=(raw.lon[i]-raw.lon[0])*M*c;N[i]=(raw.lat[i]-raw.lat[0])*M}
   const ok=(a,b)=>Math.hypot(E[b]-E[a],N[b]-N[a])-5<=VMAXC*Math.abs(t[b]-t[a]),G0=gapOf(medDt(t));
@@ -512,14 +516,14 @@ function cleanRaw(raw){
     const seg=new Int32Array(m);for(let i=1;i<m;i++)seg[i]=seg[i-1]+(T[i]-T[i-1]>G?1:0);
     for(let i=0;i<m;i++){let a=0,q=0,w=0;for(let j=Math.max(0,i-k);j<=Math.min(m-1,i+k);j++){if(seg[j]!=seg[i])continue;a+=E[I[j]];q+=N[I[j]];w++}sE[i]=a/w;sN[i]=q/w}
     for(let i=0;i<m;i++){const i0=i>0&&seg[i-1]==seg[i]?i-1:i,i1=i<m-1&&seg[i+1]==seg[i]?i+1:i;V[i]=i0==i1?0:Math.min(VMAXC,Math.hypot(sE[i1]-sE[i0],sN[i1]-sN[i0])/((T[i1]-T[i0])||1));
-      if(raw.dev){const v=raw.spd[I[i]];if(isFinite(v)&&v>=0&&v<VMAXC)V[i]=v}}
+      if(raw.dev){const v=raw.spd[I[i]];if(isFinite(v)&&v>=0&&v<VMAXC&&v<=2*V[i]+2)V[i]=v}}// la velocidad del teléfono se usa si no contradice a las posiciones
     return{T,V}};
   // una lectura que llega al tope (36 km/h) es un salto que pasó el filtro: se quita y se calcula de nuevo
   let r=spdFor(I);for(let it=0;it<3;it++){const B=new Set();r.V.forEach((v,i)=>{if(v>=VMAXC-.01)B.add(I[i])});if(!B.size||B.size>I.length*.1)break;I=I.filter(i=>!B.has(i));r=spdFor(I)}
-  return{t:r.T,lat:Float64Array.from(I,i=>raw.lat[i]),lon:Float64Array.from(I,i=>raw.lon[i]),spd:r.V,dev:raw.dev,cl:2,drop:n-I.length};
+  return{t:r.T,lat:Float64Array.from(I,i=>raw.lat[i]),lon:Float64Array.from(I,i=>raw.lon[i]),spd:r.V,dev:raw.dev,cl:3,drop:n-I.length};
 }
 function analyze(p){
-  if((p.raw.cl||0)<2&&p.raw.t.length>2&&medDt(p.raw.t)>=.5)p.raw=cleanRaw(p.raw);
+  if((p.raw.cl||0)<3&&p.raw.t.length>2&&medDt(p.raw.t)>=.5)p.raw=cleanRaw(p.raw);
   const{raw,pitch:P}=p,n=raw.t.length,c=Math.cos(P.lat0*Math.PI/180),ca=Math.cos(-P.ang),sa=Math.sin(-P.ang);
   const X=new Float32Array(n),Y=new Float32Array(n),S=new Float32Array(n);
   for(let i=0;i<n;i++){const e=(raw.lon[i]-P.lon0)*M*c,q=(raw.lat[i]-P.lat0)*M;X[i]=e*ca-q*sa-P.x0;Y[i]=e*sa+q*ca-P.y0}
@@ -544,6 +548,8 @@ function analyze(p){
   }
   if(cur&&raw.t[cur.i1]-raw.t[cur.i0]>=1)sprints.push(cur);
   const B=Math.max(1,Math.round(hz*5)),series=[];for(let i=0;i<n;){let s=0,k=0,j=i;for(;j<Math.min(n,i+B);j++){if(j>i&&raw.t[j]-raw.t[j-1]>G)break;s+=S[j];k++}series.push([raw.t[i],s/k*3.6]);if(j<n&&j>i&&raw.t[j]-raw.t[j-1]>G)series.push([raw.t[j-1],null]);i=j}
+  // con pocas lecturas por segundo, la velocidad máxima es la mayor sostenida ~3 s (promedio con al menos 2 lecturas), no un punto suelto
+  if(hz<2){vmax=0;for(let i=0;i<n;i++){let a=0,k=0;for(let j=i;j>=0&&raw.t[i]-raw.t[j]<=1.5;j--){a+=S[j];k++}for(let j=i+1;j<n&&raw.t[j]-raw.t[i]<=1.5;j++){a+=S[j];k++}if(k>=2)vmax=Math.max(vmax,a/k)}}
   const hsr=zd[3]+zd[4],gapT=gaps.reduce((a,q)=>a+q[1]-q[0],0),act=Math.max(1,dur-gapT);
   return Object.assign(p,{spr:TH.spr,hsr2:TH.hsr,thrF:TH.f,X,Y,S,dist,vmax,acc,dec,apk,zd,zs,dur,blocks,sprints,series,hsr,gaps,gapT,act,mpm:dist/(act/60),load:Math.round(dist/25+hsr/4+2*(acc+dec)),pace:dist?act/(dist/1000):0});
 }
@@ -1617,7 +1623,7 @@ fillCfg();brand();gate();navUI();sessLoad();
 if(!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.06-3';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.06-4';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
