@@ -91,7 +91,7 @@ nav.tabs a svg{width:24px;height:24px}nav.tabs a[aria-current]{color:var(--acc);
 .tag{display:inline-block;background:var(--acc);color:#0a0c0a;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:8px;white-space:nowrap}
 .goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}.goal{background:var(--card2);border-radius:12px;padding:12px}.goal .pitch{margin:8px 0}.goal b{font-size:20px}
 ul.conc{margin:10px 0;padding-left:20px}
-#recBlack{position:fixed;inset:0;z-index:99;background:#000;display:grid;place-content:center;justify-items:center;gap:10px;color:#3d4a3a;text-align:center;padding:20px;user-select:none;-webkit-user-select:none;touch-action:none}#recBlack[hidden]{display:none}#recBlack b{font:700 64px "Barlow Condensed",sans-serif;color:#26301f}
+#recBlack{position:fixed;inset:0;z-index:99;background:#000;display:grid;place-content:center;justify-items:center;gap:10px;color:#3d4a3a;text-align:center;padding:20px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}#recBlack *{pointer-events:none}#recBlack[hidden]{display:none}#recBlack #recBX{width:180px;height:6px;border-radius:3px;background:#141a12;overflow:hidden}#recBlack #recBX i{display:block;height:100%;width:0;background:#3d4a3a}#recBlack.hold #recBX i{width:100%;transition:width 1.5s linear}#recBlack b{font:700 64px "Barlow Condensed",sans-serif;color:#26301f}
 .recstat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.recstat div{background:var(--card2);border-radius:10px;padding:8px;text-align:center}.recstat small{display:block;color:var(--mut);font-size:12px}.recstat b{font:700 26px "Barlow Condensed",sans-serif}
 .recwarn{border:1px dashed var(--accd);border-radius:12px;padding:10px 12px;margin-top:8px}.recwarn ul{padding-left:18px}.recwarn li{margin:4px 0}
 table.cmp{border-collapse:collapse;width:100%;margin-top:10px;font-size:14px}table.cmp th,table.cmp td{border-bottom:1px solid var(--rule);padding:7px 8px;text-align:left}table.cmp thead th{color:var(--acc)}table.cmp tbody th{font-weight:500;color:var(--mut)}
@@ -235,7 +235,7 @@ details>.closeD{margin-top:12px}
     <div class="bar"><button class="pri" id="recGo">Empezar a grabar</button><button id="recDark" hidden>Pantalla negra</button><button id="recEnd" hidden>Terminar y analizar</button><button id="recDrop" hidden>Descartar</button></div>
     <p class="note" id="recMsg" role="status"></p>
   </div>
-  <div id="recBlack" hidden><b id="recBT">0:00</b><span id="recBG">Buscando GPS…</span><span>Grabando · mantén apretado 2 segundos para volver</span></div>
+  <div id="recBlack" hidden><b id="recBT">0:00</b><span id="recBG">Buscando GPS…</span><span id="recBH">Grabando · mantén el dedo en la pantalla 2 s (o toca 3 veces seguidas) para volver</span><span id="recBX"><i></i></span></div>
   <div class="card" id="bleCard">
     <h3>Descargar los pods por Bluetooth</h3>
     <p>Al terminar, con los pods en la base de carga, conéctalos uno a uno. La app baja la sesión, revisa que llegó completa y la asigna al jugador de ese chaleco. La app recuerda qué pod es de quién.</p>
@@ -982,7 +982,15 @@ function recFinish(){if(!REC_)return;
   if(SESS[0]&&SESS[0]!==before){REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent='';setTimeout(()=>{if($('#shOpen'))shOpen()},700)}else $('#recMsg').textContent=$('#impMsg').textContent}
 $('#recDrop').addEventListener('click',()=>{if(!confirm('¿Descartar esta grabación? No se puede deshacer.'))return;recStop();const end=()=>{REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent=''};recRestore(end)});
 $('#recDark').addEventListener('click',()=>{$('#recBlack').hidden=false;recKeep(true);recLock()});
-{let tm=null;const bl=$('#recBlack'),up=()=>{clearTimeout(tm)};bl.addEventListener('pointerdown',()=>{tm=setTimeout(()=>{bl.hidden=true},2000)});['pointerup','pointercancel','pointerleave'].forEach(k=>bl.addEventListener(k,up));bl.addEventListener('contextmenu',e=>e.preventDefault())}
+// Salir de la pantalla negra: mantener el dedo 1,5 s o tocar 3 veces seguidas.
+// En iPhone el sistema puede cancelar el toque largo (pointercancel / touchcancel): eso no corta la cuenta, solo levantar el dedo.
+{let tm=null,taps=[];const bl=$('#recBlack'),out=()=>{clearTimeout(tm);tm=null;bl.classList.remove('hold');bl.hidden=true;taps=[]},
+  down=e=>{if(e.cancelable)e.preventDefault();const n=Date.now();taps=taps.filter(t=>n-t<1500);taps.push(n);if(taps.length>=3)return out();
+    if(!tm){bl.classList.add('hold');tm=setTimeout(out,1500)}},
+  up=e=>{if(e.cancelable)e.preventDefault();if(e.touches&&e.touches.length)return;clearTimeout(tm);tm=null;bl.classList.remove('hold')};
+  if('ontouchstart'in window){bl.addEventListener('touchstart',down,{passive:false});bl.addEventListener('touchend',up,{passive:false})}
+  else{bl.addEventListener('pointerdown',down);bl.addEventListener('pointerup',up)}
+  ['contextmenu','selectstart','gesturestart','dblclick'].forEach(k=>bl.addEventListener(k,e=>e.preventDefault()))}
 document.addEventListener('visibilitychange',()=>{if(!REC_||!REC_.on)return;if(document.visibilityState=='visible'){recLock();recKeep(true);const off=REC_.hid?(Date.now()-REC_.hid)/1000:0;REC_.hid=0;
   if(off>=10)recWarn('Estuviste '+mmss(off)+' min fuera de ARTyGOL o con la pantalla bloqueada. En ese tiempo el navegador pausa el GPS, así que ese tramo queda sin datos. Para que no pase, usa Pantalla negra en vez de bloquear el teléfono.');
   else $('#recMsg').textContent='Volviste a la app: la grabación sigue.'}else{REC_.hid=Date.now();recSave()}});
@@ -1661,7 +1669,7 @@ fillCfg();brand();gate();navUI();sessLoad();
 if(!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.08-2';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.08-3';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
