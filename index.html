@@ -105,7 +105,7 @@ details>.closeD{margin-top:12px}
 .view.empty>:not(.emptyBox){display:none!important}.view:not(.empty)>.emptyBox{display:none!important}[data-locked][data-hidelock]{display:none!important}[data-locked]>:not(.lockmsg){display:none!important}.lockmsg{display:none}.ph{width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--shirt);display:grid;place-items:center;color:var(--shirt2);font:700 18px "Barlow Condensed"}.ph img{width:100%;height:100%;object-fit:cover}[data-locked]>.lockmsg{display:block}.lockmsg{border:1px dashed var(--accd);border-radius:14px;padding:16px;margin-bottom:14px}.lockmsg b{color:var(--acc)}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.plans button{text-align:left;font-weight:400;display:grid;gap:6px;align-content:start;padding:14px;border-radius:14px;background:var(--card2)}.plans button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.plans b{font:700 24px/1 "Barlow Condensed";color:var(--acc)}.plans ul{margin:0;padding-left:18px;font-size:14px}ul.conc li{margin:4px 0}
 @media(max-width:600px){table{font-size:13px}.brand b{font-size:21px;letter-spacing:2px}.team{gap:8px}.team strong{font-size:14px}.team img{width:42px;height:42px}#tSub{display:none}.k3 b{font-size:17px}.row{grid-template-columns:78px minmax(0,1fr) 54px}}
-dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:16px;padding:20px;max-width:440px;width:calc(100% - 28px)}dialog#welcome::backdrop{background:rgba(0,0,0,.75)}
+#recChk::backdrop,#recRst::backdrop{background:rgba(0,0,0,.75)}.rclist{display:grid;gap:8px;margin:12px 0}.rclist label{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;background:var(--card2);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:15px;line-height:1.4}.rclist input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--acc)}.rclist small{display:block;color:var(--mut);font-size:13px}.rclist .bad{color:#ff6b5b}#rrList ul{margin:8px 0 14px;padding-left:20px}#rrList li{margin:4px 0}dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:16px;padding:20px;max-width:440px;width:calc(100% - 28px)}dialog#welcome::backdrop{background:rgba(0,0,0,.75)}
 .wopts{display:grid;gap:10px;margin:14px 0}.wopts button{text-align:left;display:grid;gap:2px;padding:14px;border-radius:12px;font-weight:400}.wopts b{font:700 22px/1.1 "Barlow Condensed";color:var(--acc)}
 .hero-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}.hero-k div{background:var(--card2);border-radius:10px;padding:10px;text-align:center}.hero-k small{display:block;color:var(--mut);font-size:12px}.hero-k b{font:700 26px/1.1 "Barlow Condensed";white-space:nowrap}
 .last{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}@media(max-width:560px){.last{grid-template-columns:minmax(0,1fr)}}
@@ -375,6 +375,17 @@ dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--ac
 
 <div id="upd" hidden style="position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:98;background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:12px 14px;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 30px #000a;display:none"><span>Hay una versión nueva de ARTyGOL.</span><button class="pri" type="button" id="updGo">Actualizar</button></div>
 <div id="toast" role="status" aria-live="polite" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--acc);color:#0a0c0a;font-weight:700;padding:12px 18px;border-radius:12px;z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:calc(100% - 28px);text-align:center"></div>
+<dialog id="recChk" aria-labelledby="rcT" style="background:var(--card);color:var(--ink);border:1px solid var(--accd);border-radius:16px;padding:18px;width:min(92vw,460px)">
+  <h3 id="rcT" style="margin-top:0">Antes de grabar</h3>
+  <p class="note">ARTyGOL no puede cambiar los ajustes del teléfono por ti. Deja listo esto para que el GPS no se corte hasta que toques <b>Terminar</b>:</p>
+  <div id="rcList" class="rclist"></div>
+  <div class="bar"><button class="pri" type="button" id="rcGo" disabled>Empezar a grabar</button><button type="button" id="rcNo">Cancelar</button></div>
+</dialog>
+<dialog id="recRst" aria-labelledby="rrT" style="background:var(--card);color:var(--ink);border:1px solid var(--accd);border-radius:16px;padding:18px;width:min(92vw,460px)">
+  <h3 id="rrT" style="margin-top:0">Deja tu teléfono como estaba</h3>
+  <div id="rrList" class="note"></div>
+  <div class="bar"><button class="pri" type="button" id="rrOk">Listo, ver el informe</button></div>
+</dialog>
 <dialog id="sEdit" aria-labelledby="seTitle" style="background:var(--card);color:var(--ink);border:1px solid var(--accd);border-radius:16px;padding:18px;width:min(92vw,460px)">
   <h3 id="seTitle" style="margin-top:0">Editar partido</h3>
   <form class="cfg" id="seForm" method="dialog">
@@ -947,12 +958,29 @@ function recStart(){if(!('geolocation'in navigator)){$('#recMsg').textContent='E
   recSave();recUI()}
 function recStop(){if(!REC_)return;REC_.on=false;if(REC_.w!=null)navigator.geolocation.clearWatch(REC_.w);REC_.w=null;try{REC_.lk&&REC_.lk.release()}catch(e){}REC_.lk=null;recKeep(false);$('#recBlack').hidden=true;recSave();recUI()}
 function recGPX(){const P=REC_.pts,sp=P.every(x=>x[3]!=null);return'<?xml version="1.0"?><gpx version="1.1" creator="ARTyGOL celular"><trk><trkseg>'+P.map(x=>'<trkpt lat="'+x[1]+'" lon="'+x[2]+'"><time>'+new Date(x[0]).toISOString()+'</time>'+(sp?'<speed>'+x[3]+'</speed>':'')+'</trkpt>').join('')+'</trkseg></trk></gpx>'}
-$('#recGo').addEventListener('click',recStart);$('#recType').addEventListener('change',e=>{$('#recMatch').hidden=e.target.value=='entrenamiento'});
-$('#recEnd').addEventListener('click',()=>{if(!REC_)return;if(REC_.on&&!confirm('¿Terminar la grabación y analizar el partido?'))return;recStop();
+// Lista de chequeo antes de grabar: la app web no puede cambiar ajustes del teléfono, pero sí pedir que se confirmen
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
+const RCK=isIOS?[['bat','Batería sobre 50 % o cargando','Con poca batería el iPhone activa solo el Modo de bajo consumo.'],['low','Modo de bajo consumo apagado','Ajustes › Batería › Modo de bajo consumo. Con este modo el bloqueo automático queda fijo en 30 s y el GPS se pausa.'],['lock','Bloqueo automático en Nunca','Ajustes › Pantalla y brillo › Bloqueo automático › Nunca.']]
+  :[['bat','Batería sobre 50 % o cargando','Un partido de 60 min con GPS y pantalla encendida usa cerca de un 20 %.'],['low','Ahorro de batería apagado','Ajustes › Batería › Ahorro de batería. Con el ahorro activo el navegador puede pausar el GPS.'],['lock','Tiempo de espera de la pantalla al máximo','Ajustes › Pantalla › Tiempo de espera de la pantalla. ARTyGOL también intenta mantenerla encendida.'],['gps','Ubicación con precisión alta','Ajustes › Ubicación › Precisión de la ubicación de Google activada.']];
+async function recCheck(){if(REC_&&REC_.pts&&REC_.pts.length)return recStart();// "Seguir grabando": no se vuelve a preguntar
+  const d=$('#recChk');if(!d.showModal)return recStart();
+  $('#rcList').innerHTML=RCK.map(k=>'<label><input type="checkbox" data-k="'+k[0]+'"><span><b>'+k[1]+'</b><small id="rcs-'+k[0]+'">'+k[2]+'</small></span></label>').join('');
+  const go=$('#rcGo'),upd=()=>{go.disabled=[...d.querySelectorAll('#rcList input')].some(i=>!i.checked)};d.querySelectorAll('#rcList input').forEach(i=>i.addEventListener('change',upd));upd();d.showModal();
+  try{if(navigator.getBattery){const b=await navigator.getBattery(),pc=Math.round(b.level*100),i=d.querySelector('[data-k=bat]'),sm=$('#rcs-bat');// Android/Chrome: se lee sola
+    if(b.level>=.5||b.charging){i.checked=true;sm.textContent='Batería al '+pc+' %'+(b.charging?', cargando':'')+' ✓'}else{sm.innerHTML='<span class="bad">Batería al '+pc+' %.</span> Cárgalo antes del partido o marca esto si igual quieres grabar.'}upd()}}catch(e){}}
+$('#rcNo').addEventListener('click',()=>$('#recChk').close());
+$('#rcGo').addEventListener('click',()=>{$('#recChk').close();recStart();if(REC_)REC_.chk=1;recSave()});
+// Al terminar: recordar volver a dejar los ajustes como estaban
+function recRestore(next){const d=$('#recRst');if(!REC_||!REC_.chk||!d.showModal)return next();
+  $('#rrList').innerHTML='<p style="margin:0">La grabación terminó. Ya puedes volver tus ajustes a lo normal:</p><ul>'+(isIOS?'<li><b>Bloqueo automático</b>: Ajustes › Pantalla y brillo (por ejemplo, 30 s o 1 min).</li><li><b>Modo de bajo consumo</b>: vuelve a activarlo si lo usas.</li>':'<li><b>Tiempo de espera de la pantalla</b>: Ajustes › Pantalla (por ejemplo, 30 s).</li><li><b>Ahorro de batería</b>: vuelve a activarlo si lo usas.</li>')+'</ul>';
+  const ok=$('#rrOk');ok.onclick=()=>{d.close();next()};d.showModal()}
+$('#recGo').addEventListener('click',recCheck);$('#recType').addEventListener('change',e=>{$('#recMatch').hidden=e.target.value=='entrenamiento'});
+$('#recEnd').addEventListener('click',()=>{if(!REC_)return;if(REC_.on&&!confirm('¿Terminar la grabación y analizar el partido?'))return;recStop();recRestore(recFinish)});
+function recFinish(){if(!REC_)return;
   if(REC_.pts.length<50){$('#recMsg').textContent='Hay muy pocas lecturas ('+REC_.pts.length+') para analizar. Sigue grabando o descarta.';return}
   const nm=REC_.name,before=SESS[0];addSession([{txt:recGPX(),name:(cfg.me&&cfg.me.nombre)||'Jugador 1'}],nm,Object.assign(impOpt(),{type:$('#recType').value,rival:$('#recType').value=='entrenamiento'?'':$('#recRival').value.trim(),gf:$('#recGF').value,ga:$('#recGA').value,focus:'',from:0,to:0,fx:'',who:cfg.me&&cfg.me.nombre?'me':''}));
-  if(SESS[0]&&SESS[0]!==before){REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent='';setTimeout(()=>{if($('#shOpen'))shOpen()},700)}else $('#recMsg').textContent=$('#impMsg').textContent});
-$('#recDrop').addEventListener('click',()=>{if(!confirm('¿Descartar esta grabación? No se puede deshacer.'))return;recStop();REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent=''});
+  if(SESS[0]&&SESS[0]!==before){REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent='';setTimeout(()=>{if($('#shOpen'))shOpen()},700)}else $('#recMsg').textContent=$('#impMsg').textContent}
+$('#recDrop').addEventListener('click',()=>{if(!confirm('¿Descartar esta grabación? No se puede deshacer.'))return;recStop();const end=()=>{REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent=''};recRestore(end)});
 $('#recDark').addEventListener('click',()=>{$('#recBlack').hidden=false;recKeep(true);recLock()});
 {let tm=null;const bl=$('#recBlack'),up=()=>{clearTimeout(tm)};bl.addEventListener('pointerdown',()=>{tm=setTimeout(()=>{bl.hidden=true},2000)});['pointerup','pointercancel','pointerleave'].forEach(k=>bl.addEventListener(k,up));bl.addEventListener('contextmenu',e=>e.preventDefault())}
 document.addEventListener('visibilitychange',()=>{if(!REC_||!REC_.on)return;if(document.visibilityState=='visible'){recLock();recKeep(true);const off=REC_.hid?(Date.now()-REC_.hid)/1000:0;REC_.hid=0;
@@ -1633,7 +1661,7 @@ fillCfg();brand();gate();navUI();sessLoad();
 if(!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.08-1';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.08-2';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
