@@ -102,7 +102,7 @@ table.cmp{border-collapse:collapse;width:100%;margin-top:10px;font-size:14px}tab
 .risk{border-color:#ff5b4f!important}.risk h3{color:#ff6b5b}button.danger{border-color:#ff5b4f;color:#ff6b5b}
 details>.closeD{margin-top:12px}
 .mt{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}.mt div{background:var(--card2);border-radius:12px;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start}.mt svg{width:30px;height:30px;color:var(--acc);grid-row:span 3}.mt b{font:700 20px/1.1 "Barlow Condensed"}.mt small{color:var(--mut);font-size:14px}.mt em{font-style:normal;font-size:12px}.mt em.p{color:var(--acc)}.mt em.c{color:var(--mut)}
-.view.empty>:not(.emptyBox){display:none!important}.view:not(.empty)>.emptyBox{display:none!important}[data-locked][data-hidelock]{display:none!important}[data-locked]>:not(.lockmsg){display:none!important}.lockmsg{display:none}.ph{width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--shirt);display:grid;place-items:center;color:var(--shirt2);font:700 18px "Barlow Condensed"}.ph img{width:100%;height:100%;object-fit:cover}[data-locked]>.lockmsg{display:block}.lockmsg{border:1px dashed var(--accd);border-radius:14px;padding:16px;margin-bottom:14px}.lockmsg b{color:var(--acc)}
+.view.empty>:not(.emptyBox){display:none!important}#v-dashboard.cel .podonly{display:none!important}.wh{display:grid;grid-template-columns:96px 1fr 44px;gap:6px 10px;align-items:center;margin:10px 0;font-size:14px}.wh i{display:block;height:8px;border-radius:4px;background:var(--acc)}.wh em{font-style:normal;color:var(--mut)}.podup{border:1px dashed var(--accd);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;color:var(--mut)}.view:not(.empty)>.emptyBox{display:none!important}[data-locked][data-hidelock]{display:none!important}[data-locked]>:not(.lockmsg){display:none!important}.lockmsg{display:none}.ph{width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--shirt);display:grid;place-items:center;color:var(--shirt2);font:700 18px "Barlow Condensed"}.ph img{width:100%;height:100%;object-fit:cover}[data-locked]>.lockmsg{display:block}.lockmsg{border:1px dashed var(--accd);border-radius:14px;padding:16px;margin-bottom:14px}.lockmsg b{color:var(--acc)}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.plans button{text-align:left;font-weight:400;display:grid;gap:6px;align-content:start;padding:14px;border-radius:14px;background:var(--card2)}.plans button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.plans b{font:700 24px/1 "Barlow Condensed";color:var(--acc)}.plans ul{margin:0;padding-left:18px;font-size:14px}ul.conc li{margin:4px 0}
 @media(max-width:600px){table{font-size:13px}.brand b{font-size:21px;letter-spacing:2px}.team{gap:8px}.team strong{font-size:14px}.team img{width:42px;height:42px}#tSub{display:none}.k3 b{font-size:17px}.row{grid-template-columns:78px minmax(0,1fr) 54px}}
 #recChk::backdrop,#recRst::backdrop{background:rgba(0,0,0,.75)}.rclist{display:grid;gap:8px;margin:12px 0}.rclist label{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;background:var(--card2);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:15px;line-height:1.4}.rclist input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--acc)}.rclist small{display:block;color:var(--mut);font-size:13px}.rclist .bad{color:#ff6b5b}#rrList ul{margin:8px 0 14px;padding-left:20px}#rrList li{margin:4px 0}dialog#welcome{background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:16px;padding:20px;max-width:440px;width:calc(100% - 28px)}dialog#welcome::backdrop{background:rgba(0,0,0,.75)}
@@ -165,7 +165,7 @@ details>.closeD{margin-top:12px}
     <div>
       <div class="card">
         <div class="head"><h3 id="mapTitle">Mapa de calor</h3>
-          <div class="seg" id="mode"><button data-m="heat" aria-pressed="true">Calor</button><button data-m="track" aria-pressed="false">Recorrido</button><button data-m="sprint" aria-pressed="false">Sprints</button></div></div>
+          <div class="seg" id="mode"><button data-m="heat" aria-pressed="true">Calor</button><button data-m="track" aria-pressed="false">Recorrido</button><button data-m="sprint" aria-pressed="false" class="podonly">Sprints</button></div></div>
         <svg class="pitch" id="pitch" role="img" aria-label="Cancha con los datos del jugador"></svg>
         <div class="ramp" id="ramp"><span>Poco tiempo</span><i></i><span>Mucho tiempo</span></div>
         <div class="win"><span>Desde <b id="w0l">0'</b></span><div><input type="range" id="w0" min="0" max="60" value="0" aria-label="Desde minuto"><input type="range" id="w1" min="0" max="60" value="60" aria-label="Hasta minuto"></div><span>hasta <b id="w1l">60'</b></span></div>
@@ -177,11 +177,12 @@ details>.closeD{margin-top:12px}
       <div class="k4" id="k4"></div>
       <div id="celNote"></div>
       <div class="k3" id="k3"></div>
-      <div class="card"><h3>Informe del partido</h3><p class="note" id="rpHi"></p><div class="radar"><svg id="radar" viewBox="-215 -170 430 345" role="img" aria-label="Gráfico de rendimiento en cinco aspectos"></svg></div><p class="note" id="rpLeg"></p></div>
-      <div class="card"><h3>Tiempo en cada zona de velocidad</h3><div class="rows" id="pZones"></div></div>
+      <div class="card" id="celSum" hidden></div>
+      <div class="card podonly"><h3>Informe del partido</h3><p class="note" id="rpHi"></p><div class="radar"><svg id="radar" viewBox="-215 -170 430 345" role="img" aria-label="Gráfico de rendimiento en cinco aspectos"></svg></div><p class="note" id="rpLeg"></p></div>
+      <div class="card podonly"><h3>Tiempo en cada zona de velocidad</h3><div class="rows" id="pZones"></div></div>
     </div>
   </div>
-  <div class="card"><h3>Velocidad durante la sesión</h3><div class="fig" id="spdFig"><svg id="spd"></svg><div class="tip" id="tip"></div></div></div>
+  <div class="card podonly"><h3>Velocidad durante la sesión</h3><div class="fig" id="spdFig"><svg id="spd"></svg><div class="tip" id="tip"></div></div></div>
   <div class="card" id="fbCard" data-tier="pro"><div class="lockmsg"></div><h3 id="fbTitle">Mensaje del DT</h3>
     <p id="fbRead"></p>
     <label class="note" for="fbTxt">Qué mejorar (dicta o escribe)</label>
@@ -191,7 +192,7 @@ details>.closeD{margin-top:12px}
     <p class="note" id="fbMsg" role="status"></p></div>
   <div class="dash">
     <div hidden><table id="sprints"></table></div>
-    <div class="card"><h3>Metros por bloque de 5 minutos</h3><div class="cols" id="blocks"></div><div class="colx" id="blocksX"></div></div>
+    <div class="card podonly"><h3>Metros por bloque de 5 minutos</h3><div class="cols" id="blocks"></div><div class="colx" id="blocksX"></div></div>
   </div>
 </section>
 
@@ -578,6 +579,18 @@ function brand(){
 }
 
 /* ---------- cancha ---------- */
+// Modo celular: posiciones promediadas ~6 s (sin cruzar cortes) y llevadas dentro de la cancha.
+// Con 1 lectura por segundo y unos 5 m de error, esto se acerca más a dónde estuvo de verdad que los puntos sueltos.
+function celPos(p,t0=-1,t1=1e9){const tt=p.raw.t,P=p.pitch,l=P.L,w=P.W,st=Math.max(1,p.st||1),hw=Math.max(1,Math.round((p.hz||1)*3)),G=gapOf(1/(p.hz||1)),o=[];
+  for(let i=0;i<tt.length;i+=st){if(tt[i]<t0||tt[i]>t1)continue;let x=0,y=0,k=0;for(let j=Math.max(0,i-hw);j<=Math.min(tt.length-1,i+hw);j++){if(Math.abs(tt[j]-tt[i])>Math.min(8,G))continue;x+=p.X[j];y+=p.Y[j];k++}
+    x/=k;y/=k;if(x<-6||x>l+6||y<-6||y>w+6)continue;o.push([Math.max(.5,Math.min(l-.5,x)),Math.max(.5,Math.min(w-.5,y)),tt[i]])}return o}
+// Dónde jugó: tercios del largo (el ataque va hacia la derecha) y bandas (izquierda = arriba en el dibujo)
+function whereOf(p){const P=p.pitch,A=celPos(p),n=A.length||1,th=[0,0,0],ln=[0,0,0];A.forEach(([x,y])=>{th[Math.min(2,Math.floor(x/P.L*3))]++;ln[Math.min(2,Math.floor(y/P.W*3))]++});
+  return{th:th.map(v=>v/n),ln:[ln[2]/n,ln[1]/n,ln[0]/n]}}// ln: izquierda, centro, derecha
+const TH3=['tu campo','el mediocampo','el campo rival'],LN3=['la banda izquierda','el centro','la banda derecha'];
+function celText(p){const W=whereOf(p),ti=W.th.indexOf(Math.max(...W.th)),li=W.ln.indexOf(Math.max(...W.ln)),pc=v=>Math.round(v*100)+' %';
+  return 'Recorriste '+fmt(p.dist/1000,2)+' km en '+Math.round(p.act/60)+' min con señal ('+fmt(p.mpm)+' m por minuto, ritmo medio '+mmss(p.pace)+'/km). '+
+   'Pasaste más tiempo en '+TH3[ti]+' ('+pc(W.th[ti])+') y '+(li==1?'por el centro':'por '+LN3[li])+' ('+pc(W.ln[li])+').'}
 function pitchSVG(p,t0,t1,m,cell){
   const P=p.pitch,tt=p.raw.t,l=P.L,w=P.W;if(l<50)cell*=Math.max(.4,l/50);const mid=w/2,pb=Math.min(40.3,w*.63),ga=Math.min(18.3,w*.29),yy=v=>w-v,inW=i=>tt[i]>=t0&&tt[i]<=t1;
   const s='fill="none" stroke="var(--acc)" stroke-opacity=".75" stroke-width="1.3" vector-effect="non-scaling-stroke"';
@@ -587,8 +600,9 @@ function pitchSVG(p,t0,t1,m,cell){
     // Densidad suavizada (kernel gaussiano): las zonas donde más estuvo resaltan y lo poco frecuente queda transparente.
     // Si hay pocas lecturas (GPS de celular), el suavizado se agranda para no dibujar ruido.
     const gx=Math.ceil(l/cell),gy=Math.ceil(w/cell),D=new Float32Array(gx*gy),pts=[];
-    for(let i=0;i<tt.length;i+=p.st||5)if(inW(i)){const x=p.X[i],y=yy(p.Y[i]);if(x>=-2&&x<=l+2&&y>=-2&&y<=w+2)pts.push(x,y)}
-    const n=pts.length/2,sg=cell*1.1*Math.min(2,Math.max(1,Math.sqrt(2*gx*gy/(n||1)))),rc=Math.ceil(2.5*sg/cell),k2=1/(2*sg*sg);
+    const ce=est(p);if(ce)celPos(p,t0,t1).forEach(q=>pts.push(q[0],yy(q[1])));// celular: posiciones promediadas dentro de la cancha
+    else for(let i=0;i<tt.length;i+=p.st||5)if(inW(i)){const x=p.X[i],y=yy(p.Y[i]);if(x>=-2&&x<=l+2&&y>=-2&&y<=w+2)pts.push(x,y)}
+    const n=pts.length/2,sg=cell*(ce?2.6:1.1)*Math.min(2,Math.max(1,Math.sqrt(2*gx*gy/(n||1)))),rc=Math.ceil(2.5*sg/cell),k2=1/(2*sg*sg);
     for(let q=0;q<pts.length;q+=2){const ca=Math.floor(pts[q]/cell),cb=Math.floor(pts[q+1]/cell);
       for(let b=Math.max(0,cb-rc);b<=Math.min(gy-1,cb+rc);b++)for(let a=Math.max(0,ca-rc);a<=Math.min(gx-1,ca+rc);a++){const dx=(a+.5)*cell-pts[q],dy=(b+.5)*cell-pts[q+1];D[b*gx+a]+=Math.exp(-(dx*dx+dy*dy)*k2)}}
     let mx=0;for(const v of D)mx=Math.max(mx,v);
@@ -597,7 +611,10 @@ function pitchSVG(p,t0,t1,m,cell){
     for(let b=0;b<gy;b++)for(let a=0;a<gx;a++){const v=D[b*gx+a]/(mx||1);if(v>.38)g+='<rect x="'+a*cell+'" y="'+b*cell+'" width="'+cell+'" height="'+cell+'" fill="'+RMP[v>.85?3:v>.65?2:v>.45?1:0]+'" fill-opacity="'+(.05+.95*v*v*v).toFixed(2)+'"/>'}
     g+='</g>';
   }else if(m!='blank'){
-    if(m=='track'){// recorrido suavizado (promedio de ~6 s) para quitar el temblor del GPS; más tenue si hay muchas vueltas en poco espacio
+    if(m=='track'&&est(p)){const G=gapOf(1/(p.hz||1)),A=celPos(p,t0,t1),ln=[];let pts='',lt=null;
+      A.forEach(q=>{if(lt!=null&&q[2]-lt>G){ln.push(pts);pts=''}lt=q[2];pts+=q[0].toFixed(1)+','+yy(q[1]).toFixed(1)+' '});ln.push(pts);
+      g+=ln.filter(q=>q.indexOf(' ')<q.length-1).map(q=>'<polyline points="'+q+'" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>').join('')}
+    else if(m=='track'){// recorrido suavizado (promedio de ~6 s) para quitar el temblor del GPS; más tenue si hay muchas vueltas en poco espacio
       const st=p.st||5,hw=Math.max(1,Math.round((p.hz||1)*3)),G=gapOf(1/(p.hz||1));let pts='',np=0,lt=null;const ln=[];// en un corte de señal la línea se interrumpe
       for(let i=0;i<tt.length;i+=st)if(inW(i)){if(lt!=null&&tt[i]-lt>G){ln.push(pts);pts=''}lt=tt[i];let x=0,y=0,k=0;for(let j=Math.max(0,i-hw);j<=Math.min(tt.length-1,i+hw);j++){if(Math.abs(tt[j]-tt[i])>8)continue;x+=p.X[j];y+=p.Y[j];k++}pts+=(x/k).toFixed(1)+','+yy(y/k).toFixed(1)+' ';np++}
       ln.push(pts);const dens=np/(l*w);g+=ln.filter(q=>q.indexOf(' ')<q.length-1).map(q=>'<polyline points="'+q+'" fill="none" stroke="#ffffff" stroke-opacity="'+(dens>.6?.3:dens>.25?.4:.55)+'" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>').join('')}
@@ -706,6 +723,10 @@ function dashboard(){
   const mx=S.dur;['#w0','#w1'].forEach(id=>$(id).max=mx);if($('#w1').dataset.k!=cs+'-'+sel){$('#w0').value=0;$('#w1').value=mx;$('#w1').dataset.k=cs+'-'+sel;rpReset();$('#rpT').max=Math.ceil(p.raw.t[p.raw.t.length-1])}
 
   $('#celNote').innerHTML=(est(p)?'<p class="note" style="margin:-4px 0 10px">Medición estimada con el GPS del celular. <a href="#info" style="color:var(--acc)">¿Qué mide cada dato?</a></p>':'')+(gapTxt(p)?'<p class="note" style="margin:-4px 0 10px;color:#ff6b5b"><b>⚠ '+esc(gapTxt(p))+'</b></p>':'');
+  {const ce=est(p),c=$('#celSum');$('#v-dashboard').classList.toggle('cel',ce);c.hidden=!ce;if(ce&&mode=='sprint'){mode='heat';$('#mode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m=='heat'))}
+    if(ce){const W=whereOf(p),bar=(t,v)=>'<span>'+t+'</span><i style="width:'+Math.round(v*100)+'%"></i><em>'+Math.round(v*100)+' %</em>';
+      c.innerHTML='<h3>Tu partido</h3><p style="margin:6px 0 0">'+esc(celText(p))+'</p><div class="wh">'+bar('Tu campo',W.th[0])+bar('Mediocampo',W.th[1])+bar('Campo rival',W.th[2])+'</div><div class="wh">'+bar('Banda izq.',W.ln[0])+bar('Centro',W.ln[1])+bar('Banda der.',W.ln[2])+'</div>'+
+        '<div class="podup">🔒 <b>Disponible con el pod ARTyGOL:</b> sprints, arranques y frenadas, zonas de velocidad y Puntaje 0–100 (10 lecturas por segundo).</div>'}}
   drawPitch();drawSpeed();feedback();
 }
 
@@ -1542,16 +1563,20 @@ async function pdfPlayer(D,S,j,cont){const P=S.players,p=P[j],g=()=>D.g;
   const ry=top+26+hh-20*ar+12,gr=g().createLinearGradient(PDM+40,0,PDM+hw-40,0);[COL.lo2,COL.acc,COL.hi,'#ffffff'].forEach((c,k)=>gr.addColorStop(k/3,c));
   tx(g(),'Poco',PDM+10,ry+5,{s:7,c:'#93a38e'});g().fillStyle=gr;g().fillRect(PDM+34,ry,hw-78,5);tx(g(),'Mucho',PDM+hw-10,ry+5,{s:7,c:'#93a38e',a:'right'});
   tx(g(),'El ataque va hacia la derecha.',PDM+10,ry+18,{s:7,c:'#93a38e'});
-  const rx=PDM+hw+10;rr(g(),rx,top,rw,bh,8,'#111511',COL.acc+'60');tx(g(),'Informe del partido',rx+10,top+18,{f:PFC,w:700,s:13});
-  radar(S,p);const hi=$('#rpHi').textContent,leg=$('#rpLeg').textContent;let y=wrapTx(g(),hi,rx+10,top+32,rw-20,10,{s:8,w:600,c:COL.acc});
+  const rx=PDM+hw+10;rr(g(),rx,top,rw,bh,8,'#111511',COL.acc+'60');tx(g(),est(p)?'Tu partido':'Informe del partido',rx+10,top+18,{f:PFC,w:700,s:13});
+  if(est(p)){let y=wrapTx(g(),celText(p),rx+10,top+34,rw-20,11,{s:8.5})+8;const W=whereOf(p),bw=rw-120;
+    [['Tu campo',W.th[0]],['Mediocampo',W.th[1]],['Campo rival',W.th[2]],null,['Banda izquierda',W.ln[0]],['Centro',W.ln[1]],['Banda derecha',W.ln[2]]].forEach(r=>{if(!r){y+=6;return}tx(g(),r[0],rx+10,y+7,{s:7.5});g().fillStyle=COL.acc;g().fillRect(rx+80,y,bw*r[1],7);tx(g(),Math.round(r[1]*100)+' %',rx+rw-10,y+7,{s:7.5,a:'right',c:'#93a38e'});y+=13});
+    wrapTx(g(),'Con el pod ARTyGOL: sprints, arranques, zonas de velocidad y Puntaje 0–100.',rx+10,Math.min(y+8,top+bh-22),rw-20,9,{s:7,c:COL.acc,w:600})}
+  else{radar(S,p);const hi=$('#rpHi').textContent,leg=$('#rpLeg').textContent;let y=wrapTx(g(),hi,rx+10,top+32,rw-20,10,{s:8,w:600,c:COL.acc});
   const radH=Math.min(rw-10,bh-(y-top)-50)*345/430;im=await svgImg('-215 -170 430 345',$('#radar').innerHTML,radH*430/345,radH,'text{font:600 13px Inter,Arial,sans-serif;fill:#eef5ea}.sc{font:800 17px "Barlow Condensed","Arial Narrow",sans-serif;fill:var(--acc)}');
-  if(im)g().drawImage(im,rx+(rw-radH*430/345)/2,y,radH*430/345,radH);wrapTx(g(),leg,rx+10,y+radH+10,rw-20,9,{s:6.5,c:'#93a38e'});D.y=top+bh+10;
+  if(im)g().drawImage(im,rx+(rw-radH*430/345)/2,y,radH*430/345,radH);wrapTx(g(),leg,rx+10,y+radH+10,rw-20,9,{s:6.5,c:'#93a38e'})}D.y=top+bh+10;
   // recorrido y sprints
   const sw=(cw-10)/2,sh=(sw-20)*ar+34;await D.room(sh+10);top=D.y;
   for(const [k,m,t] of [[0,'track','Recorrido completo'],[1,'sprint','Sprints en la cancha']]){const x=PDM+k*(sw+10);rr(g(),x,top,sw,sh,8,'#111511',COL.acc+'60');tx(g(),t,x+10,top+18,{f:PFC,w:700,s:13});
     const r=pitchSVG(p,-1,1e9,m,2),ii=await svgImg(r.vb,r.g,sw-20,(sw-20)*ar);if(ii)g().drawImage(ii,x+10,top+26,sw-20,(sw-20)*ar);
     if(m=='sprint'&&(est(p)||!p.sprints.length))tx(g(),est(p)?'Los sprints necesitan el pod ARTyGOL':'Sin sprints sobre '+fmt(p.spr,1)+' km/h',x+sw/2,top+26+(sw-20)*ar/2+4,{s:9,w:600,c:'#eef5ea',a:'center'})}
   D.y=top+sh+10;
+  if(est(p)){if(gapTxt(p)){await D.room(24);wrapTx(g(),gapTxt(p),PDM,D.y+8,cw,10,{s:8,w:600,c:'#ff6b5b'});D.y+=24}}else{// celular: informe de una página
   // zonas de velocidad + metros por bloque
   const zh=150;await D.room(zh+10);top=D.y;rr(g(),PDM,top,sw,zh,8,'#111511',COL.acc+'60');tx(g(),'Tiempo en cada zona de velocidad',PDM+10,top+18,{f:PFC,w:700,s:13});
   const zm=Math.max(...p.zs)||1,zl=zLabel(p);p.zs.forEach((s,z)=>{const yy=top+38+z*22;tx(g(),ZN[z],PDM+10,yy,{s:8});tx(g(),zl[z]+' km/h',PDM+10,yy+9,{s:6.5,c:'#93a38e'});
@@ -1579,6 +1604,7 @@ async function pdfPlayer(D,S,j,cont){const P=S.players,p=P[j],g=()=>D.g;
     const cx=[PDM+10,PDM+cw*.38,PDM+cw*.64,PDM+cw-10];['Minuto','Duración','Distancia','Vel. máx'].forEach((t,k)=>tx(g(),t,cx[k],top+34,{s:7,w:600,c:'#93a38e',a:k?'right':'left'}));
     for(let k=0;k<fit;k++,i++){const s=sp[i],yy=top+48+k*14;[mmss(p.raw.t[s.i0]),fmt(p.raw.t[s.i1]-p.raw.t[s.i0],1)+' s',fmt(s.d)+' m',fmt(s.vm*3.6,1)+' km/h'].forEach((t,c)=>tx(g(),t,cx[c],yy,{s:8.5,a:c?'right':'left'}))}
     D.y=top+h+10}while(i<sp.length);
+  }
   // mensaje del DT
   const f=FB[S.name+'|'+p.name],rd=reading(S,j);
   if(has('pro')&&(rd||f&&(f.txt.trim()||f.g.length))){const lines=[rd?'Posición: '+rd:'',f&&f.txt.trim()?'Mensaje del DT: '+f.txt.trim():'',f&&f.g.length?'Para el próximo partido: '+f.g.join(', ')+'.':''].filter(Boolean);
@@ -1669,7 +1695,7 @@ fillCfg();brand();gate();navUI();sessLoad();
 if(!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.08-3';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.10-1';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
