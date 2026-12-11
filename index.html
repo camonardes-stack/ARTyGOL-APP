@@ -231,7 +231,7 @@ details>.closeD{margin-top:12px}
       <p>En esta versión de prueba (app web), el celular deja de grabar si se bloquea la pantalla o cambias de app. Por eso ARTyGOL mantiene la pantalla encendida y te ofrece una <b>pantalla negra</b> que ahorra batería y evita toques en el bolsillo.</p>
       <ul><li><b>iPhone:</b> no bloquees el teléfono ni cambies de app mientras grabas. Para asegurarte, antes de salir pon <b>Ajustes › Pantalla y brillo › Bloqueo automático › Nunca</b> (y vuelve a dejarlo como estaba al terminar).</li><li><b>Android:</b> lo mismo; si se corta, quita el ahorro de batería para el navegador.</li><li>Llévalo pegado al cuerpo (brazalete o banano) y espera a tener buena señal antes de empezar.</li><li>Con el celular la distancia y la velocidad máxima son <b>estimadas</b>. Sprints, aceleraciones y el Puntaje necesitan el pod ARTyGOL (10 lecturas por segundo).</li></ul>
       <p class="note">En la versión para Google Play y App Store se podrá grabar con la pantalla apagada.</p></details>
-    <form class="cfg" id="recForm" style="margin-top:10px"><div class="bar"><label>Nombre<input id="recName" autocomplete="off" placeholder="Ej.: vs Fluorescente (opcional)"></label><label>Tipo<select id="recType"><option value="amistoso">Amistoso</option><option value="partido">Partido</option><option value="entrenamiento">Entrenamiento</option></select></label></div><div class="bar" id="recMatch"><label style="flex:1 1 160px">Rival<input id="recRival" list="lgList2" autocomplete="off" placeholder="Nombre del rival"></label><label>Goles a favor<input type="number" id="recGF" min="0" max="50" inputmode="numeric" style="width:90px"></label><label>en contra<input type="number" id="recGA" min="0" max="50" inputmode="numeric" style="width:90px"></label></div><p class="note" style="margin-top:-6px">Tu equipo se toma de Mi perfil (Club o equipo). El resultado lo puedes completar al terminar.</p></form>
+    <form class="cfg" id="recForm" style="margin-top:10px"><div class="bar"><label>Nombre<input id="recName" autocomplete="off" placeholder="Ej.: vs Fluorescente (opcional)"></label><label>Tipo<select id="recType"><option value="amistoso">Amistoso</option><option value="partido">Partido</option><option value="entrenamiento">Entrenamiento</option></select></label><label>Cancha<select id="recMod"><option value="F5">Fútbol 5 / Baby (26 × 16 m)</option><option value="F7">Fútbol 7 (60 × 40 m)</option><option value="F11">Fútbol 11 (100 × 64 m)</option></select></label></div><div class="bar" id="recMatch"><label style="flex:1 1 160px">Rival<input id="recRival" list="lgList2" autocomplete="off" placeholder="Nombre del rival"></label><label>Goles a favor<input type="number" id="recGF" min="0" max="50" inputmode="numeric" style="width:90px"></label><label>en contra<input type="number" id="recGA" min="0" max="50" inputmode="numeric" style="width:90px"></label></div><p class="note" style="margin-top:-6px">Tu equipo se toma de Mi perfil (Club o equipo). El resultado lo puedes completar al terminar.</p></form>
     <div class="recstat" id="recStat" hidden><div><small>Tiempo</small><b id="recT">0:00</b></div><div><small>Lecturas</small><b id="recN">0</b></div><div><small>Señal</small><b id="recA">–</b></div><div><small>Cortes</small><b id="recG">0</b></div></div>
     <div class="bar"><button class="pri" id="recGo">Empezar a grabar</button><button id="recDark" hidden>Pantalla negra</button><button id="recEnd" hidden>Terminar y analizar</button><button id="recDrop" hidden>Descartar</button></div>
     <p class="note" id="recMsg" role="status"></p>
@@ -933,7 +933,11 @@ const MEAS=['Medición estimada','Medición GPS ARTyGOL','Medición GPS de alta 
 function celQ(p){const G=p.gaps||[];return{g:G.length,mx:G.reduce((a,q)=>Math.max(a,q[1]-q[0]),0),every:1/(p.hz||1)}}
 // Aviso de cortes de señal largos (1 min o más en total) para el dashboard y el PDF
 function gapTxt(p){const G=(p.gaps||[]).filter(q=>q[1]-q[0]>=20);if(!G.length||p.gapT<60)return'';const L=G.slice(0,3).map(q=>'min '+Math.floor(q[0]/60)+' a '+Math.ceil(q[1]/60));
-  return'Sin señal GPS '+mmss(p.gapT)+' min ('+L.join(', ')+(G.length>3?' y otros':'')+'). Ese tiempo no cuenta en distancia, velocidad ni mapa: pasa cuando se bloquea la pantalla o se cambia de app mientras graba.'}
+  // ¿por qué? con el registro de la grabación se distingue pantalla apagada / app en segundo plano de "el GPS dejó de responder con la app abierta"
+  const S=SESS.find(x=>x.players&&x.players.includes(p)),lg=S&&S.recLog;let why=' Pasa cuando se bloquea la pantalla o se cambia de app mientras graba.';
+  if(lg&&lg.length){const hid=[];let h=null;lg.forEach(e=>{if(e[1]=='hidden')h=e[0];else if(e[1]=='visible'&&h!=null){hid.push([h,e[0]]);h=null}});if(h!=null)hid.push([h,1e9]);
+    const ov=G.map(q=>hid.some(z=>z[0]<q[1]&&z[1]>q[0]));why=ov.every(Boolean)?' Según el registro, en ese tiempo la pantalla se apagó o ARTyGOL quedó en segundo plano.':ov.some(Boolean)?' Según el registro, en parte de ese tiempo la pantalla se apagó o ARTyGOL quedó en segundo plano; en el resto el GPS del teléfono no entregó lecturas con la app abierta.':' Según el registro, ARTyGOL siguió abierta con la pantalla encendida, pero el GPS del teléfono no entregó lecturas (señal bloqueada por el cuerpo o el chaleco, o el sistema pausó la ubicación).'}
+  return'Sin señal GPS '+mmss(p.gapT)+' min ('+L.join(', ')+(G.length>3?' y otros':'')+'). Ese tiempo no cuenta en distancia, velocidad ni mapa.'+why}
 function celNote(p){const q=celQ(p);return'<div class="card celn"><div class="head"><h3 style="margin:0">Medición estimada</h3><span class="chip">GPS del celular</span></div>'+
   '<p class="note">Tu celular grabó <b>1 lectura cada '+fmt(q.every,1)+' s</b>'+(q.g?' y tuvo <b>'+q.g+' corte'+(q.g>1?'s':'')+'</b> de señal (el más largo, '+mmss(q.mx)+')':' y no tuvo cortes largos')+'. El pod ARTyGOL graba <b>10 lecturas por segundo</b>, sin cortes.</p>'+
   '<p class="note">Con el celular ves tu distancia, velocidad máxima y mapa de calor con la precisión del GPS del teléfono (unos 5 m). Los sprints, arranques, frenadas, zonas y el Puntaje 0–100 necesitan el pod. <a href="#info" style="color:var(--acc)">Ver qué cambia con el pod</a></p></div>'}
@@ -949,7 +953,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-cmp]'))setTimeo
 // por eso se pide Wake Lock y se ofrece una pantalla negra. Las lecturas se guardan cada 10 s por si la app se cierra.
 const RK_='artygolRec';let REC_=null;
 const recSave=()=>{try{localStorage.setItem(RK_,JSON.stringify(REC_))}catch(e){}};
-function recUI(){const on=!!(REC_&&REC_.on),has_=!!(REC_&&REC_.pts.length);$('#recGo').hidden=on;$('#recGo').textContent=has_?'Seguir grabando':'Empezar a grabar';$('#recDark').hidden=!on;$('#recEnd').hidden=!has_;$('#recDrop').hidden=!has_||on;$('#recStat').hidden=!REC_;$('#recName').disabled=$('#recType').disabled=on;
+function recUI(){const on=!!(REC_&&REC_.on),has_=!!(REC_&&REC_.pts.length);$('#recGo').hidden=on;$('#recGo').textContent=has_?'Seguir grabando':'Empezar a grabar';$('#recDark').hidden=!on;$('#recEnd').hidden=!has_;$('#recDrop').hidden=!has_||on;$('#recStat').hidden=!REC_;$('#recName').disabled=$('#recType').disabled=$('#recMod').disabled=on;
   if(!REC_)return;const P=REC_.pts,dur=P.length?(P[P.length-1][0]-P[0][0])/1000:0,a=REC_.acc;
   $('#recT').textContent=$('#recBT').textContent=mmss(dur);$('#recN').textContent=fmt(P.length);$('#recG').textContent=REC_.gaps;
   $('#recA').textContent=a==null?'–':a<=8?'Buena':a<=20?'Regular':'Mala';$('#recA').style.color=a==null?'':a<=8?'var(--acc)':a<=20?'#ffc24b':'#ff6b5b';$('#recA').title=a==null?'':'Error estimado: '+Math.round(a)+' m'}
@@ -963,7 +967,7 @@ function recKeep(on){let v=$('#recVid');if(!on){if(v){v.pause();v.remove()}retur
 setInterval(()=>{if(!REC_||!REC_.on)return;const P=REC_.pts,now=Date.now(),age=REC_.fix?(now-REC_.fix)/1000:null,dur=P.length?(now-P[0][0])/1000:0;$('#recT').textContent=$('#recBT').textContent=mmss(dur);
   const g=$('#recBG');if(age==null){g.textContent='Buscando GPS…';g.style.color=''}else if(age<8){g.textContent='GPS recibiendo ✓';g.style.color='#2f5a1f'}else{g.textContent='⚠ Sin GPS hace '+mmss(age)+' · toca 2 s para revisar';g.style.color='#a8382d'}
   if(age!=null&&age>=20&&!REC_.warned){REC_.warned=1;recWarn('El GPS no entrega lecturas hace '+Math.round(age)+' s. Revisa que la pantalla siga encendida y que ARTyGOL tenga permiso de ubicación.')}else if(age!=null&&age<8)REC_.warned=0},1000);
-async function recLock(){if(!REC_||!REC_.on||document.visibilityState!='visible')return;try{if('wakeLock'in navigator&&!REC_.lk){REC_.lk=await navigator.wakeLock.request('screen');REC_.lk.addEventListener('release',()=>{if(REC_){REC_.lk=null;setTimeout(recLock,1000)}})}}catch(e){}}
+async function recLock(){if(!REC_||!REC_.on||document.visibilityState!='visible')return;try{if('wakeLock'in navigator&&!REC_.lk){REC_.lk=await navigator.wakeLock.request('screen');recLog('lock');REC_.lk.addEventListener('release',()=>{if(REC_){REC_.lk=null;setTimeout(recLock,1000)}})}}catch(e){}}
 function recPos(g){if(!REC_||!REC_.on)return;const c=g.coords,t=g.timestamp||Date.now(),P=REC_.pts,last=P[P.length-1];REC_.acc=c.accuracy;REC_.fix=Date.now();
   if(c.accuracy>35){recUI();return}// lectura demasiado imprecisa: no se guarda
   if(last&&t<=last[0])return;if(last&&t-last[0]>10000){REC_.gaps++;REC_.lost=(REC_.lost||0)+(t-last[0])/1000;
@@ -971,13 +975,20 @@ function recPos(g){if(!REC_||!REC_.on)return;const c=g.coords,t=g.timestamp||Dat
   P.push([t,+c.latitude.toFixed(7),+c.longitude.toFixed(7),c.speed!=null&&c.speed>=0?+c.speed.toFixed(2):null,Math.round(c.accuracy)]);
   if(P.length%10==0)recSave();recUI()}
 function recWarn(m){const e=$('#recMsg');e.innerHTML='<b style="color:#ff6b5b">⚠ '+esc(m)+'</b>';try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}}
+// Registro de lo que pasó durante la grabación (pantalla apagada, app en segundo plano, GPS reiniciado): sirve para explicar los cortes en el informe
+const recLog=(k,x)=>{if(!REC_)return;(REC_.log=REC_.log||[]).push([Date.now(),k].concat(x!=null?[x]:[]));if(REC_.log.length>400)REC_.log.splice(0,100)};
+// Si el GPS falla o deja de entregar lecturas con la app abierta, se vuelve a pedir (en iPhone un error puede dejar el seguimiento detenido)
+function recWatch(){if(!REC_||!REC_.on)return;if(REC_.w!=null)navigator.geolocation.clearWatch(REC_.w);REC_.wAt=Date.now();
+  REC_.w=navigator.geolocation.watchPosition(recPos,e=>{recLog('err',e.code);if(e.code==1){$('#recMsg').textContent='Sin permiso para usar la ubicación. Actívalo en los ajustes del navegador y vuelve a intentar.';recStop();return}
+    $('#recMsg').textContent='El GPS no responde ('+e.message+'). Reintentando…';setTimeout(()=>{if(REC_&&REC_.on){recLog('rewatch','error');recWatch()}},1500)},{enableHighAccuracy:true,maximumAge:0})}
+setInterval(()=>{if(!REC_||!REC_.on||document.visibilityState!='visible')return;const last=Math.max(REC_.fix||0,REC_.wAt||0);if(Date.now()-last>15000){recLog('rewatch','sin lecturas');recWatch()}},5000);
 function recStart(){if(!('geolocation'in navigator)){$('#recMsg').textContent='Este navegador no permite usar el GPS.';return}
-  if(!REC_)REC_={name:$('#recName').value.trim(),t0:Date.now(),pts:[],gaps:0,acc:null};REC_.on=true;REC_.lk=null;
+  if(!REC_)REC_={name:$('#recName').value.trim(),mod:$('#recMod').value,t0:Date.now(),pts:[],gaps:0,acc:null,log:[]};REC_.on=true;REC_.lk=null;recLog('start');
   $('#recMsg').innerHTML='Buscando señal… Cuando diga <b>Buena</b>, toca <b>Pantalla negra</b> y guarda el celular. <b>No lo bloquees ni cambies de app:</b> el navegador pausa el GPS y ese tramo queda sin datos.';
-  REC_.w=navigator.geolocation.watchPosition(recPos,e=>{$('#recMsg').textContent=e.code==1?'Sin permiso para usar la ubicación. Actívalo en los ajustes del navegador y vuelve a intentar.':'El GPS no responde todavía ('+e.message+'). Sigue intentando…';if(e.code==1)recStop()},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  recWatch();
   recLock();recKeep(true);if(!('wakeLock'in navigator))$('#recMsg').textContent+=' Este navegador no puede mantener la pantalla encendida: desactiva el bloqueo automático mientras grabas.';
   recSave();recUI()}
-function recStop(){if(!REC_)return;REC_.on=false;if(REC_.w!=null)navigator.geolocation.clearWatch(REC_.w);REC_.w=null;try{REC_.lk&&REC_.lk.release()}catch(e){}REC_.lk=null;recKeep(false);$('#recBlack').hidden=true;recSave();recUI()}
+function recStop(){if(!REC_)return;recLog('stop');REC_.on=false;if(REC_.w!=null)navigator.geolocation.clearWatch(REC_.w);REC_.w=null;try{REC_.lk&&REC_.lk.release()}catch(e){}REC_.lk=null;recKeep(false);$('#recBlack').hidden=true;recSave();recUI()}
 function recGPX(){const P=REC_.pts,sp=P.every(x=>x[3]!=null);return'<?xml version="1.0"?><gpx version="1.1" creator="ARTyGOL celular"><trk><trkseg>'+P.map(x=>'<trkpt lat="'+x[1]+'" lon="'+x[2]+'"><time>'+new Date(x[0]).toISOString()+'</time>'+(sp?'<speed>'+x[3]+'</speed>':'')+'</trkpt>').join('')+'</trkseg></trk></gpx>'}
 // Lista de chequeo antes de grabar: la app web no puede cambiar ajustes del teléfono, pero sí pedir que se confirmen
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
@@ -995,12 +1006,12 @@ $('#rcGo').addEventListener('click',()=>{$('#recChk').close();recStart();if(REC_
 function recRestore(next){const d=$('#recRst');if(!REC_||!REC_.chk||!d.showModal)return next();
   $('#rrList').innerHTML='<p style="margin:0">La grabación terminó. Ya puedes volver tus ajustes a lo normal:</p><ul>'+(isIOS?'<li><b>Bloqueo automático</b>: Ajustes › Pantalla y brillo (por ejemplo, 30 s o 1 min).</li><li><b>Modo de bajo consumo</b>: vuelve a activarlo si lo usas.</li>':'<li><b>Tiempo de espera de la pantalla</b>: Ajustes › Pantalla (por ejemplo, 30 s).</li><li><b>Ahorro de batería</b>: vuelve a activarlo si lo usas.</li>')+'</ul>';
   const ok=$('#rrOk');ok.onclick=()=>{d.close();next()};d.showModal()}
-$('#recGo').addEventListener('click',recCheck);$('#recType').addEventListener('change',e=>{$('#recMatch').hidden=e.target.value=='entrenamiento'});
+$('#recGo').addEventListener('click',recCheck);setTimeout(()=>{$('#recMod').value=REC_&&MODS[REC_.mod]?REC_.mod:MODS[cfg.mod]?cfg.mod:'F11'},0);// MODS se define más abajo$('#recType').addEventListener('change',e=>{$('#recMatch').hidden=e.target.value=='entrenamiento'});
 $('#recEnd').addEventListener('click',()=>{if(!REC_)return;if(REC_.on&&!confirm('¿Terminar la grabación y analizar el partido?'))return;recStop();recRestore(recFinish)});
 function recFinish(){if(!REC_)return;
   if(REC_.pts.length<50){$('#recMsg').textContent='Hay muy pocas lecturas ('+REC_.pts.length+') para analizar. Sigue grabando o descarta.';return}
-  const nm=REC_.name,before=SESS[0];addSession([{txt:recGPX(),name:(cfg.me&&cfg.me.nombre)||'Jugador 1'}],nm,Object.assign(impOpt(),{type:$('#recType').value,rival:$('#recType').value=='entrenamiento'?'':$('#recRival').value.trim(),gf:$('#recGF').value,ga:$('#recGA').value,focus:'',from:0,to:0,fx:'',who:cfg.me&&cfg.me.nombre?'me':''}));
-  if(SESS[0]&&SESS[0]!==before){REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent='';setTimeout(()=>{if($('#shOpen'))shOpen()},700)}else $('#recMsg').textContent=$('#impMsg').textContent}
+  const nm=REC_.name,before=SESS[0],md=MODS[REC_.mod]?REC_.mod:$('#recMod').value,lg=REC_.log||[],p0=REC_.pts[0][0];addSession([{txt:recGPX(),name:(cfg.me&&cfg.me.nombre)||'Jugador 1'}],nm,Object.assign(impOpt(),{mod:md,size:{L:MODS[md].L,W:MODS[md].W},type:$('#recType').value,rival:$('#recType').value=='entrenamiento'?'':$('#recRival').value.trim(),gf:$('#recGF').value,ga:$('#recGA').value,focus:'',from:0,to:0,fx:'',who:cfg.me&&cfg.me.nombre?'me':''}));
+  if(SESS[0]&&SESS[0]!==before){SESS[0].recLog=lg.map(e=>[(e[0]-p0)/1000].concat(e.slice(1)));sessSave(SESS[0]);REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent='';setTimeout(()=>{if($('#shOpen'))shOpen()},700)}else $('#recMsg').textContent=$('#impMsg').textContent}
 $('#recDrop').addEventListener('click',()=>{if(!confirm('¿Descartar esta grabación? No se puede deshacer.'))return;recStop();const end=()=>{REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent=''};recRestore(end)});
 $('#recDark').addEventListener('click',()=>{$('#recBlack').hidden=false;recKeep(true);recLock()});
 // Salir de la pantalla negra: mantener el dedo 1,5 s o tocar 3 veces seguidas.
@@ -1012,9 +1023,9 @@ $('#recDark').addEventListener('click',()=>{$('#recBlack').hidden=false;recKeep(
   if('ontouchstart'in window){bl.addEventListener('touchstart',down,{passive:false});bl.addEventListener('touchend',up,{passive:false})}
   else{bl.addEventListener('pointerdown',down);bl.addEventListener('pointerup',up)}
   ['contextmenu','selectstart','gesturestart','dblclick'].forEach(k=>bl.addEventListener(k,e=>e.preventDefault()))}
-document.addEventListener('visibilitychange',()=>{if(!REC_||!REC_.on)return;if(document.visibilityState=='visible'){recLock();recKeep(true);const off=REC_.hid?(Date.now()-REC_.hid)/1000:0;REC_.hid=0;
+document.addEventListener('visibilitychange',()=>{if(!REC_||!REC_.on)return;if(document.visibilityState=='visible'){recLock();recKeep(true);const off=REC_.hid?(Date.now()-REC_.hid)/1000:0;REC_.hid=0;recLog('visible');recWatch();
   if(off>=10)recWarn('Estuviste '+mmss(off)+' min fuera de ARTyGOL o con la pantalla bloqueada. En ese tiempo el navegador pausa el GPS, así que ese tramo queda sin datos. Para que no pase, usa Pantalla negra en vez de bloquear el teléfono.');
-  else $('#recMsg').textContent='Volviste a la app: la grabación sigue.'}else{REC_.hid=Date.now();recSave()}});
+  else $('#recMsg').textContent='Volviste a la app: la grabación sigue.'}else{REC_.hid=Date.now();recLog('hidden');recSave()}});
 try{const o=JSON.parse(localStorage.getItem(RK_)||'null');if(o&&o.pts&&o.pts.length){REC_=Object.assign(o,{on:false,w:null,lk:null});$('#recMsg').textContent='Hay una grabación sin terminar ('+fmt(o.pts.length)+' lecturas). Puedes seguir grabando, analizarla o descartarla.'}}catch(e){}
 recUI();
 
@@ -1695,7 +1706,7 @@ fillCfg();brand();gate();navUI();sessLoad();
 if(!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.10-1';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.11-1';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
