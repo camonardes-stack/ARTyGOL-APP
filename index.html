@@ -1813,34 +1813,43 @@ const SX=(()=>{
   const G=(a,t,v='')=>'<button type="button" class="go" data-a="'+a+'" data-v="'+esc(v)+'">'+t+'</button>',back=(a='close',t='Volver')=>B(a,'','',t,'','c');
 
   /* --- datos de un partido listos para dibujar: posición cada 2 s, metros por minuto y tercios --- */
-  const MEM=new WeakMap();
+  const MEM=new WeakMap(),SEEN=new WeakSet();
+  // Las posiciones se promedian ~6 s y no se mueven a la fuerza dentro de la cancha: lo que queda afuera se dibuja afuera.
+  // Si el recorrido no cabe en la cancha (free: una vuelta a la manzana, o se eligió una cancha más chica) se muestra completo, a escala y con el norte arriba.
   function data(p){const P=p.pitch,k=[P.L,P.W,P.x0,P.y0,P.ang,p.mir,p.ht,p.dist].join(),m=MEM.get(p);if(m&&m.k==k)return m;
-    const t=p.raw.t,t0=t[0],end=t[t.length-1]-t0,N=Math.floor(end/2)+1,X=new Float32Array(N).fill(NaN),Y=new Float32Array(N).fill(NaN),th=[0,0,0],A=celPos(p),mins=new Float64Array(Math.max(1,Math.ceil(end/60)));
-    A.forEach(q=>{const i=Math.min(N-1,Math.floor((q[2]-t0)/2));X[i]=q[0];Y[i]=P.W-q[1];th[Math.min(2,Math.floor(q[0]/P.L*3))]++});
-    const gp=gapOf(1/(p.hz||1));for(let i=1;i<t.length;i++){const d=t[i]-t[i-1];if(d<=gp)mins[Math.min(mins.length-1,Math.floor((t[i]-t0)/60))]+=p.S[i]*Math.min(5,d)}
-    const n=A.length||1,pc=th.map(v=>Math.round(v/n*100)),o={k,L:P.L,W:P.W,X,Y,end,mins,m:mins.length,th:pc,sp:est(p)?[]:p.sprints.map(q=>[t[q.i0]-t0,p.X[q.i0],P.W-p.Y[q.i0],p.X[q.i1],P.W-p.Y[q.i1]])};MEM.set(p,o);return o}
+    const r=p.raw,t=r.t,n=t.length,t0=t[0],end=t[n-1]-t0,N=Math.floor(end/2)+1,nan=()=>new Float32Array(N).fill(NaN),mins=new Float64Array(Math.max(1,Math.ceil(end/60))),gp=gapOf(1/(p.hz||1)),hw=Math.max(1,Math.round((p.hz||1)*3)),st=Math.max(1,p.st||1);
+    const pos=(fx,fy)=>{const X=nan(),Y=nan();for(let i=0;i<n;i+=st){let x=0,y=0,c=0;for(let j=Math.max(0,i-hw);j<=Math.min(n-1,i+hw);j++)if(Math.abs(t[j]-t[i])<=Math.min(8,gp)){x+=fx(j);y+=fy(j);c++}const b=Math.min(N-1,Math.floor((t[i]-t0)/2));X[b]=x/c;Y[b]=y/c}return[X,Y]};
+    for(let i=1;i<n;i++){const d=t[i]-t[i-1];if(d<=gp)mins[Math.min(mins.length-1,Math.floor((t[i]-t0)/60))]+=p.S[i]*Math.min(5,d)}
+    let[X,Y]=pos(i=>p.X[i],i=>P.W-p.Y[i]);const th=[0,0,0],pc=(A,f)=>{const b=A.filter(v=>v===v).sort();return b[Math.min(b.length-1,Math.floor(b.length*f))]};let c=0,far=0,ins=0;
+    for(let i=0;i<N;i++)if(X[i]===X[i]){c++;const o=Math.max(-X[i],X[i]-P.L,-Y[i],Y[i]-P.W);if(o>6)far++;else{ins++;th[Math.max(0,Math.min(2,Math.floor(X[i]/P.L*3)))]++}}
+    const free=P.sized||P.mk?far>c*.25:pc(X,.97)-pc(X,.03)>130||pc(Y,.97)-pc(Y,.03)>100,mg=P.L*.05;let view=[-mg,-mg,P.L+2*mg,P.W+2*mg],box=[0,0,P.L,P.W];
+    if(free){const co=M*Math.cos(r.lat[0]*Math.PI/180);[X,Y]=pos(i=>(r.lon[i]-r.lon[0])*co,i=>(r.lat[0]-r.lat[i])*M);const x0=pc(X,.005),y0=pc(Y,.005),w=Math.max(20,pc(X,.995)-x0),h=Math.max(20,pc(Y,.995)-y0),g=Math.max(w,h)*.12,vw=Math.max(w,h*.8)+2*g,vh=Math.max(h,w*.6)+2*g;view=box=[x0+w/2-vw/2,y0+h/2-vh/2,vw,vh]}
+    const o={k,L:P.L,W:P.W,X,Y,end,mins,m:mins.length,free,view,box,th:th.map(v=>Math.round(v/(ins||1)*100)),sp:est(p)?[]:p.sprints.map(q=>[Math.floor((t[q.i0]-t0)/2),Math.floor((t[q.i1]-t0)/2)])};MEM.set(p,o);return o}
 
   /* --- cancha --- */
-  const hOf=(q,w)=>Math.round(w*(q.W+.04*q.L)/q.L);
+  const hOf=(q,w)=>Math.round(w*(q.view?q.view[3]/q.view[2]:(q.W+.04*q.L)/q.L));
   function lines(g,L,W,k){g.fillStyle='#0d170e';g.fillRect(-9*k,-9*k,(L+18)*k,(W+18)*k);g.fillStyle='rgba(255,255,255,.03)';for(let i=0;i<10;i+=2)g.fillRect(i*L/10*k,0,L/10*k,W*k);
     g.strokeStyle='rgba(182,255,46,.75)';g.lineWidth=Math.max(1.5,L*k/320);const R=(x,y,w,h)=>g.strokeRect(x*k,y*k,w*k,h*k),m=W/2;R(0,0,L,W);g.beginPath();g.moveTo(L/2*k,0);g.lineTo(L/2*k,W*k);g.stroke();g.beginPath();g.arc(L/2*k,m*k,Math.min(9.15,W*.143)*k,0,7);g.stroke();
     if(L<50){const a=Math.min(6,L*.15,W*.3);[0,1].forEach(e=>{const x=e?L:0;g.beginPath();g.arc(x*k,(m-1.5)*k,a*k,-Math.PI/2,e?Math.PI:0,!!e);g.arc(x*k,(m+1.5)*k,a*k,e?Math.PI:0,Math.PI/2,!!e);g.stroke();R(e?L:-.8,m-1.5,.8,3)})}
     else{const f=Math.min(1,L/100),d=16.5*f,h=Math.min(40.3,W*.63),d2=5.5*f,h2=Math.min(18.3,W*.29);[0,1].forEach(e=>{R(e?L-d:0,m-h/2,d,h);R(e?L-d2:0,m-h2/2,d2,h2)})}}
   const RAMP=[[47,107,24],[140,197,38],[182,255,46],[222,255,161],[255,255,255]],ramp=v=>{const x=Math.min(3.999,v*4),i=Math.floor(x);return RAMP[i].map((c,j)=>c+(RAMP[i+1][j]-c)*(x-i))};
-  function paint(g,w,p,md,tm){const q=data(p),pad=.02,k=w*(1-2*pad)/q.L,all=tm>=q.end,n=all?q.X.length:Math.min(q.X.length,Math.floor(tm/2)+1),px=i=>q.X[i]*k,py=i=>q.Y[i]*k;
-    const path=(a,b,s,lw)=>{g.beginPath();let up=true;for(let i=a;i<b;i++){if(q.X[i]!==q.X[i]){up=true;continue}up?g.moveTo(px(i),py(i)):g.lineTo(px(i),py(i));up=false}g.strokeStyle=s;g.lineWidth=lw;g.lineJoin=g.lineCap='round';g.stroke()};
-    g.save();g.beginPath();g.rect(0,0,w,hOf(q,w));g.clip();g.translate(w*pad,w*pad);lines(g,q.L,q.W,k);
-    if(md=='h'){const c=q.L/60,X=60,Y=Math.max(1,Math.ceil(q.W/c)),D=new Float32Array(X*Y),K=[];for(let i=0;i<n;i++)if(q.X[i]===q.X[i])D[Math.min(Y-1,Math.floor(q.Y[i]/c))*X+Math.min(X-1,Math.floor(q.X[i]/c))]++;
-      for(let i=-6;i<=6;i++)K.push(Math.exp(-i*i/11));const blur=(A,dx,dy)=>{const O=new Float32Array(X*Y);for(let b=0;b<Y;b++)for(let a=0;a<X;a++){let s=0;for(let i=-6;i<=6;i++){const u=a+i*dx,v=b+i*dy;if(u>=0&&v>=0&&u<X&&v<Y)s+=A[v*X+u]*K[i+6]}O[b*X+a]=s}return O},H=blur(blur(D,1,0),0,1);let mx=0;for(const v of H)mx=Math.max(mx,v);
-      const o=document.createElement('canvas');o.width=X;o.height=Y;const og=o.getContext('2d'),im=og.createImageData(X,Y);if(mx)for(let i=0;i<X*Y;i++){const v=H[i]/mx;if(v>.06){const m=ramp(v);im.data.set([m[0],m[1],m[2],Math.min(1,(v-.06)*2.2)*235],i*4)}}
-      og.putImageData(im,0,0);g.imageSmoothingQuality='high';g.globalCompositeOperation='lighter';g.drawImage(o,0,0,X*c*k,Y*c*k);g.globalCompositeOperation='source-over'}
-    else{path(0,n,'rgba(255,255,255,'+(all?.38:.2)+')',w/420);const fx=(v,l)=>Math.max(0,Math.min(l,v))*k;q.sp.forEach(z=>{if(z[0]>tm)return;g.beginPath();g.moveTo(fx(z[1],q.L),fx(z[2],q.W));g.lineTo(fx(z[3],q.L),fx(z[4],q.W));g.strokeStyle='#b6ff2e';g.lineWidth=w/95;g.lineCap='round';g.stroke()})}
-    if(!all){path(Math.max(0,n-31),n,'#fff',w/150);const i=n-1;if(q.X[i]===q.X[i]){g.beginPath();g.arc(px(i),py(i),w/42,0,7);g.fillStyle='#b6ff2e';g.fill();g.strokeStyle='#0a0c0a';g.lineWidth=w/140;g.stroke()}}
-    g.restore()}
+  function paint(g,w,h,p,md,tm,tx){const q=data(p),v=q.view,k=Math.min(w/v[2],h/v[3]),all=tm>=q.end,n=all?q.X.length:Math.min(q.X.length,Math.floor(tm/2)+1),px=i=>q.X[i]*k,py=i=>q.Y[i]*k,has=i=>q.X[i]===q.X[i];
+    const path=(a,b,s,lw)=>{g.beginPath();let up=true;for(let i=a;i<b;i++){if(!has(i)){up=true;continue}up?g.moveTo(px(i),py(i)):g.lineTo(px(i),py(i));up=false}g.strokeStyle=s;g.lineWidth=lw;g.lineJoin=g.lineCap='round';g.stroke()},dot=(i,r,c)=>{g.beginPath();g.arc(px(i),py(i),r,0,7);g.fillStyle=c;g.fill();g.strokeStyle='#0a0c0a';g.lineWidth=w/140;g.stroke()};
+    g.save();g.beginPath();g.rect(0,0,w,h);g.clip();g.fillStyle='#0d170e';g.fillRect(0,0,w,h);g.translate((w-v[2]*k)/2-v[0]*k,(h-v[3]*k)/2-v[1]*k);if(!q.free)lines(g,q.L,q.W,k);
+    if(md=='h'){const[bx,by,bw,bh]=q.box,c=bw/60,X=60,Y=Math.max(1,Math.ceil(bh/c)),D=new Float32Array(X*Y),K=[];for(let i=0;i<n;i++)if(has(i)){const a=Math.floor((q.X[i]-bx)/c),b=Math.floor((q.Y[i]-by)/c),e=q.free?0:Math.ceil(2/c);if(a>=-e&&b>=-e&&a<X+e&&b<Y+e)D[Math.max(0,Math.min(Y-1,b))*X+Math.max(0,Math.min(X-1,a))]++}
+      for(let i=-6;i<=6;i++)K.push(Math.exp(-i*i/(q.free?4:11)));const blur=(A,dx,dy)=>{const O=new Float32Array(X*Y);for(let b=0;b<Y;b++)for(let a=0;a<X;a++){let s=0;for(let i=-6;i<=6;i++){const u=a+i*dx,z=b+i*dy;if(u>=0&&z>=0&&u<X&&z<Y)s+=A[z*X+u]*K[i+6]}O[b*X+a]=s}return O},H=blur(blur(D,1,0),0,1);let mx=0;for(const z of H)mx=Math.max(mx,z);
+      const o=document.createElement('canvas');o.width=X;o.height=Y;const og=o.getContext('2d'),im=og.createImageData(X,Y);if(mx)for(let i=0;i<X*Y;i++){const z=H[i]/mx;if(z>.06){const m=ramp(z);im.data.set([m[0],m[1],m[2],Math.min(1,(z-.06)*2.2)*235],i*4)}}
+      og.putImageData(im,0,0);g.imageSmoothingQuality='high';g.globalCompositeOperation='lighter';g.drawImage(o,bx*k,by*k,X*c*k,Y*c*k);g.globalCompositeOperation='source-over'}
+    else{path(0,n,q.free?(all?'#b6ff2e':'rgba(182,255,46,.45)'):'rgba(255,255,255,'+(all?.38:.2)+')',q.free?w/130:w/420);q.sp.forEach(z=>{if(z[0]<n)path(z[0],Math.min(n,z[1]+2),q.free?'#fff':'#b6ff2e',w/95)})}
+    let a=0,b=n-1;while(a<b&&!has(a))a++;while(b>a&&!has(b))b--;
+    if(!all){path(Math.max(0,n-31),n,'#fff',w/150);if(b>=n-2&&has(b))dot(b,w/42,'#b6ff2e')}else if(q.free&&md=='t'){dot(b,w/50,'#0a0c0a');g.strokeStyle='#fff';g.lineWidth=w/220;g.stroke();dot(a,w/70,'#fff')}
+    g.restore();
+    // recorrido fuera de una cancha: barra de escala y norte
+    if(q.free&&tx){const u=[10,20,50,100,200,500,1000,2000,5000].filter(z=>z*k<w*.35).pop()||10,y=h-w*.035;g.fillStyle=g.strokeStyle='#f3f8f0';g.lineWidth=w/220;g.beginPath();g.moveTo(w*.035,y-w*.015);g.lineTo(w*.035,y);g.lineTo(w*.035+u*k,y);g.lineTo(w*.035+u*k,y-w*.015);g.stroke();g.font='600 '+Math.round(w*.038)+'px Inter,sans-serif';g.textBaseline='alphabetic';g.textAlign='left';g.fillText(u<1000?u+' m':u/1000+' km',w*.035,y-w*.03);g.textAlign='right';g.fillText('Norte ↑',w*.965,w*.06)}}
 
   /* --- repetición minuto a minuto --- */
   const q$=s=>root.querySelector(s);
-  function frame(){const c=q$('.cvp'),x=c&&cur();if(!x)return stop();const q=data(x.p),all=T>=q.end,m=Math.min(q.m,Math.max(1,Math.ceil(T/60)));paint(c.getContext('2d'),c.width,x.p,mode,T);
+  function frame(){const c=q$('.cvp'),x=c&&cur();if(!x)return stop();const q=data(x.p),all=T>=q.end,m=Math.min(q.m,Math.max(1,Math.ceil(T/60)));paint(c.getContext('2d'),c.width,c.height,x.p,mode,T,1);
     q$('.rg').value=all?q.m:m;const k=all?0:m;if(k!=lastM){lastM=k;q$(".mnt").innerHTML=k?'<b>Minuto '+k+'</b> · corriste '+fmt(q.mins[k-1])+' metros':'<b>Partido completo</b> · '+q.m+(q.m==1?' minuto':' minutos')}}
   function stop(){cancelAnimationFrame(raf);raf=0;const b=q$('.pl'),x=b&&cur();if(x)b.textContent=T>=data(x.p).end?'Ver el partido':'Seguir'}
   function run(){const q=data(cur().p);if(T>=q.end)T=0;q$('.pl').textContent='Pausa';const secs=Math.min(40,8+q.m);let a=performance.now();const f=n=>{T+=Math.min(100,n-a)/1000*q.end/secs;a=n;if(T>=q.end){T=1e9;frame();stop();return}frame();raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
@@ -1863,7 +1872,7 @@ const SX=(()=>{
   const near=(S,mod)=>{const c=centro(S.players[minePl(S)].raw);return CT.filter(k=>k.mod==mod).map(k=>({k,d:dist(c,[(k.a[0]+k.b[0])/2,(k.a[1]+k.b[1])/2])})).filter(x=>x.d<MODS[mod].L*1.1+15).sort((a,b)=>a.d-b.d).map(x=>x.k)[0]};
   let mk=null;
   // después de guardar o cambiar de cancha: si ya está marcada se usa; si no, se ofrece marcarla
-  async function place(mod){const x=cur();if(!x)return;const c=near(x.S,mod);T=1e9;await setPitch(x.S,mod,c);if(c){toast('Reconocimos la cancha que ya marcaste.');close();show()}else LOC(1)}
+  async function place(mod){const x=cur();if(!x)return;const c=near(x.S,mod);T=1e9;await setPitch(x.S,mod,c);if(!c&&data(x.p).free){close();show()}else if(c){toast('Reconocimos la cancha que ya marcaste.');close();show()}else LOC(1)}
   function LOC(n){const x=cur(),mod=MODS[x.S.mod]?x.S.mod:'F11',q={L:MODS[mod].L,W:MODS[mod].W};if(n==1)mk={mod};
     layer('<h1>Marca tu cancha</h1><canvas class="lc" width="900" height="'+hOf(q,900)+'" role="img" aria-label="Cancha con las dos esquinas de tu arco"></canvas><p style="font-size:1.125rem">'+(n==1?'¿Sigues en la cancha? Párate en la <b>esquina 1</b>, al lado de tu arco.':'Ahora camina a la <b>esquina 2</b>, al otro lado de tu arco.')+'</p><p class="mut lcm" role="status">Se hace una sola vez por cancha. Después la app la reconoce.</p><div class="end">'+G('corner','Estoy en la esquina '+n,n)+back('noloc','Ya me fui de la cancha')+'</div>');
     const g=q$('.lc').getContext('2d'),k=900*.96/q.L;g.translate(18,18);lines(g,q.L,q.W,k);[[q.W*k-46,1],[46,2]].forEach(c=>{const o=c[1]==n;g.beginPath();g.arc(46,c[0],o?56:44,0,7);g.fillStyle=o?'#b6ff2e':c[1]<n?'#4fa61e':'#2c382c';g.fill();g.fillStyle=o?'#0a0c0a':'#fff';g.font='800 68px "Barlow Condensed",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(c[1],46,c[0]+4)});
@@ -1892,11 +1901,12 @@ const SX=(()=>{
         (e?'<p class="mut">Medido con GPS de celular o reloj: son datos aproximados.</p>':'')+(gt?'<p style="color:#ff8a7d">'+esc(gt)+'</p>':'')+
         G('share','Comparte tu performance')+B('score','','flag',S.rival?'Cambiar rival y resultado':'Agregar rival y resultado')+
         '<details><summary>Ver más datos</summary><dl>'+(e?'':'<div><dt>Minutos jugados</dt><dd>'+q.m+'</dd></div>')+'<div><dt>Metros por minuto</dt><dd>'+fmt(p.mpm)+'</dd><p>Mientras más alto, más intenso fue tu partido.</p></div>'+(e?'':'<div><dt>Arranques fuertes</dt><dd>'+p.acc+'</dd><p>Veces que aceleraste de golpe.</p></div><div><dt>Frenadas fuertes</dt><dd>'+p.dec+'</dd><p>Veces que frenaste de golpe.</p></div><div><dt>Un pique cuenta desde</dt><dd>'+fmt(p.spr,1)+' km/h</dd></div>')+'</dl><div class="list">'+B('pdf','','down','Guardar informe en PDF')+B('list','','list','Ver todos mis partidos')+B('del','','bin','Borrar este partido')+'</div></details>'},
-    cancha(){const x=cur();if(!x)return none();const{S,p}=x,q=data(p),k=known(S),h=q.th.indexOf(Math.max(...q.th));
-      return'<h1>'+(k?['Jugaste más cerca de tu arco','Jugaste más por el medio','Jugaste más cerca del rival'][h]:'Así te moviste')+'</h1><button type="button" class="ty" data-a="chg"><span>'+(typed(S)?'<b>'+esc(MODS[S.mod].name.split(' /')[0])+'</b> · '+Math.round(q.L)+' × '+Math.round(q.W)+' m':'<b>¿En qué cancha fue?</b>')+'</span><u>'+(typed(S)?'Cambiar':'Elegir')+'</u></button>'+
-        '<div class="sg"><button type="button" data-a="mode" data-v="h" aria-pressed="'+(mode=='h')+'">Dónde estuve</button><button type="button" data-a="mode" data-v="t" aria-pressed="'+(mode=='t')+'">Por dónde corrí</button></div><canvas class="cvp" width="900" height="'+hOf(q,900)+'" role="img" aria-label="Cancha con '+(mode=='h'?'las zonas donde más estuviste':'tu recorrido')+'"></canvas>'+
-        '<div class="dir"><span>'+(k?'Tu arco':'')+'</span><button type="button" data-a="flip">Dar vuelta la cancha</button><span>'+(k?'Atacas →':'')+'</span></div><p class="mnt"></p><input type="range" class="rg" min="1" max="'+q.m+'" step="1" aria-label="Minuto del partido"><div class="rp"><button type="button" data-a="min" data-v="-1" aria-label="Un minuto atrás">– 1 min</button><button type="button" class="pl" data-a="pl">Ver el partido</button><button type="button" data-a="min" data-v="1" aria-label="Un minuto adelante">+ 1 min</button></div>'+
+    cancha(){const x=cur();if(!x)return none();const{S,p}=x,q=data(p),fr=q.free,k=known(S)&&!fr,h=q.th.indexOf(Math.max(...q.th)),mn=typed(S)?MODS[S.mod].name.split(' /')[0]:'';if(fr&&!SEEN.has(p)){SEEN.add(p);mode='t'}
+      return'<h1>'+(k?['Jugaste más cerca de tu arco','Jugaste más por el medio','Jugaste más cerca del rival'][h]:fr?'Este fue tu recorrido':'Así te moviste')+'</h1><button type="button" class="ty" data-a="chg"><span>'+(fr?'<b>Completo</b> · a escala':typed(S)?'<b>'+esc(mn)+'</b> · '+Math.round(q.L)+' × '+Math.round(q.W)+' m':'<b>¿En qué cancha fue?</b>')+'</span><u>'+(typed(S)?'Cambiar':'Elegir')+'</u></button>'+
+        '<div class="sg"><button type="button" data-a="mode" data-v="h" aria-pressed="'+(mode=='h')+'">Dónde estuve</button><button type="button" data-a="mode" data-v="t" aria-pressed="'+(mode=='t')+'">Por dónde corrí</button></div><canvas class="cvp" width="900" height="'+hOf(q,900)+'" role="img" aria-label="'+(fr?'Dibujo a escala con ':'Cancha con ')+(mode=='h'?'las zonas donde más estuviste':'tu recorrido')+'"></canvas>'+
+        (fr?'':'<div class="dir"><span>'+(k?'Tu arco':'')+'</span><button type="button" data-a="flip">Dar vuelta la cancha</button><span>'+(k?'Atacas →':'')+'</span></div>')+'<p class="mnt"></p><input type="range" class="rg" min="1" max="'+q.m+'" step="1" aria-label="Minuto del partido"><div class="rp"><button type="button" data-a="min" data-v="-1" aria-label="Un minuto atrás">– 1 min</button><button type="button" class="pl" data-a="pl">Ver el partido</button><button type="button" data-a="min" data-v="1" aria-label="Un minuto adelante">+ 1 min</button></div>'+
         (k?'<div class="th">'+['Cerca de tu arco','En el medio','Cerca del rival'].map((t,i)=>'<div'+(i==h?' class="m"':'')+'>'+t+'<span class="n">'+q.th[i]+' %</span></div>').join('')+'</div>':
+          fr?'<div class="warn"><p><b>'+(mn?'No cabe en la cancha de '+esc(mn.toLowerCase()):'Es más grande que una cancha')+'.</b> Por eso lo mostramos completo, sin la cancha. Si fue un partido, revisa qué cancha elegiste.</p></div>':
           '<div class="warn"><p><b>Ubicación aproximada.</b> '+(typed(S)?'No marcaste la cancha, así que pusimos tu recorrido al centro.':'Elige fútbol 5, 7 u 11 para dibujar la cancha a su tamaño.')+'</p>'+(typed(S)?B('loc','','pitch','Marcar la cancha'):B('chg','','pitch','Elegir la cancha'))+'</div>')},
     progreso(){const all=real().slice(0,5).reverse().map(S=>({S,p:S.players[minePl(S)]}));if(!all.length)return none();
       const MT=[['Distancia','km',p=>p.dist/1000,1],['Velocidad','km/h',p=>p.vmax*3.6,1]].concat(all.some(h=>!est(h.p))?[['Sprints','sprints',p=>p.sprints.length,0]]:[]);if(met>=MT.length)met=0;const m=MT[met],H=met==2?all.filter(h=>!est(h.p)):all,v=H.map(h=>m[2](h.p)),mx=Math.max(...v),f=y=>fmt(y,m[3]);if(pick<0||pick>=H.length)pick=H.length-1;
@@ -1944,7 +1954,7 @@ const SX=(()=>{
     try{await document.fonts.load('800 40px "Barlow Condensed"')}catch(z){}
     const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F='"Barlow Condensed","Arial Narrow",sans-serif',U='Inter,Arial,sans-serif';
     const txt=(t,X,Y,z,w=800,f=F,col='#fff',max=W-140)=>{do g.font=w+' '+z+'px '+f;while(g.measureText(t).width>max&&(z-=4)>30);g.fillStyle=col;g.fillText(t,X,Y);return g.measureText(t).width};
-    const map=(X,Y,w)=>{const o=document.createElement('canvas');o.width=w;o.height=hOf(q,w);paint(o.getContext('2d'),w,p,'h',1e9);g.drawImage(o,X,Y)};g.fillStyle='#0a0c0a';g.fillRect(0,0,W,H);
+    const map=(X,Y,w)=>{const o=document.createElement('canvas');o.width=w;o.height=Math.round(Math.min(w*.68,hOf(q,w)));paint(o.getContext('2d'),w,o.height,p,q.free?'t':'h',1e9);g.drawImage(o,X,Y)};g.fillStyle='#0a0c0a';g.fillRect(0,0,W,H);
     if(shImg){const k=Math.max(W/shImg.width,H/shImg.height);g.drawImage(shImg,(W-shImg.width*k)/2,(H-shImg.height*k)/2,shImg.width*k,shImg.height*k);for(const[a,b,o]of[[0,520,.65],[H,H-1000,.92]]){const r=g.createLinearGradient(0,a,0,b);r.addColorStop(0,'rgba(5,7,5,'+o+')');r.addColorStop(1,'rgba(5,7,5,0)');g.fillStyle=r;g.fillRect(0,Math.min(a,b),W,Math.abs(a-b))}map(690,90,320)}else map(70,430,940);
     drawMark(g,70,84,.66,'#fff');txt('ARTyGOL',200,150,54,500,U);const y=H-560;txt(name()||'Mi partido',70,y-165,120);txt(versus(S)||S.date,70,y-95,46,600,U,'#dfe8da');
     const w=txt(fmt(p.dist/1000,p.dist<1000?2:1),62,y+190,330,800,F,'#b6ff2e');txt('km',62+w+24,y+190,110);[[fmt(p.vmax*3.6,1),'km/h máx.']].concat(e?[]:[[p.sprints.length,p.sprints.length==1?'sprint':'sprints']],[[q.m,'minutos']]).forEach((s,i)=>{txt(String(s[0]),70+i*320,y+340,130);txt(s[1],70+i*320,y+395,42,500,U,'#dfe8da')});
@@ -2014,7 +2024,7 @@ fillCfg();brand();gate();navUI();sessLoad();SX.start();
 if(!SX.on()&&!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.23-2';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.23-3';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
