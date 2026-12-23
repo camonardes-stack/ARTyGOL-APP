@@ -948,16 +948,22 @@ let sessAll=false;$('#sessAll').addEventListener('click',()=>{sessAll=!sessAll;s
 $('#sessQ').addEventListener('input',sesiones);
 
 /* ---------- sesiones guardadas en el celular (IndexedDB: aguanta varios partidos con todas las lecturas) ---------- */
-const DB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('artygol',1);r.onupgradeneeded=()=>r.result.createObjectStore('sess',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
-  async run(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('sess',mode),q=fn(t.objectStore('sess'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})}};
+const DB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('artygol',1);r.onupgradeneeded=()=>r.result.createObjectStore('sess',{keyPath:'id'});r.onsuccess=()=>{const db=r.result;db.onclose=()=>{this.p=null};res(db)};r.onerror=()=>rej(r.error)}).catch(e=>{this.p=null;throw e}))},
+  async run(mode,fn){const db=await this.open();return new Promise((res,rej)=>{let t;try{t=db.transaction('sess',mode)}catch(e){this.p=null;throw e}const q=fn(t.objectStore('sess'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})}};
 function sessSave(S){if(!S.imported||!window.indexedDB)return Promise.resolve();S.id=S.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.saved=S.saved||Date.now();
   const o={id:S.id,saved:S.saved,name:S.name,team:S.team,type:S.type,focus:S.focus,score:S.score,date:S.date,mod:S.mod,rival:S.rival,fx:S.fx,events:S.events,half:S.half,dur:S.dur,
     players:S.players.map(p=>({me:p.me,name:p.name,num:p.num,pos:p.pos,start:p.start,mir:p.mir,ht:p.ht,raw:p.raw,pitch:p.pitch}))};
   return DB.run('readwrite',st=>st.put(o)).catch(e=>{const m=$('#impMsg');if(m)m.textContent+=' Ojo: no se pudo guardar en el celular ('+(e&&e.name||'error')+').'})}
 const sessDel=id=>id&&window.indexedDB?DB.run('readwrite',st=>st.delete(id)).catch(()=>{}):Promise.resolve();
-async function sessLoad(){if(!window.indexedDB)return;let all=[];try{all=await DB.run('readonly',st=>st.getAll())||[]}catch(e){return}if(!all.length)return;
+// En iPhone la base de datos a veces no responde al abrir. Se reintenta, y si no se puede leer se dice: no es lo mismo que no tener partidos.
+let sessErr='';
+async function sessLoad(){if(!window.indexedDB)return;let all=null;sessErr='';
+  for(let i=0;i<3&&!all;i++){if(i)await new Promise(r=>setTimeout(r,700));try{all=await Promise.race([DB.run('readonly',st=>st.getAll()),new Promise((_,no)=>setTimeout(()=>no(new Error('sin respuesta')),4000))])||[]}catch(e){DB.p=null}}
+  if(!all){sessErr='No pudimos leer tus partidos guardados. No los hemos borrado: cierra la app, ábrela de nuevo y vuelve a intentar.';toast(sessErr);render();return}
+  all=all.filter(o=>!SESS.some(s=>s.id&&s.id==o.id));if(!all.length){render();return}
   all.sort((a,b)=>b.saved-a.saved);const pit={};
-  const loaded=all.map(o=>{const S=Object.assign({},o,{imported:true});S.players=o.players.map(pp=>{const k=JSON.stringify(pp.pitch),pc=pit[k]||(pit[k]=pp.pitch);return analyze(Object.assign({},pp,{pitch:pc}))});return S});
+  let bad=0;const loaded=all.map(o=>{try{const S=Object.assign({},o,{imported:true});S.players=o.players.map(pp=>{const k=JSON.stringify(pp.pitch),pc=pit[k]||(pit[k]=pp.pitch);return analyze(Object.assign({},pp,{pitch:pc}))});return S}catch(e){bad++;return null}}).filter(Boolean);
+  if(bad)sessErr=(bad==1?'Un partido guardado no se pudo abrir':bad+' partidos guardados no se pudieron abrir')+'. Sigue en tu dispositivo.'.replace('Sigue',bad==1?'Sigue':'Siguen');
   SESS.unshift(...loaded);cs=0;sel=0;render();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
 // Equipo propio: el que se escribió en la sesión; si no, el club del plan Equipo (si no es el de ejemplo) o el de Mi perfil.
@@ -1889,10 +1895,10 @@ const SX=(()=>{
     w=navigator.geolocation.watchPosition(g=>P.push([g.coords.latitude,g.coords.longitude,Math.max(1,g.coords.accuracy)]),e=>{if(e.code==1)fin('Falta el permiso de ubicación. Actívalo en los ajustes del navegador y toca de nuevo.')},{enableHighAccuracy:true,maximumAge:0})}
 
   /* --- pantallas --- */
-  const none=()=>'<h1>Aún no tienes partidos</h1><p class="mut">Cuando midas el primero, lo verás aquí.</p>'+G('tab','Ir a Inicio','inicio');
+  const none=()=>sessErr&&!real().length?'<h1>No pudimos leer tus partidos</h1><p>'+esc(sessErr)+'</p>'+G('reload','Intentar de nuevo'):'<h1>Aún no tienes partidos</h1><p class="mut">Cuando midas el primero, lo verás aquí.</p>'+G('tab','Ir a Inicio','inicio');
   const V={
     inicio(){const x=cur(),l=real()[0],lp=l&&l.players[minePl(l)],pend=REC_&&!REC_.on&&REC_.pts.length;
-      return'<h1>'+(name()?'Hola, '+first1():'Hola')+'</h1>'+(pend?'<div class="warn"><p><b>Tienes un partido sin terminar.</b></p>'+B('recgo','','play','Seguir grabando')+B('recend','','flag','Terminar y verlo')+B('recdrop','','bin','Descartarlo')+'</div>':
+      return'<h1>'+(name()?'Hola, '+first1():'Hola')+'</h1>'+(sessErr?'<div class="warn"><p>'+esc(sessErr)+'</p>'+B('reload','','up','Intentar de nuevo')+'</div>':'')+(pend?'<div class="warn"><p><b>Tienes un partido sin terminar.</b></p>'+B('recgo','','play','Seguir grabando')+B('recend','','flag','Terminar y verlo')+B('recdrop','','bin','Descartarlo')+'</div>':
         '<button type="button" class="play" data-a="play">'+si(cel()?'play':'down')+'<b>'+(cel()?'Empezar partido':'Traer mi partido')+'</b></button><p class="mut" style="text-align:center">'+(cel()?'Toca el botón cuando entres a la cancha.':'Enciende el pod, juega y al volver toca el botón.')+'</p>')+
         (lp?'<button type="button" class="lst" data-a="open" data-v="'+SESS.indexOf(l)+'"><span><span class="mut">Tu último partido</span><br><b>'+esc(l.date)+'</b></span><span class="n">'+fmt(lp.dist/1000,1)+' km</span></button>':'')},
     partido(){const x=cur();if(!x)return none();const{S,p}=x,q=data(p),e=est(p),v=Math.round(p.dist/2/(q.L+q.W)),gt=gapTxt(p);
@@ -1983,7 +1989,7 @@ const SX=(()=>{
     edit:()=>{edit=true;W1()},w1:W1,w2:()=>{const n=$('#sxNm').value.trim();if(!n){toast('Escribe tu nombre para seguir.');$('#sxNm').focus();return}setMe(n);W2()},
     age:v=>{put({age:+v});if(cfg.level=='amateur'||cfg.level=='senior'){const l=+v==3?'senior':'amateur';if(l!=cfg.level){Object.assign(cfg,{level:l},LVL[l]);save();recompute();fillCfg()}}if(edit){edit=false;close();show()}else W3()},
     src:W3,setsrc:v=>{put({src:v,ok:1});cfg.welcomed=1;save();close();go('inicio')},big:()=>{put({big:st().big?0:1});show()},plan:PLAN,setplan:v=>{choosePlan(v,null);if(v=='basico'){close();show()}else ui('full')},
-    adv:ADV,file:()=>fi.click(),full:()=>ui('full'),upd:()=>updCheck(true),wipe:()=>$('#wipe').click()};
+    reload:()=>sessLoad(),adv:ADV,file:()=>fi.click(),full:()=>ui('full'),upd:()=>updCheck(true),wipe:()=>$('#wipe').click()};
   root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
   root.addEventListener('input',e=>{if(e.target.classList.contains('rg'))toMin(+e.target.value)});
   root.addEventListener('keydown',e=>{if(e.key=='Enter'){if(e.target.id=='sxNm')A.w2();if(e.target.id=='sxRv')A.saveScore()}});
@@ -2024,7 +2030,7 @@ fillCfg();brand();gate();navUI();sessLoad();SX.start();
 if(!SX.on()&&!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.23-3';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.23-4';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
