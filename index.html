@@ -112,6 +112,108 @@ details>.closeD{margin-top:12px}
 .bio{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}.bio .ph{width:104px;height:104px;font-size:36px;border:3px solid var(--acc)}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:14px 0}.facts div{background:var(--card2);border-radius:10px;padding:8px 10px}.facts small{display:block;color:var(--mut);font-size:12px}.facts b{font:700 20px/1.1 "Barlow Condensed"}
 @media(prefers-reduced-motion:no-preference){.track span,.cols div{transition:width .4s,height .4s}}
+/* versión simple */
+#sx{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;font:1.0625rem/1.45 Inter,system-ui,sans-serif;--ln:#2c382c;--m2:#b3c0ae;max-width:560px;margin:0 auto}
+#sx h1,#sx h2,#sx p{margin:0}
+#sx h1{font:700 2.25rem/1.05 "Barlow Condensed",Inter,sans-serif;text-wrap:balance}
+#sx .n{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05}
+#sx button{border:0;background:none;padding:0;min-height:0;border-radius:0;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+#sx .mut{color:var(--m2)}
+#sx .top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 18px 6px}
+#sx .top svg{width:40px;height:32px;color:#fff;flex:none}
+#sx .top b{font-weight:500;letter-spacing:2px;font-size:1.15rem}
+#sx .body{flex:1;overflow-y:auto;overflow-x:clip;padding:8px 18px 24px}
+#sx .body>section{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start;min-height:100%}
+#sx .nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--ln);background:#070907;padding-bottom:env(safe-area-inset-bottom)}
+#sx .nav button{display:grid;justify-items:center;gap:3px;padding:10px 0;min-height:66px;color:var(--m2);font-weight:600;font-size:clamp(.8125rem,3.6vw,.875rem)}
+#sx .nav [aria-current]{color:var(--acc)}
+#sx .i{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#sx .go{width:100%;background:var(--acc);color:#0a0c0a;font-weight:700;font-size:1.25rem;border-radius:18px;min-height:66px;padding:12px 18px;display:grid;place-content:center;text-align:center;text-decoration:none}
+#sx .alt{width:100%;background:#151b15;border:1.5px solid var(--ln);font-weight:600;border-radius:18px;min-height:60px;padding:12px 16px;display:flex;align-items:center;gap:12px;text-align:left}
+#sx .alt span{flex:1}
+#sx .alt .i{color:var(--acc)}
+#sx .alt small{display:block;font-weight:400;color:var(--m2);font-size:.9375rem}
+#sx .alt.c{justify-content:center;text-align:center}
+#sx .play{justify-self:center;width:min(70vw,270px);aspect-ratio:1;border-radius:50%;background:var(--acc);color:#0a0c0a;display:grid;place-content:center;justify-items:center;gap:6px;box-shadow:0 0 0 12px #1d2a12,0 0 0 13px #36501a;margin:20px 0 16px}
+#sx .play .i{width:80px;height:80px}
+#sx .play b{max-width:240px;text-align:center;font:800 34px/1 "Barlow Condensed",sans-serif}
+#sx .lst{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;width:100%;text-align:left;border-top:1px solid var(--ln);padding:14px 0 4px}
+#sx .lst .n{font-size:1.7rem;color:var(--acc)}
+#sx .one{display:grid;gap:2px;padding:2px 0 14px;border-bottom:1px solid var(--ln)}
+#sx .one .n{font-size:5.4rem;line-height:.95;color:var(--acc);font-weight:800}
+#sx .one .n i{font-style:normal;font-size:2rem;color:var(--ink);margin-left:8px}
+#sx .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-bottom:1px solid var(--ln);padding-bottom:14px}
+#sx .two .n{font-size:3rem;font-weight:800;white-space:nowrap}
+#sx .two .n i{font-style:normal;font-size:1.2rem;color:var(--m2);margin-left:5px}
+#sx .two p{font-size:.9375rem}
+#sx details{margin:0}
+#sx summary{min-height:54px;display:flex;align-items:center;font-weight:600;gap:10px;list-style:none}
+#sx summary::after{content:"+";margin-left:auto;font-size:1.8rem;color:var(--acc);line-height:1}
+#sx details[open] summary::after{content:"–"}
+#sx summary::-webkit-details-marker{display:none}
+#sx dl{margin:0 0 14px;display:grid;gap:14px}
+#sx dl div{display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+#sx dt{font-weight:600}
+#sx dd{margin:0;font:700 1.5rem/1.1 "Barlow Condensed",sans-serif;color:var(--acc)}
+#sx dl p{grid-column:1/-1;font-size:.9375rem;color:var(--m2)}
+#sx .cvp{display:block;width:calc(100% + 36px);margin:0 -18px;background:var(--pitch)}
+#sx .ty{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;width:100%;margin:-12px 0 -8px;text-align:left;color:var(--m2)}
+#sx .ty b{color:var(--ink)}
+#sx .ty u{color:var(--acc);font-weight:600;text-underline-offset:4px}
+#sx .sg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#151b15;border-radius:16px;padding:5px}
+#sx .sg button{min-height:50px;border-radius:12px;font-weight:600}
+#sx .sg [aria-pressed=true]{background:var(--acc);color:#0a0c0a}
+#sx .dir{display:flex;justify-content:space-between;align-items:center;font-size:.9375rem;color:var(--m2);margin:-14px 0 -12px}
+#sx .dir button{min-height:44px;color:var(--acc);text-decoration:underline;text-underline-offset:4px}
+#sx .mnt{font-size:1.125rem}
+#sx .mnt b{color:var(--acc)}
+#sx input[type=range]{width:100%;height:44px;margin:-14px 0 -12px}
+#sx .rp{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:8px}
+#sx .rp button{min-height:56px;border-radius:16px;background:#151b15;font-weight:600;padding:4px}
+#sx .rp .pl{background:var(--acc);color:#0a0c0a;font-weight:700}
+#sx .th{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+#sx .th div{padding:12px 4px;border-radius:12px;background:#151b15;font-size:.9375rem}
+#sx .th .n{display:block;font-size:2rem}
+#sx .th .m{background:var(--acc);color:#0a0c0a}
+#sx .warn{background:#151b15;border-radius:16px;padding:16px;display:grid;gap:12px}
+#sx .cols5{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;height:250px}
+#sx .cols5 button{display:grid;grid-template-rows:auto 1fr auto;gap:6px;align-items:end;justify-items:center;color:var(--m2);font-size:.875rem;font-weight:500}
+#sx .cols5 .n{font-size:1.35rem;color:var(--ink)}
+#sx .cols5 u{height:100%;width:100%;max-width:90px;display:flex;align-items:flex-end;text-decoration:none}
+#sx .cols5 i{display:block;width:100%;min-height:4px;background:#3f5f1c;border-radius:8px 8px 0 0}
+#sx .cols5 [aria-pressed=true] i{background:var(--acc)}
+#sx .cols5 [aria-pressed=true]{color:var(--ink);font-weight:700}
+#sx .who{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+#sx .foto{width:92px;height:92px;border-radius:50%;background:#151b15 center/cover;border:3px solid var(--acc);display:grid;place-content:center}
+#sx .list{display:grid;gap:10px}
+#sx .sw{width:58px;height:34px;border-radius:20px;background:#3a463a;position:relative}
+#sx .alt .sw{flex:none}
+#sx .sw::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff}
+#sx [aria-checked=true] .sw{background:var(--acc)}
+#sx [aria-checked=true] .sw::after{left:28px;background:#0a0c0a}
+#sx .full{position:absolute;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;gap:18px;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));overflow-y:auto}
+#sx .full>*{flex:none}
+#sx .end{margin-top:auto;display:grid;gap:10px}
+#sx .step{display:flex;gap:6px}
+#sx .step i{flex:1;height:6px;border-radius:3px;background:var(--ln)}
+#sx .step .on{background:var(--acc)}
+#sx input[type=text]{width:100%;background:#151b15;border:2px solid var(--ln);border-radius:16px;min-height:66px;padding:10px 18px;font-size:1.5rem}
+#sx .t{font:800 6rem/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:var(--acc)}
+#sx .mid{text-align:center;align-items:center}
+#sx .mid .end{width:100%}
+#sx .mid .t{margin-top:12vh}
+#sx .dot{width:16px;height:16px;border-radius:50%;background:#ff5b4f;display:inline-block;margin-right:10px;vertical-align:-1px}
+#sx .cnt{display:grid;grid-template-columns:1fr 60px 60px 60px;gap:8px;align-items:center}
+#sx .cnt button{min-height:60px;border-radius:14px;background:#151b15;font-size:1.7rem;font-weight:700}
+#sx .cnt .n{font-size:2.6rem;text-align:center}
+#sx .shi{display:block;height:min(52vh,560px);max-width:100%;margin:0 auto;border-radius:18px;border:1px solid var(--ln);object-fit:contain}
+#sx .lc{width:100%;display:block;border-radius:12px}
+#sx{display:none}
+body.sx{padding:0;overflow:hidden}
+body.sx>header,body.sx>main,body.sx>nav{display:none}
+body.sx>#sx{display:flex}
+#recBlack{z-index:99}
+body.sx #toast{width:max-content}
 </style>
 </head>
 <body>
@@ -307,6 +409,7 @@ details>.closeD{margin-top:12px}
 <!-- AJUSTES -->
 <section class="view" id="v-ajustes">
   <h2>Ajustes y marca</h2>
+  <div class="card"><h3>Versión simple</h3><p class="note">Cinco pantallas con lo esencial. Tus partidos son los mismos.</p><div class="bar"><button type="button" class="pri" id="toSimple">Volver a la versión simple</button></div></div>
   <div class="card"><h3>Plan</h3><p class="note">Básico viene con tu dispositivo. Equipo $1.990 al mes y Pro DT $3.980 al mes. En esta versión de prueba puedes cambiarte gratis. <a href="#info" style="color:var(--acc)">Información del dispositivo</a></p><div class="plans" id="plans"></div>
 </div>
   <p>Todo lo que cambies se aplica al instante y queda guardado en este navegador. Así cada club o marca puede tener su propia versión.</p>
@@ -411,6 +514,8 @@ details>.closeD{margin-top:12px}
   <p class="note" id="shMsg" role="status" style="padding:0 14px 8px;margin:0"></p></div>
 </dialog>
 <nav class="tabs" id="nav"></nav>
+<!-- VERSIÓN SIMPLE -->
+<div id="sx"><div class="top"><svg></svg><b>ARTyGOL</b></div><div class="body"></div><div class="nav" role="navigation" aria-label="Pantallas"></div><div class="lay"></div><input type="file" class="ff" accept=".csv,.bin,.gpx,.tcx,.txt" hidden><input type="file" class="fi" accept="image/*" hidden></div>
 <dialog id="welcome" aria-labelledby="wTitle"><h2 id="wTitle">¿Cómo vas a usar ARTyGOL?</h2><p class="note">Puedes cambiarlo cuando quieras en Ajustes. Durante la prueba, todo está disponible.</p>
   <div class="wopts"><button data-w="basico"><b>Jugador individual</b><span>Mido mis partidos y veo mi evolución. Plan Básico.</span></button>
   <button data-w="equipo"><b>Equipo</b><span>Todo el plantel: ranking, partido en vivo, colores y escudo. Plan Equipo.</span></button>
@@ -1011,7 +1116,7 @@ $('#recEnd').addEventListener('click',()=>{if(!REC_)return;if(REC_.on&&!confirm(
 function recFinish(){if(!REC_)return;
   if(REC_.pts.length<50){$('#recMsg').textContent='Hay muy pocas lecturas ('+REC_.pts.length+') para analizar. Sigue grabando o descarta.';return}
   const nm=REC_.name,before=SESS[0],md=MODS[REC_.mod]?REC_.mod:$('#recMod').value,lg=REC_.log||[],p0=REC_.pts[0][0];addSession([{txt:recGPX(),name:(cfg.me&&cfg.me.nombre)||'Jugador 1'}],nm,Object.assign(impOpt(),{mod:md,size:{L:MODS[md].L,W:MODS[md].W},type:$('#recType').value,rival:$('#recType').value=='entrenamiento'?'':$('#recRival').value.trim(),gf:$('#recGF').value,ga:$('#recGA').value,focus:'',from:0,to:0,fx:'',who:cfg.me&&cfg.me.nombre?'me':''}));
-  if(SESS[0]&&SESS[0]!==before){SESS[0].recLog=lg.map(e=>[(e[0]-p0)/1000].concat(e.slice(1)));sessSave(SESS[0]);REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent='';setTimeout(()=>{if($('#shOpen'))shOpen()},700)}else $('#recMsg').textContent=$('#impMsg').textContent}
+  if(SESS[0]&&SESS[0]!==before){SESS[0].recLog=lg.map(e=>[(e[0]-p0)/1000].concat(e.slice(1)));sessSave(SESS[0]);REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent='';if(SX.on())SX.added(md);else setTimeout(()=>{if($('#shOpen'))shOpen()},700)}else $('#recMsg').textContent=$('#impMsg').textContent}
 $('#recDrop').addEventListener('click',()=>{if(!confirm('¿Descartar esta grabación? No se puede deshacer.'))return;recStop();const end=()=>{REC_=null;try{localStorage.removeItem(RK_)}catch(e){}recUI();$('#recMsg').textContent=''};recRestore(end)});
 $('#recDark').addEventListener('click',()=>{$('#recBlack').hidden=false;recKeep(true);recLock()});
 // Salir de la pantalla negra: solo manteniendo el dedo 3 s sobre el candado de abajo. Cualquier otro toque se ignora
@@ -1688,9 +1793,206 @@ $('#shGo').addEventListener('click',async()=>{if(!SH.blob)return;const f=new Fil
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:shText()});$('#shMsg').textContent='Texto copiado: pégalo en tu historia o publicación ('+SOCIAL.ig+' '+SOCIAL.tag+').'}catch(e){if(e.name!='AbortError')$('#shMsg').textContent='No se pudo compartir; usa Guardar imagen.'}}
   else{$('#shDl').click();$('#shMsg').textContent='Imagen guardada. Súbela desde tu galería a Instagram o WhatsApp.'}});
 
+/* ---------- versión simple: cinco pantallas, una pregunta cada una ----------
+   Es una capa sobre la app completa: usa el mismo análisis, las mismas sesiones guardadas y el mismo Bluetooth.
+   cfg.ui=='full' muestra la app completa. */
+const SX=(()=>{
+  const root=$('#sx'),on=()=>cfg.ui!='full',st=()=>cfg.sx||(cfg.sx={}),put=o=>{Object.assign(st(),o);save()};
+  const IC={play:'M8 5v14l11-7z',phone:I.phone,pod:'M7 8h10v11H7zM12 3v5M10 13h4',home:'M3 11l9-7 9 7M5 9.5V20h14V9.5',ball:I.ball,pitch:'M3 5h18v14H3zM12 5v14M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',up:'M4 19h16M6 15l4-5 4 3 5-8',user:I.user,down:'M12 4v11M7 11l5 5 5-5M5 20h14',cam:'M4 8h4l2-3h4l2 3h4v11H4zM15 13a3 3 0 1 1-6 0 3 3 0 0 1 6 0',txt:'M4 19l5-14 5 14M6 14h6M16 19l2.500-7 2.500 7',gem:'M4 9l4-5h8l4 5-8 11zM4 9h16',more:'M5 12h.01M12 12h.01M19 12h.01',flag:'M5 4v16M5 5h13l-3 4 3 4H5',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',list:I.list};
+  const si=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[k]+'"/></svg>';
+  const TABS=[['inicio','Inicio','home'],['partido','Partido','ball'],['cancha','Cancha','pitch'],['progreso','Progreso','up'],['perfil','Perfil','user']];
+  const AGES=['Menos de 12 años','12 a 17 años','18 a 39 años','40 años o más'],MD=[['F5','Fútbol 5','Baby fútbol'],['F7','Fútbol 7','Cancha mediana'],['F11','Fútbol 11','Cancha grande']];
+  const cel=()=>st().src=='cel',name=()=>cfg.me&&cfg.me.nombre||'',first1=()=>esc(name().split(' ')[0]);
+  const minePl=S=>{const i=S.players.findIndex(q=>q.me||name()&&q.name==name());return i<0?0:i};
+  const real=()=>SESS.filter(s=>s.imported&&s.players&&s.players.length);
+  // partido que se está mirando (null si todavía no hay ninguno)
+  const cur=()=>{if(!SESS[cs]||!SESS[cs].imported)cs=Math.max(0,SESS.findIndex(s=>s.imported));const S=SESS[cs];if(!S||!S.imported)return null;sel=minePl(S);return{S,p:S.players[sel]}};
+  const versus=S=>S.rival?S.rival+(S.score?' · '+S.score[0]+' a '+S.score[1]:''):'';
+  let tab='inicio',mode='h',met=0,pick=-1,T=1e9,raf=0,lastM=-1,edit=false,recIv=0,file=null,shBlob=null,shImg=null;
+  const B=(a,v,k,t,s,c)=>'<button type="button" class="alt'+(c?' '+c:'')+'" data-a="'+a+'" data-v="'+esc(v)+'">'+(k?si(k):'')+'<span>'+t+(s?'<small>'+s+'</small>':'')+'</span></button>';
+  const G=(a,t,v='')=>'<button type="button" class="go" data-a="'+a+'" data-v="'+esc(v)+'">'+t+'</button>',back=(a='close',t='Volver')=>B(a,'','',t,'','c');
+
+  /* --- datos de un partido listos para dibujar: posición cada 2 s, metros por minuto y tercios --- */
+  const MEM=new WeakMap();
+  function data(p){const P=p.pitch,k=[P.L,P.W,P.x0,P.y0,P.ang,p.mir,p.ht,p.dist].join(),m=MEM.get(p);if(m&&m.k==k)return m;
+    const t=p.raw.t,t0=t[0],end=t[t.length-1]-t0,N=Math.floor(end/2)+1,X=new Float32Array(N).fill(NaN),Y=new Float32Array(N).fill(NaN),th=[0,0,0],A=celPos(p),mins=new Float64Array(Math.max(1,Math.ceil(end/60)));
+    A.forEach(q=>{const i=Math.min(N-1,Math.floor((q[2]-t0)/2));X[i]=q[0];Y[i]=P.W-q[1];th[Math.min(2,Math.floor(q[0]/P.L*3))]++});
+    const gp=gapOf(1/(p.hz||1));for(let i=1;i<t.length;i++){const d=t[i]-t[i-1];if(d<=gp)mins[Math.min(mins.length-1,Math.floor((t[i]-t0)/60))]+=p.S[i]*Math.min(5,d)}
+    const n=A.length||1,pc=th.map(v=>Math.round(v/n*100)),o={k,L:P.L,W:P.W,X,Y,end,mins,m:mins.length,th:pc,sp:est(p)?[]:p.sprints.map(q=>[t[q.i0]-t0,p.X[q.i0],P.W-p.Y[q.i0],p.X[q.i1],P.W-p.Y[q.i1]])};MEM.set(p,o);return o}
+
+  /* --- cancha --- */
+  const hOf=(q,w)=>Math.round(w*(q.W+.04*q.L)/q.L);
+  function lines(g,L,W,k){g.fillStyle='#0d170e';g.fillRect(-9*k,-9*k,(L+18)*k,(W+18)*k);g.fillStyle='rgba(255,255,255,.03)';for(let i=0;i<10;i+=2)g.fillRect(i*L/10*k,0,L/10*k,W*k);
+    g.strokeStyle='rgba(182,255,46,.75)';g.lineWidth=Math.max(1.5,L*k/320);const R=(x,y,w,h)=>g.strokeRect(x*k,y*k,w*k,h*k),m=W/2;R(0,0,L,W);g.beginPath();g.moveTo(L/2*k,0);g.lineTo(L/2*k,W*k);g.stroke();g.beginPath();g.arc(L/2*k,m*k,Math.min(9.15,W*.143)*k,0,7);g.stroke();
+    if(L<50){const a=Math.min(6,L*.15,W*.3);[0,1].forEach(e=>{const x=e?L:0;g.beginPath();g.arc(x*k,(m-1.5)*k,a*k,-Math.PI/2,e?Math.PI:0,!!e);g.arc(x*k,(m+1.5)*k,a*k,e?Math.PI:0,Math.PI/2,!!e);g.stroke();R(e?L:-.8,m-1.5,.8,3)})}
+    else{const f=Math.min(1,L/100),d=16.5*f,h=Math.min(40.3,W*.63),d2=5.5*f,h2=Math.min(18.3,W*.29);[0,1].forEach(e=>{R(e?L-d:0,m-h/2,d,h);R(e?L-d2:0,m-h2/2,d2,h2)})}}
+  const RAMP=[[47,107,24],[140,197,38],[182,255,46],[222,255,161],[255,255,255]],ramp=v=>{const x=Math.min(3.999,v*4),i=Math.floor(x);return RAMP[i].map((c,j)=>c+(RAMP[i+1][j]-c)*(x-i))};
+  function paint(g,w,p,md,tm){const q=data(p),pad=.02,k=w*(1-2*pad)/q.L,all=tm>=q.end,n=all?q.X.length:Math.min(q.X.length,Math.floor(tm/2)+1),px=i=>q.X[i]*k,py=i=>q.Y[i]*k;
+    const path=(a,b,s,lw)=>{g.beginPath();let up=true;for(let i=a;i<b;i++){if(q.X[i]!==q.X[i]){up=true;continue}up?g.moveTo(px(i),py(i)):g.lineTo(px(i),py(i));up=false}g.strokeStyle=s;g.lineWidth=lw;g.lineJoin=g.lineCap='round';g.stroke()};
+    g.save();g.beginPath();g.rect(0,0,w,hOf(q,w));g.clip();g.translate(w*pad,w*pad);lines(g,q.L,q.W,k);
+    if(md=='h'){const c=q.L/60,X=60,Y=Math.max(1,Math.ceil(q.W/c)),D=new Float32Array(X*Y),K=[];for(let i=0;i<n;i++)if(q.X[i]===q.X[i])D[Math.min(Y-1,Math.floor(q.Y[i]/c))*X+Math.min(X-1,Math.floor(q.X[i]/c))]++;
+      for(let i=-6;i<=6;i++)K.push(Math.exp(-i*i/11));const blur=(A,dx,dy)=>{const O=new Float32Array(X*Y);for(let b=0;b<Y;b++)for(let a=0;a<X;a++){let s=0;for(let i=-6;i<=6;i++){const u=a+i*dx,v=b+i*dy;if(u>=0&&v>=0&&u<X&&v<Y)s+=A[v*X+u]*K[i+6]}O[b*X+a]=s}return O},H=blur(blur(D,1,0),0,1);let mx=0;for(const v of H)mx=Math.max(mx,v);
+      const o=document.createElement('canvas');o.width=X;o.height=Y;const og=o.getContext('2d'),im=og.createImageData(X,Y);if(mx)for(let i=0;i<X*Y;i++){const v=H[i]/mx;if(v>.06){const m=ramp(v);im.data.set([m[0],m[1],m[2],Math.min(1,(v-.06)*2.2)*235],i*4)}}
+      og.putImageData(im,0,0);g.imageSmoothingQuality='high';g.globalCompositeOperation='lighter';g.drawImage(o,0,0,X*c*k,Y*c*k);g.globalCompositeOperation='source-over'}
+    else{path(0,n,'rgba(255,255,255,'+(all?.38:.2)+')',w/420);const fx=(v,l)=>Math.max(0,Math.min(l,v))*k;q.sp.forEach(z=>{if(z[0]>tm)return;g.beginPath();g.moveTo(fx(z[1],q.L),fx(z[2],q.W));g.lineTo(fx(z[3],q.L),fx(z[4],q.W));g.strokeStyle='#b6ff2e';g.lineWidth=w/95;g.lineCap='round';g.stroke()})}
+    if(!all){path(Math.max(0,n-31),n,'#fff',w/150);const i=n-1;if(q.X[i]===q.X[i]){g.beginPath();g.arc(px(i),py(i),w/42,0,7);g.fillStyle='#b6ff2e';g.fill();g.strokeStyle='#0a0c0a';g.lineWidth=w/140;g.stroke()}}
+    g.restore()}
+
+  /* --- repetición minuto a minuto --- */
+  const q$=s=>root.querySelector(s);
+  function frame(){const c=q$('.cvp'),x=c&&cur();if(!x)return stop();const q=data(x.p),all=T>=q.end,m=Math.min(q.m,Math.max(1,Math.ceil(T/60)));paint(c.getContext('2d'),c.width,x.p,mode,T);
+    q$('.rg').value=all?q.m:m;const k=all?0:m;if(k!=lastM){lastM=k;q$(".mnt").innerHTML=k?'<b>Minuto '+k+'</b> · corriste '+fmt(q.mins[k-1])+' metros':'<b>Partido completo</b> · '+q.m+(q.m==1?' minuto':' minutos')}}
+  function stop(){cancelAnimationFrame(raf);raf=0;const b=q$('.pl'),x=b&&cur();if(x)b.textContent=T>=data(x.p).end?'Ver el partido':'Seguir'}
+  function run(){const q=data(cur().p);if(T>=q.end)T=0;q$('.pl').textContent='Pausa';const secs=Math.min(40,8+q.m);let a=performance.now();const f=n=>{T+=Math.min(100,n-a)/1000*q.end/secs;a=n;if(T>=q.end){T=1e9;frame();stop();return}frame();raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+  function toMin(m){const q=data(cur().p);stop();m=Math.max(1,Math.min(q.m,m));T=m*60>=q.end?1e9:m*60;frame();stop()}
+
+  /* --- ubicar la cancha real ---
+     Se marcan las dos esquinas del arco propio con el GPS del celular. Con eso se sabe dónde está la cancha y hacia dónde se ataca.
+     Quedan guardadas: la próxima vez se reconocen solas. */
+  let CT=[];try{CT=JSON.parse(localStorage.getItem('artygol-canchas')||'[]')}catch(e){}
+  const known=S=>!!S.players[0].pitch.mk,typed=S=>!!(S.players[0].pitch.sized||S.players[0].pitch.mk);
+  const centro=r=>{const md=a=>{const b=Float64Array.from(a).sort();return b[b.length>>1]};return[md(r.lat),md(r.lon)]};
+  const dist=(a,b)=>Math.hypot((a[0]-b[0])*M,(a[1]-b[1])*M*Math.cos(a[0]*Math.PI/180));
+  function fromCorners(c,raw,mod){const lat0=raw.lat[0],lon0=raw.lon[0],co=Math.cos(lat0*Math.PI/180),en=q=>[(q[1]-lon0)*M*co,(q[0]-lat0)*M],a=en(c.a),b=en(c.b),ce=en(centro(raw)),w=Math.hypot(b[0]-a[0],b[1]-a[1])||1,mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    let d=[-(b[1]-a[1])/w,(b[0]-a[0])/w];if((ce[0]-mid[0])*d[0]+(ce[1]-mid[1])*d[1]<0)d=[-d[0],-d[1]];// la cancha queda hacia donde jugó
+    const L=MODS[mod].L,W=mod=='F5'?MODS[mod].W:Math.round(Math.max(MODS[mod].W*.7,Math.min(MODS[mod].W*1.4,w)));// en fútbol 5 el error del GPS es grande frente al ancho: se usa la medida normal
+    return{lat0,lon0,ang:Math.atan2(d[1],d[0]),x0:mid[0]*d[0]+mid[1]*d[1],y0:-mid[0]*d[1]+mid[1]*d[0]-W/2,L,W,sized:true,mk:1}}
+  function setPitch(S,mod,c){S.mod=mod;const P=S.players;
+    if(c){const n=P.reduce((s,p)=>s+Math.ceil(p.raw.t.length/20),0),raw={lat:new Float64Array(n),lon:new Float64Array(n)};let k=0;P.forEach(p=>{for(let i=0;i<p.raw.t.length;i+=20){raw.lat[k]=p.raw.lat[i];raw.lon[k++]=p.raw.lon[i]}});const pt=fromCorners(c,raw,mod);P.forEach(p=>{p.pitch=pt;p.mir=false;analyze(p)})}
+    else fitTeam(P,{L:MODS[mod].L,W:MODS[mod].W});return sessSave(S)}
+  const near=(S,mod)=>{const c=centro(S.players[minePl(S)].raw);return CT.filter(k=>k.mod==mod).map(k=>({k,d:dist(c,[(k.a[0]+k.b[0])/2,(k.a[1]+k.b[1])/2])})).filter(x=>x.d<MODS[mod].L*1.1+15).sort((a,b)=>a.d-b.d).map(x=>x.k)[0]};
+  let mk=null;
+  // después de guardar o cambiar de cancha: si ya está marcada se usa; si no, se ofrece marcarla
+  async function place(mod){const x=cur();if(!x)return;const c=near(x.S,mod);T=1e9;await setPitch(x.S,mod,c);if(c){toast('Reconocimos la cancha que ya marcaste.');close();show()}else LOC(1)}
+  function LOC(n){const x=cur(),mod=MODS[x.S.mod]?x.S.mod:'F11',q={L:MODS[mod].L,W:MODS[mod].W};if(n==1)mk={mod};
+    layer('<h1>Marca tu cancha</h1><canvas class="lc" width="900" height="'+hOf(q,900)+'" role="img" aria-label="Cancha con las dos esquinas de tu arco"></canvas><p style="font-size:1.125rem">'+(n==1?'¿Sigues en la cancha? Párate en la <b>esquina 1</b>, al lado de tu arco.':'Ahora camina a la <b>esquina 2</b>, al otro lado de tu arco.')+'</p><p class="mut lcm" role="status">Se hace una sola vez por cancha. Después la app la reconoce.</p><div class="end">'+G('corner','Estoy en la esquina '+n,n)+back('noloc','Ya me fui de la cancha')+'</div>');
+    const g=q$('.lc').getContext('2d'),k=900*.96/q.L;g.translate(18,18);lines(g,q.L,q.W,k);[[q.W*k-46,1],[46,2]].forEach(c=>{const o=c[1]==n;g.beginPath();g.arc(46,c[0],o?56:44,0,7);g.fillStyle=o?'#b6ff2e':c[1]<n?'#4fa61e':'#2c382c';g.fill();g.fillStyle=o?'#0a0c0a':'#fff';g.font='800 68px "Barlow Condensed",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(c[1],46,c[0]+4)});
+    g.fillStyle='#f3f8f0';g.font='600 44px Inter,sans-serif';g.textAlign='left';g.fillText('Tu arco',130,q.W*k/2)}
+  function corner(n){const msg=t=>{const e=q$('.lcm');if(e)e.textContent=t},btn=q$('.go');if(!navigator.geolocation){msg('Este celular no permite usar la ubicación.');return}
+    btn.disabled=true;btn.style.opacity=.5;const P=[],here=mk;let w=null,sec=8;
+    const fin=t=>{clearInterval(iv);navigator.geolocation.clearWatch(w);if(here!==mk||!btn.isConnected)return;btn.disabled=false;btn.style.opacity='';if(t)return msg(t);
+      const g=P.filter(q=>q[2]<=25);if(!g.length)return msg(P.length?'La señal está débil. Espera unos segundos al aire libre y toca de nuevo.':'El GPS no respondió. Toca de nuevo.');
+      let a=0,b=0,s=0;g.forEach(q=>{const u=1/(q[2]*q[2]);a+=q[0]*u;b+=q[1]*u;s+=u});const pt=[a/s,b/s];if(n==1){mk.a=pt;LOC(2);return}
+      const d=dist(mk.a,pt),W=MODS[mk.mod].W;if(d<W*.5||d>W*1.8)return msg('Entre las dos esquinas hay '+Math.round(d)+' m y en '+MODS[mk.mod].name+' deberían ser cerca de '+W+' m. Revisa la esquina 2 y toca de nuevo.');
+      const c={mod:mk.mod,a:mk.a,b:pt,t:Date.now()},x=cur();if(dist(centro(x.p.raw),pt)>400){close();show();return toast('Esta cancha queda lejos de donde jugaste ese partido. No la usamos.')}
+      CT.unshift(c);CT=CT.slice(0,30);try{localStorage.setItem('artygol-canchas',JSON.stringify(CT))}catch(e){}setPitch(x.S,mk.mod,c).then(()=>{mk=null;close();go('cancha');toast('Cancha marcada. La próxima vez la reconocemos.')})};
+    msg('Quédate quieto. Midiendo… '+sec);const iv=setInterval(()=>{sec--;if(sec<=0)fin();else msg('Quédate quieto. Midiendo… '+sec)},1000);
+    w=navigator.geolocation.watchPosition(g=>P.push([g.coords.latitude,g.coords.longitude,Math.max(1,g.coords.accuracy)]),e=>{if(e.code==1)fin('Falta el permiso de ubicación. Actívalo en los ajustes del navegador y toca de nuevo.')},{enableHighAccuracy:true,maximumAge:0})}
+
+  /* --- pantallas --- */
+  const none=()=>'<h1>Aún no tienes partidos</h1><p class="mut">Cuando midas el primero, lo verás aquí.</p>'+G('tab','Ir a Inicio','inicio');
+  const V={
+    inicio(){const x=cur(),l=real()[0],lp=l&&l.players[minePl(l)],pend=REC_&&!REC_.on&&REC_.pts.length;
+      return'<h1>'+(name()?'Hola, '+first1():'Hola')+'</h1>'+(pend?'<div class="warn"><p><b>Tienes un partido sin terminar.</b></p>'+B('recgo','','play','Seguir grabando')+B('recend','','flag','Terminar y verlo')+B('recdrop','','bin','Descartarlo')+'</div>':
+        '<button type="button" class="play" data-a="play">'+si(cel()?'play':'down')+'<b>'+(cel()?'Empezar partido':'Traer mi partido')+'</b></button><p class="mut" style="text-align:center">'+(cel()?'Toca el botón cuando entres a la cancha.':'Enciende el pod, juega y al volver toca el botón.')+'</p>')+
+        (lp?'<button type="button" class="lst" data-a="open" data-v="'+SESS.indexOf(l)+'"><span><span class="mut">Tu último partido</span><br><b>'+esc(l.date)+'</b></span><span class="n">'+fmt(lp.dist/1000,1)+' km</span></button>':'')},
+    partido(){const x=cur();if(!x)return none();const{S,p}=x,q=data(p),e=est(p),v=Math.round(p.dist/2/(q.L+q.W)),gt=gapTxt(p);
+      return'<div><p class="mut">'+esc(S.date)+'</p><h1>'+(S.rival?esc(versus(S)):'¡Buen partido'+(name()?', '+first1():'')+'!')+'</h1></div><div class="one"><p>Corriste</p><p class="n">'+fmt(p.dist/1000,p.dist<1000?2:1)+'<i>km</i></p>'+(typed(S)&&v>1?'<p class="mut">Como dar '+v+' vueltas a la cancha de '+MODS[S.mod].name.split(' /')[0].toLowerCase()+'.</p>':'')+'</div>'+
+        '<div class="two"><div><p>Tu más rápido</p><p class="n">'+fmt(p.vmax*3.6,1)+'<i>km/h</i></p></div>'+(e?'<div><p>Jugaste</p><p class="n">'+q.m+'<i>min</i></p></div>':'<div><p>Piques a fondo</p><p class="n">'+p.sprints.length+'<i>'+(p.sprints.length==1?'sprint':'sprints')+'</i></p></div>')+'</div>'+
+        (e?'<p class="mut">Medido con GPS de celular o reloj: son datos aproximados.</p>':'')+(gt?'<p style="color:#ff8a7d">'+esc(gt)+'</p>':'')+
+        G('share','Comparte tu performance')+B('score','','flag',S.rival?'Cambiar rival y resultado':'Agregar rival y resultado')+
+        '<details><summary>Ver más datos</summary><dl>'+(e?'':'<div><dt>Minutos jugados</dt><dd>'+q.m+'</dd></div>')+'<div><dt>Metros por minuto</dt><dd>'+fmt(p.mpm)+'</dd><p>Mientras más alto, más intenso fue tu partido.</p></div>'+(e?'':'<div><dt>Arranques fuertes</dt><dd>'+p.acc+'</dd><p>Veces que aceleraste de golpe.</p></div><div><dt>Frenadas fuertes</dt><dd>'+p.dec+'</dd><p>Veces que frenaste de golpe.</p></div><div><dt>Un pique cuenta desde</dt><dd>'+fmt(p.spr,1)+' km/h</dd></div>')+'</dl><div class="list">'+B('pdf','','down','Guardar informe en PDF')+B('list','','list','Ver todos mis partidos')+B('del','','bin','Borrar este partido')+'</div></details>'},
+    cancha(){const x=cur();if(!x)return none();const{S,p}=x,q=data(p),k=known(S),h=q.th.indexOf(Math.max(...q.th));
+      return'<h1>'+(k?['Jugaste más cerca de tu arco','Jugaste más por el medio','Jugaste más cerca del rival'][h]:'Así te moviste')+'</h1><button type="button" class="ty" data-a="chg"><span>'+(typed(S)?'<b>'+esc(MODS[S.mod].name.split(' /')[0])+'</b> · '+Math.round(q.L)+' × '+Math.round(q.W)+' m':'<b>¿En qué cancha fue?</b>')+'</span><u>'+(typed(S)?'Cambiar':'Elegir')+'</u></button>'+
+        '<div class="sg"><button type="button" data-a="mode" data-v="h" aria-pressed="'+(mode=='h')+'">Dónde estuve</button><button type="button" data-a="mode" data-v="t" aria-pressed="'+(mode=='t')+'">Por dónde corrí</button></div><canvas class="cvp" width="900" height="'+hOf(q,900)+'" role="img" aria-label="Cancha con '+(mode=='h'?'las zonas donde más estuviste':'tu recorrido')+'"></canvas>'+
+        '<div class="dir"><span>'+(k?'Tu arco':'')+'</span><button type="button" data-a="flip">Dar vuelta la cancha</button><span>'+(k?'Atacas →':'')+'</span></div><p class="mnt"></p><input type="range" class="rg" min="1" max="'+q.m+'" step="1" aria-label="Minuto del partido"><div class="rp"><button type="button" data-a="min" data-v="-1" aria-label="Un minuto atrás">– 1 min</button><button type="button" class="pl" data-a="pl">Ver el partido</button><button type="button" data-a="min" data-v="1" aria-label="Un minuto adelante">+ 1 min</button></div>'+
+        (k?'<div class="th">'+['Cerca de tu arco','En el medio','Cerca del rival'].map((t,i)=>'<div'+(i==h?' class="m"':'')+'>'+t+'<span class="n">'+q.th[i]+' %</span></div>').join('')+'</div>':
+          '<div class="warn"><p><b>Ubicación aproximada.</b> '+(typed(S)?'No marcaste la cancha, así que pusimos tu recorrido al centro.':'Elige fútbol 5, 7 u 11 para dibujar la cancha a su tamaño.')+'</p>'+(typed(S)?B('loc','','pitch','Marcar la cancha'):B('chg','','pitch','Elegir la cancha'))+'</div>')},
+    progreso(){const all=real().slice(0,5).reverse().map(S=>({S,p:S.players[minePl(S)]}));if(!all.length)return none();
+      const MT=[['Distancia','km',p=>p.dist/1000,1],['Velocidad','km/h',p=>p.vmax*3.6,1]].concat(all.some(h=>!est(h.p))?[['Sprints','sprints',p=>p.sprints.length,0]]:[]);if(met>=MT.length)met=0;const m=MT[met],H=met==2?all.filter(h=>!est(h.p)):all,v=H.map(h=>m[2](h.p)),mx=Math.max(...v),f=y=>fmt(y,m[3]);if(pick<0||pick>=H.length)pick=H.length-1;
+      const av=v.length>1?v.slice(0,-1).reduce((a,b)=>a+b,0)/(v.length-1):null,up=av!=null&&v[v.length-1]>av;
+      return'<h1>'+(up?['Vas corriendo más','Vas más rápido','Vas haciendo más piques'][met]:'Así van tus partidos')+'</h1><div class="sg">'+MT.map((y,i)=>'<button type="button" data-a="met" data-v="'+i+'" aria-pressed="'+(i==met)+'">'+y[0]+'</button>').join('')+'</div><div class="cols5">'+H.map((h,i)=>'<button type="button" data-a="pick" data-v="'+i+'" aria-pressed="'+(i==pick)+'" aria-label="'+esc(h.S.date)+': '+f(v[i])+' '+m[1]+'"><span class="n">'+f(v[i])+'</span><u><i style="height:'+(mx?Math.round(v[i]/mx*100):0)+'%"></i></u><span>'+esc(h.S.date.replace(/^\S+\s/,''))+'</span></button>').join('')+'</div>'+
+        '<p>Tu mejor marca: <b>'+f(mx)+' '+m[1]+'</b>.'+(v.length<2?' Con tu próximo partido podrás comparar.':'')+'</p>'+B('open',SESS.indexOf(H[pick].S),'ball','Ver '+(H[pick].S.rival?'el partido con '+esc(H[pick].S.rival):'el partido del '+esc(H[pick].S.date)))+B('list','','list','Ver todos mis partidos')},
+    perfil(){const a=meAge();return'<div class="who"><button type="button" class="foto" data-a="foto" data-v="me" aria-label="Cambiar mi foto"'+(PH.me?' style="background-image:url('+esc(PH.me)+')"':'')+'>'+(PH.me?'':si('cam'))+'</button><div><h1>'+esc(name()||'Tu nombre')+'</h1><p class="mut">'+(a?a+' años':AGES[st().age]||'')+'</p></div></div><div class="list">'+B('edit','','user','Cambiar mis datos')+B('src','',cel()?'phone':'pod','Mido con '+(cel()?'el celular':'el pod ARTyGOL'),'Toca para cambiar')+
+      '<button type="button" class="alt" role="switch" aria-checked="'+!!st().big+'" data-a="big">'+si('txt')+'<span>Letra más grande</span><span class="sw"></span></button>'+B('plan','','gem','Mi plan: '+TIERS.find(t=>t[0]==(cfg.tier||'basico'))[1].split(' · ')[0])+B('adv','','more','Más opciones')+'</div>'}};
+
+  /* --- capas (preguntas y pasos) --- */
+  const layer=(h,c='')=>{q$('.lay').innerHTML='<div class="full '+c+'" role="dialog" aria-modal="true">'+h+'</div>';['.top','.body','.nav'].forEach(s=>q$(s).inert=true);const f=q$('.lay h1');if(f){f.tabIndex=-1;f.style.outline='none';f.focus({preventScroll:true})}};
+  const close=()=>{clearInterval(recIv);q$('.lay').innerHTML='';['.top','.body','.nav'].forEach(s=>q$(s).inert=false)};
+  const steps=n=>'<div class="step" role="img" aria-label="Paso '+n+' de 3">'+[1,2,3].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')+'</div>';
+  const W1=()=>{layer((edit?'':steps(1))+'<h1>¿Cómo te llamas?</h1><input type="text" id="sxNm" maxlength="40" autocomplete="name" aria-label="Tu nombre" value="'+esc(name())+'"><p class="mut">Así te saluda la app y así sale en tu imagen para compartir.</p><div class="end">'+G('w2','Seguir')+(edit?back():'')+'</div>')};
+  const W2=()=>layer((edit?'':steps(2))+'<h1>¿Cuántos años tienes?</h1><div class="list">'+AGES.map((a,i)=>B('age',i,'',a)).join('')+'</div><div class="end">'+back('w1')+'</div>');
+  const W3=()=>layer((st().ok?'':steps(3))+'<h1>¿Con qué vas a medir?</h1><div class="list">'+B('setsrc','pod','pod','Con mi pod ARTyGOL','Más exacto. Mide también tus sprints.')+B('setsrc','cel','phone','Con este celular','Gratis. Datos aproximados.')+'</div><div class="end">'+(st().ok?back():'')+'</div>');
+  const FIELD=(a,t)=>layer('<h1>'+t+'</h1><div class="list">'+MD.map(m=>B(a,m[0],'pitch',m[1],m[2]+' · '+MODS[m[0]].L+' × '+MODS[m[0]].W+' m')).join('')+'</div><div class="end">'+back()+'</div>');
+  const SCORE=()=>{const S=cur().S,s=S.score||[0,0],r=(i,t)=>'<div class="cnt"><b>'+t+'</b><button type="button" data-a="cnt" data-v="'+i+'-" aria-label="Quitar un gol">–</button><span class="n" id="sxC'+i+'">'+s[i]+'</span><button type="button" data-a="cnt" data-v="'+i+'+" aria-label="Sumar un gol">+</button></div>';
+    layer('<h1>¿Contra quién jugaste?</h1><input type="text" id="sxRv" maxlength="26" autocomplete="off" aria-label="Nombre del rival" placeholder="Nombre del rival" value="'+esc(S.rival||'')+'">'+r(0,'Nosotros')+r(1,'Ellos')+'<div class="end">'+G('saveScore','Guardar')+back()+'</div>')};
+  const PLAN=()=>layer('<h1>Elige tu plan</h1><p class="mut">Durante la prueba todos son gratis. Equipo y Pro DT se usan en la app completa.</p><div class="list">'+B('setplan','basico','user','Básico','Tus cinco pantallas y tu imagen para compartir.')+B('setplan','equipo','ball','Equipo','Suma el plantel, el ranking, el partido en vivo y los colores del club.')+B('setplan','pro','pitch','Pro DT','Suma la formación real contra la planificada y los mensajes del DT.')+'</div><div class="end">'+back()+'</div>');
+  const ADV=()=>layer('<h1>Más opciones</h1><div class="list">'+B('file','','down','Subir un archivo','Del pod por cable, o de otro GPS')+B('full','','list','Abrir la app completa','Todos los gráficos, ajustes de sprint, peso, altura y club')+B('upd','','up','Buscar actualización','Versión '+APPV)+B('wipe','','bin','Borrar todos mis datos')+'</div><div class="end">'+back()+'</div>');
+  const LIST=()=>layer('<h1>Mis partidos</h1><div class="list">'+real().map(S=>{const p=S.players[minePl(S)];return B('open',SESS.indexOf(S),'ball',esc(versus(S)||S.date),esc(S.rival?S.date+' · ':'')+fmt(p.dist/1000,1)+' km · '+Math.ceil(p.dur/60)+' min')}).join('')+'</div><div class="end">'+back()+'</div>');
+
+  /* --- grabar con el celular: usa la grabación de siempre --- */
+  function recLayer(){layer('<p><span class="dot"></span>Grabando tu partido</p><p class="t">0:00</p><p class="mut sg1" role="status"></p><div class="end">'+B('dark','','phone','Poner pantalla negra','Cuida la batería y evita toques. No bloquees el celular.')+G('recend','Terminar partido')+'</div>','mid');
+    const u=()=>{if(!REC_||!q$('.t'))return clearInterval(recIv);q$('.t').textContent=$('#recT').textContent;const a=$('#recA').textContent;q$('.sg1').textContent=!REC_.on?$('#recMsg').textContent:a=='–'?'Buscando señal GPS…':'Señal GPS: '+a.toLowerCase()+(REC_.gaps?' · '+REC_.gaps+(REC_.gaps==1?' corte':' cortes'):'');if(!REC_.on&&!$('#recRst').open){clearInterval(recIv);const m=$('#recMsg').textContent;close();show();if(m)toast(m)}};clearInterval(recIv);u();recIv=setInterval(u,1000)}
+  $('#rcGo').addEventListener('click',()=>{if(on()&&REC_)recLayer()});
+
+  /* --- traer el partido del pod por Bluetooth: mismo protocolo y verificación que la app completa --- */
+  async function podGo(mod){const pod=new BlePod(),mid=t=>layer('<p class="mut">Trayendo tu partido desde el pod</p><p class="t">0 %</p><p class="sm" role="status">'+t+'</p>','mid');
+    mid('Elige tu pod en la lista que aparece.');let nw=null;
+    try{await pod.connect();const inf=await pod.info(),L=(inf.s||[]).slice().reverse();if(!L.length)throw new Error('el pod no tiene partidos guardados.');let s=L[0];
+      if(L.length>1){const i=await new Promise(r=>{wait=r;layer('<h1>¿Cuál partido quieres traer?</h1><div class="list">'+L.map((z,j)=>B('podpick',j,'ball',(z.t>1e9?new Date(z.t*1000).toLocaleString('es',{weekday:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}):'Partido '+z.id)+(j?'':' (el último)'),z.d?Math.max(1,Math.round(z.d/60))+' min':'')).join('')+'</div><div class="end">'+back('podpick')+'</div>')});wait=null;if(!L[i]){close();return show()}s=L[i]}
+      mid('Deja el pod cerca del celular.');const buf=await pull(pod,s,(g,n)=>{const e=q$('.t');if(e)e.textContent=Math.floor(g/n*100)+' %'}),d=decodeSession(buf);
+      const p=analyze(Object.assign(d,meAsPlayer(),{podHex:d.pod.toString(16).toUpperCase()})),dt=p.start>1e9?new Date(p.start*1000):new Date();
+      nw={name:'Partido',type:'partido',mod,date:dt.toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:[p]};attachLive(nw)}
+    catch(e){layer('<h1>No pudimos traer tu partido</h1><p>'+esc(bleErr(e,pod))+'</p><p class="mut">Tu partido sigue guardado en el pod.</p><div class="end">'+G('pod','Intentar de nuevo',mod)+B('file','','down','Subir un archivo')+back()+'</div>')}
+    finally{wait=null;pod.disconnect()}
+    if(nw){SESS.unshift(nw);cs=0;go('partido');await place(mod)}}
+  let wait=null;
+
+  /* --- comparte tu performance: imagen 1080 × 1920 con la foto del jugador --- */
+  async function SHARE(){const x=cur(),{S,p}=x,q=data(p),e=est(p);shBlob=null;
+    layer('<h1>Comparte tu performance</h1><img class="shi" alt="Imagen vertical con tu nombre y los datos de tu partido"><div class="end">'+B('foto','sh','cam',shImg?'Cambiar mi foto':'Poner mi foto')+G('send','Compartir')+back()+'</div>');
+    try{await document.fonts.load('800 40px "Barlow Condensed"')}catch(z){}
+    const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F='"Barlow Condensed","Arial Narrow",sans-serif',U='Inter,Arial,sans-serif';
+    const txt=(t,X,Y,z,w=800,f=F,col='#fff',max=W-140)=>{do g.font=w+' '+z+'px '+f;while(g.measureText(t).width>max&&(z-=4)>30);g.fillStyle=col;g.fillText(t,X,Y);return g.measureText(t).width};
+    const map=(X,Y,w)=>{const o=document.createElement('canvas');o.width=w;o.height=hOf(q,w);paint(o.getContext('2d'),w,p,'h',1e9);g.drawImage(o,X,Y)};g.fillStyle='#0a0c0a';g.fillRect(0,0,W,H);
+    if(shImg){const k=Math.max(W/shImg.width,H/shImg.height);g.drawImage(shImg,(W-shImg.width*k)/2,(H-shImg.height*k)/2,shImg.width*k,shImg.height*k);for(const[a,b,o]of[[0,520,.65],[H,H-1000,.92]]){const r=g.createLinearGradient(0,a,0,b);r.addColorStop(0,'rgba(5,7,5,'+o+')');r.addColorStop(1,'rgba(5,7,5,0)');g.fillStyle=r;g.fillRect(0,Math.min(a,b),W,Math.abs(a-b))}map(690,90,320)}else map(70,430,940);
+    drawMark(g,70,84,.66,'#fff');txt('ARTyGOL',200,150,54,500,U);const y=H-560;txt(name()||'Mi partido',70,y-165,120);txt(versus(S)||S.date,70,y-95,46,600,U,'#dfe8da');
+    const w=txt(fmt(p.dist/1000,p.dist<1000?2:1),62,y+190,330,800,F,'#b6ff2e');txt('km',62+w+24,y+190,110);[[fmt(p.vmax*3.6,1),'km/h máx.']].concat(e?[]:[[p.sprints.length,p.sprints.length==1?'sprint':'sprints']],[[q.m,'minutos']]).forEach((s,i)=>{txt(String(s[0]),70+i*320,y+340,130);txt(s[1],70+i*320,y+395,42,500,U,'#dfe8da')});
+    txt(SOCIAL.ig+' · '+(e?'medición estimada':'medido con el pod ARTyGOL'),70,H-60,38,600,U);shBlob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));const i=q$('.shi');if(i)i.src=c.toDataURL('image/jpeg',.85)}
+  const sendFile=async(f,text)=>{if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share(text?{files:[f],text}:{files:[f]})}catch(e){if(e.name!='AbortError')toast('No se pudo compartir. Prueba de nuevo.')}}else{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),9000);toast('Guardado en tu dispositivo.')}};
+  const fi=q$('.ff'),im=q$('.fi');let fotoFor='me';
+  im.addEventListener('change',async()=>{const f=im.files[0];im.value='';if(!f)return;const u=URL.createObjectURL(f),o=await loadImg(u);URL.revokeObjectURL(u);if(!o)return toast('No pude abrir esa foto. Prueba con otra.');
+    if(fotoFor=='me'||!PH.me){const c=document.createElement('canvas'),z=240,k=Math.max(z/o.width,z/o.height);c.width=c.height=z;c.getContext('2d').drawImage(o,(z-o.width*k)/2,(z-o.height*k)/2*.6,o.width*k,o.height*k);PH.me=c.toDataURL('image/jpeg',.82);delete IMG.me;try{localStorage.setItem('artygol-fotos',JSON.stringify(PH))}catch(x){}brand()}
+    if(fotoFor=='sh'){shImg=o;SHARE()}else show()});
+  fi.addEventListener('change',async()=>{const f=fi.files[0];fi.value='';if(!f)return;file=/\.bin$/i.test(f.name)?{bin:new Uint8Array(await f.arrayBuffer()),name:f.name}:{txt:await f.text(),name:f.name};FIELD('filemod','¿En qué cancha jugaste?')});
+
+  function setMe(n){const old=name();cfg.me=Object.assign({},cfg.me,{nombre:n});SESS.forEach(S=>{let ch=false;(S.players||[]).forEach(p=>{if(p.me||old&&p.name==old){Object.assign(p,meAsPlayer());ch=true}});if(ch&&S.imported)sessSave(S)});save();brand()}
+  const A={
+    tab:v=>go(v),close:()=>{edit=false;mk=null;close();show()},open:v=>{cs=+v;close();go('partido')},
+    play:()=>FIELD(cel()?'recmod':'pod',cel()?'¿En qué cancha juegas hoy?':'¿En qué cancha jugaste?'),
+    pod:v=>{if(!canBle){layer('<h1>Este navegador no conecta con el pod</h1><p>Abre ARTyGOL en Chrome, en un celular Android o en un computador. En iPhone el navegador no tiene esta función.</p><div class="end">'+B('file','','down','Subir un archivo')+B('setsrc','cel','phone','Medir con el celular')+back()+'</div>');return}podGo(v)},
+    podpick:v=>wait&&wait(v===''?-1:+v),
+    recmod:v=>{$('#recMod').value=v;$('#recName').value='';$('#recType').value='partido';['#recRival','#recGF','#recGA'].forEach(i=>$(i).value='');close();$('#recGo').click()},recgo:()=>{$('#recGo').click();recLayer()},recend:()=>$('#recEnd').click(),recdrop:()=>{$('#recDrop').click();show()},dark:()=>$('#recDark').click(),
+    filemod:v=>{const f=file,b=SESS[0];file=null;if(!f)return A.close();addSession([f],'',{type:'partido',mod:v,size:{L:MODS[v].L,W:MODS[v].W},who:'me'});if(SESS[0]===b){close();show();return toast($('#impMsg').textContent)}go('partido');place(v)},
+    chg:()=>FIELD('chgmod','¿En qué cancha jugaste?'),chgmod:v=>place(v),loc:()=>LOC(1),corner:v=>corner(+v),noloc:()=>{mk=null;close();show()},
+    flip:()=>{const{S}=cur();S.players.forEach(p=>{p.mir=!p.mir;analyze(p)});sessSave(S);show()},mode:v=>{mode=v;const t=T;show();T=t;lastM=-1;frame();stop()},pl:()=>raf?stop():run(),min:v=>{const q=data(cur().p);toMin(T>=q.end?(+v>0?1:q.m-1):Math.ceil(T/60)+ +v)},
+    met:v=>{met=+v;pick=-1;show()},pick:v=>{pick=+v;show()},list:LIST,del:()=>{const{S}=cur();if(!confirm('¿Borrar este partido de tu celular? No se puede deshacer.'))return;SESS.splice(SESS.indexOf(S),1);sessDel(S.id);cs=0;show();toast('Partido borrado.')},
+    score:SCORE,cnt:v=>{const e=$('#sxC'+v[0]);e.textContent=Math.max(0,Math.min(50,+e.textContent+(v[1]=='+'?1:-1)))},saveScore:()=>{const{S}=cur(),r=$('#sxRv').value.trim();S.rival=r||undefined;S.score=r?[+$('#sxC0').textContent,+$('#sxC1').textContent]:undefined;if(r)S.name='vs '+r;sessSave(S);close();show()},
+    share:SHARE,send:()=>{if(shBlob){try{navigator.clipboard.writeText(shText()).catch(()=>{})}catch(e){}sendFile(new File([shBlob],'ARTyGOL_performance.jpg',{type:'image/jpeg'}),shText())}},foto:v=>{fotoFor=v;im.click()},
+    pdf:async()=>{layer('<p class="t" style="font-size:3rem">Armando tu informe…</p>','mid');pdfFile=null;await exportPDF(true);if(pdfFile)layer('<h1>Tu informe está listo</h1><div class="end">'+G('pdfsend','Guardar o compartir')+back()+'</div>');else{close();show();toast($('#pdfMsg').textContent||'No se pudo armar el PDF.')}},pdfsend:()=>sendFile(pdfFile),
+    edit:()=>{edit=true;W1()},w1:W1,w2:()=>{const n=$('#sxNm').value.trim();if(!n){toast('Escribe tu nombre para seguir.');$('#sxNm').focus();return}setMe(n);W2()},
+    age:v=>{put({age:+v});if(cfg.level=='amateur'||cfg.level=='senior'){const l=+v==3?'senior':'amateur';if(l!=cfg.level){Object.assign(cfg,{level:l},LVL[l]);save();recompute();fillCfg()}}if(edit){edit=false;close();show()}else W3()},
+    src:W3,setsrc:v=>{put({src:v,ok:1});cfg.welcomed=1;save();close();go('inicio')},big:()=>{put({big:st().big?0:1});show()},plan:PLAN,setplan:v=>{choosePlan(v,null);if(v=='basico'){close();show()}else ui('full')},
+    adv:ADV,file:()=>fi.click(),full:()=>ui('full'),upd:()=>updCheck(true),wipe:()=>$('#wipe').click()};
+  root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
+  root.addEventListener('input',e=>{if(e.target.classList.contains('rg'))toMin(+e.target.value)});
+  root.addEventListener('keydown',e=>{if(e.key=='Enter'){if(e.target.id=='sxNm')A.w2();if(e.target.id=='sxRv')A.saveScore()}});
+
+  function show(){stop();lastM=-1;T=1e9;document.documentElement.style.fontSize=on()&&st().big?'19.5px':'';q$('.body').innerHTML='<section>'+V[tab]()+'</section>';q$('.nav').innerHTML=TABS.map(t=>'<button type="button" data-a="tab" data-v="'+t[0]+'"'+(t[0]==tab?' aria-current="page"':'')+'>'+si(t[2])+t[1]+'</button>').join('');if(q$('.cvp')){frame();stop()}}
+  function go(t){tab=t;pick=-1;if(location.hash.slice(1)!=t)location.hash=t;show();q$('.body').scrollTop=0}
+  function ui(v){cfg.ui=v;if(v=='full')cfg.welcomed=1;save();close();stop();document.body.classList.toggle('sx',on());document.documentElement.style.fontSize='';location.hash='inicio';tab='inicio';brand();gate();navUI();scrollTo(0,0)}
+  // lo llama render() de la app completa cada vez que algo cambia (cargar sesiones, terminar una grabación, cambiar de pestaña)
+  function render_(){const h=location.hash.slice(1),t=h=='dashboard'?'partido':TABS.some(x=>x[0]==h)?h:tab;if(t!=tab||h=='dashboard'){tab=t;pick=-1;q$('.body').scrollTop=0}show()}
+  function start(){document.body.append($('#recBlack'));q$('.top svg').outerHTML=LOGO.replace(/mkc/g,'sxc');document.body.classList.toggle('sx',on());$('#toSimple').addEventListener('click',()=>ui('simple'));
+    // quien ya usaba la app conserva su nombre y sus partidos: solo se le pregunta con qué mide
+    if(on()&&!st().ok){if(name())W3();else W1()}}
+  return{on,render:render_,start,added:mod=>{close();go('partido');place(mod)}};
+})();
+
 /* ---------- navegación ---------- */
 const VIEWS=[['inicio','Inicio','user'],['dashboard','Partido','dash'],['envivo','En vivo','ball'],['sesiones','Sesiones','list'],['ranking','Ranking','rank'],['jugador','Jugador','user'],['ajustes','Ajustes','gear'],['info','Información','info']];
 function render(){
+  if(SX.on())return SX.render();
   const h=location.hash.slice(1),v=VIEWS.some(x=>x[0]==h)&&!(!has('equipo')&&(h=='envivo'||h=='ranking'))?h:'inicio';
   if(sel>=pl().length)sel=0;
   {const none=!SESS.some(x=>x.imported);['dashboard','ranking','jugador'].forEach(k=>{const sec=$('#v-'+k);sec.classList.toggle('empty',none);if(none&&!sec.querySelector('.emptyBox'))sec.insertAdjacentHTML('afterbegin','<div class="card emptyBox"><div class="ghost"><b>Aún no tienes partidos</b>Graba tu partido con el celular, descarga el pod o sube un archivo, y aquí verás tu performance.</div><div class="bar"><a class="chip" href="#sesiones" style="text-decoration:none;padding:10px 16px">Cargar mi partido</a></div></div>')});if(none&&v=='dashboard'||none&&v=='ranking'||none&&v=='jugador'){VIEWS.forEach(x=>$('#v-'+x[0]).classList.toggle('on',x[0]==v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+v));return}}
@@ -1708,11 +2010,11 @@ $('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 ['#w0','#w1'].forEach(id=>$(id).addEventListener('input',()=>{if(+$('#w0').value>=+$('#w1').value){if(id=='#w0')$('#w0').value=+$('#w1').value-1;else $('#w1').value=+$('#w0').value+1}drawPitch()}));
 window.addEventListener('hashchange',render);
 const spdRO=new ResizeObserver(()=>{if($('#v-dashboard').classList.contains('on'))drawSpeed()});spdRO.observe($('#spd'));
-fillCfg();brand();gate();navUI();sessLoad();
-if(!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
+fillCfg();brand();gate();navUI();sessLoad();SX.start();
+if(!SX.on()&&!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.23-1';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.23-2';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
