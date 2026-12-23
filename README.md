@@ -8,6 +8,9 @@ App web instalable (PWA) para analizar sesiones de los pods GPS ARTyGOL: distanc
 - Modalidades: Fútbol 11, Fútbol 7 y Fútbol 5 / Baby fútbol (cancha de 26 × 16 m por defecto; las medidas se pueden cambiar al cargar el archivo).
 - Informe en PDF: en el Dashboard, "Exportar informe PDF" arma un PDF con lo mismo que muestra la app (marcador, tabla, mapa de calor, recorrido, sprints, métricas, gráfico de araña, velocidad y mensaje del DT). Se hace en el mismo celular, sin internet, y se comparte por WhatsApp o se descarga.
 
+## Versión simple y app completa
+La app abre en la versión simple: Inicio, Partido, Cancha, Progreso y Perfil. Al traer, grabar o subir un partido se elige fútbol 5, 7 u 11 y el mapa de calor se dibuja en esa cancha, con repetición minuto a minuto. Marcar las dos esquinas del arco propio (una vez por cancha) ubica la cancha real; sin eso, el recorrido se centra. La app completa sigue en Perfil › Más opciones, y se vuelve desde Ajustes. Ambas usan los mismos partidos guardados.
+
 ## Estructura
 - `index.html`: toda la app (sin dependencias ni compilación).
 - `manifest.json`, `sw.js`, `icon.svg`: instalación y uso sin internet.
