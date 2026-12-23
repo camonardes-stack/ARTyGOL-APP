@@ -1071,16 +1071,22 @@ function decodeSession(u8){
 class BlePod{
   async connect(){
     this.dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'ARTY'}],optionalServices:[UUID.svc]});
-    const s=await(await this.dev.gatt.connect()).getPrimaryService(UUID.svc);
-    [this.ci,this.cc,this.cd]=await Promise.all([UUID.info,UUID.ctrl,UUID.data].map(u=>s.getCharacteristic(u)));
+    this.step='conexión';const g=await this.dev.gatt.connect();
+    this.step='servicio';const s=await g.getPrimaryService(UUID.svc);
+    this.step='características';[this.ci,this.cc,this.cd]=await Promise.all([UUID.info,UUID.ctrl,UUID.data].map(u=>s.getCharacteristic(u)));
     this.cd.addEventListener('characteristicvaluechanged',e=>{const d=e.target.value;this.cb&&this.cb(new Uint8Array(d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength)))});
-    await this.cd.startNotifications();
+    this.step='avisos';await this.cd.startNotifications();this.step='datos';
   }
   async info(){return JSON.parse(new TextDecoder().decode(await this.ci.readValue()))}
   onData(cb){this.cb=cb}
   async cmd(s){await this.cc.writeValueWithResponse(new TextEncoder().encode(s))}
   disconnect(){try{this.dev.gatt.disconnect()}catch(e){}}
 }
+// Un NotFoundError antes de elegir el pod es un cancelar; después, el pod se conectó pero no ofrece el servicio completo.
+const bleErr=(e,pod)=>e.name!='NotFoundError'?'No se pudo descargar'+(pod.step&&pod.step!='datos'?' (paso: '+pod.step+')':'')+': '+(e.message||e):
+  !pod.step?'No se eligió ningún pod.':
+  pod.step=='conexión'?'No se encontró el pod. Acércalo, revisa que esté prendido e intenta de nuevo.':
+  'El pod se conectó, pero no ofrece la descarga completa (falta: '+pod.step+'). Actualiza el firmware del pod. Si ya lo hiciste, olvida el pod en los ajustes de Bluetooth del celular y prueba otra vez.';
 // Pod simulado: mismo protocolo, con cortes al azar para probar la reanudación
 class SimPod{
   constructor(k){this.k=k;this.gen=0}
@@ -1122,7 +1128,7 @@ async function runPod(pod,sim){
     const p=analyze(Object.assign(d,{name:podMap[hex]||(k>=0?teamOf(k).name:'Pod '+hex),pos:k>=0?teamOf(k).pos:'Jugador',num:k>=0?teamOf(k).num:0,podHex:hex}));
     const j=dl.findIndex(q=>q.podHex==hex);j>=0?dl[j]=p:dl.push(p);
     msg('Pod '+inf.id+' listo: '+fmt(buf.length/1024)+' KB verificados. Conecta el siguiente o abre la sesión.');$('#pbI').style.width='100%';dlRender();
-  }catch(e){msg(e.name=='NotFoundError'?'No se eligió ningún pod.':'No se pudo descargar: '+(e.message||e))}
+  }catch(e){msg(bleErr(e,pod))}
   finally{pod.disconnect();$('#simGo').disabled=false;$('#bleGo').disabled=!canBle}
 }
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
@@ -1706,7 +1712,7 @@ fillCfg();brand();gate();navUI();sessLoad();
 if(!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.11-2';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.23-1';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
