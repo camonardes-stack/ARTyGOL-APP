@@ -954,10 +954,36 @@ $('#sessQ').addEventListener('input',sesiones);
 /* ---------- sesiones guardadas en el celular (IndexedDB: aguanta varios partidos con todas las lecturas) ---------- */
 const DB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('artygol',1);r.onupgradeneeded=()=>r.result.createObjectStore('sess',{keyPath:'id'});r.onsuccess=()=>{const db=r.result;db.onclose=()=>{this.p=null};res(db)};r.onerror=()=>rej(r.error)}).catch(e=>{this.p=null;throw e}))},
   async run(mode,fn){const db=await this.open();return new Promise((res,rej)=>{let t;try{t=db.transaction('sess',mode)}catch(e){this.p=null;throw e}const q=fn(t.objectStore('sess'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})}};
+const sessData=S=>({id:S.id,saved:S.saved,name:S.name,team:S.team,type:S.type,focus:S.focus,score:S.score,date:S.date,mod:S.mod,rival:S.rival,fx:S.fx,events:S.events,half:S.half,dur:S.dur,
+    players:S.players.map(p=>({me:p.me,name:p.name,num:p.num,pos:p.pos,start:p.start,mir:p.mir,ht:p.ht,raw:p.raw,pitch:p.pitch}))});
+/* Partido completo en un archivo, para abrirlo en otro celular. Es JSON con extensión .txt porque Chrome en Android
+   solo deja compartir ciertos tipos de archivo, y .json o .bin no están entre ellos. */
+const isPack=t=>/^\s*\{\s*"artygol"\s*:\s*"partido"/.test(t||'');
+function sessPack(S){const o=sessData(S);o.players=o.players.map((p,i)=>Object.assign({},p,{spr:S.players[i].spr,raw:Object.assign({},p.raw,{t:Array.from(p.raw.t),lat:Array.from(p.raw.lat),lon:Array.from(p.raw.lon),spd:Array.from(p.raw.spd)})}));
+  const d=String(S.date||'').replace(/^\S+\s/,'').normalize('NFKD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');
+  return new File([JSON.stringify({artygol:'partido',v:1,s:o})],'ARTyGOL_partido'+(d?'_'+d:'')+'.txt',{type:'text/plain'})}
+// Lee el archivo y lo revisa: viene de afuera, así que solo se toman los campos conocidos.
+function sessUnpack(txt){let f;try{f=JSON.parse(txt)}catch(e){throw new Error('el archivo llegó incompleto. Pide que te lo envíen de nuevo.')}
+  if(!f||f.v!==1)throw new Error('se creó con una versión más nueva de la app. Actualiza la app y prueba otra vez.');
+  const s=f.s||{},T=(v,n=60)=>v==null||v===''?undefined:String(v).replace(/[<>"]/g,'').slice(0,n),N=v=>typeof v=='number'&&isFinite(v)?v:undefined,bad=()=>{throw new Error('le faltan datos.')};
+  const P=(Array.isArray(s.players)?s.players:[]).map(p=>{const r=p&&p.raw||{},q=p&&p.pitch||{},n=Array.isArray(r.t)?r.t.length:0,A=k=>{if(!Array.isArray(r[k])||r[k].length!=n||!r[k].every(v=>typeof v=='number'))bad();return Float64Array.from(r[k])};
+    if(n<50||['lat0','lon0','ang','x0','y0','L','W'].some(k=>N(q[k])==null))bad();
+    return{me:p.me===true||undefined,name:T(p.name)||'Jugador',num:N(p.num)||0,pos:T(p.pos)||'Jugador',start:N(p.start)||0,mir:!!p.mir,ht:N(p.ht),spr0:N(p.spr),raw:{t:A('t'),lat:A('lat'),lon:A('lon'),spd:A('spd'),dev:!!r.dev,cl:N(r.cl)},
+      pitch:{lat0:q.lat0,lon0:q.lon0,ang:q.ang,x0:q.x0,y0:q.y0,L:q.L,W:q.W,sized:q.sized?true:undefined,mk:q.mk?1:undefined}}});
+  if(!P.length)bad();
+  const id=T(s.id,40);
+  return{id:id&&/^\w+$/.test(id)?id:undefined,saved:N(s.saved),name:T(s.name)||'Partido',team:T(s.team),type:TYPES[s.type]?s.type:'partido',focus:T(s.focus),score:Array.isArray(s.score)&&s.score.length==2&&s.score.every(v=>N(v)!=null)?s.score:undefined,
+    date:T(s.date,40)||'',mod:MODS[s.mod]?s.mod:undefined,rival:T(s.rival),fx:T(s.fx),half:N(s.half),dur:N(s.dur)||Math.ceil(Math.max(...P.map(p=>p.raw.t[p.raw.t.length-1]))/60),
+    events:Array.isArray(s.events)?s.events.filter(e=>e&&EVN[e.type]&&N(e.t)!=null).map(e=>({type:e.type,t:e.t,at:N(e.at),abs:N(e.abs),p:T(e.p),a:T(e.a),msg:T(e.msg,200)})):undefined,imported:true,players:P}}
+// Abre un partido recibido. Si ya estaba en este celular no se toca: puede tener cambios propios.
+async function sessReceive(txt){const S=sessUnpack(txt),j=S.id?SESS.findIndex(x=>x.id==S.id):-1;if(j>=0){cs=j;sel=0;return'Este partido ya estaba en tu celular.'}
+  const pit={};S.players.forEach(p=>{const k=JSON.stringify(p.pitch);p.pitch=pit[k]||(pit[k]=p.pitch);analyze(p)});
+  const dif=S.players.some(p=>p.spr0&&p.spr0!=p.spr);S.players.forEach(p=>delete p.spr0);
+  const ok=await sessSave(S);SESS.unshift(S);SESS.sort((a,b)=>!!b.imported-!!a.imported||(b.saved||0)-(a.saved||0));cs=SESS.indexOf(S);sel=0;
+  return!ok?'Lo abrimos, pero no se pudo guardar en este celular.':dif?'Partido guardado. Los piques pueden variar: tu edad o nivel es distinto en este celular.':'Partido guardado en este celular.'}
 // Devuelve true solo si quedó guardado en el celular.
 function sessSave(S){if(!S.imported||!window.indexedDB)return Promise.resolve(false);S.id=S.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.saved=S.saved||Date.now();
-  const o={id:S.id,saved:S.saved,name:S.name,team:S.team,type:S.type,focus:S.focus,score:S.score,date:S.date,mod:S.mod,rival:S.rival,fx:S.fx,events:S.events,half:S.half,dur:S.dur,
-    players:S.players.map(p=>({me:p.me,name:p.name,num:p.num,pos:p.pos,start:p.start,mir:p.mir,ht:p.ht,raw:p.raw,pitch:p.pitch}))};
+  const o=sessData(S);
   return DB.run('readwrite',st=>st.put(o)).then(()=>true,e=>{const m=$('#impMsg');if(m)m.textContent+=' Ojo: no se pudo guardar en el celular ('+(e&&e.name||'error')+').';return false})}
 const sessDel=id=>id&&window.indexedDB?DB.run('readwrite',st=>st.delete(id)).catch(()=>{}):Promise.resolve();
 // En iPhone la base de datos a veces no responde al abrir. Se reintenta, y si no se puede leer se dice: no es lo mismo que no tener partidos.
@@ -1027,7 +1053,8 @@ function addSession(files,name,opt={}){
   cs=0;sel=0;$('#impMsg').textContent='Listo: '+ok.length+' jugador(es) cargados.'+(bad.length?' No se pudieron leer: '+bad.join(' '):'');location.hash='dashboard';render();
 }
 $('#imp').addEventListener('submit',e=>{e.preventDefault();const f=[...$('#impFile').files],nm=$('#impName').value.trim()||'Sesión importada';
-  if(f.length)Promise.all(f.map(fl=>/\.bin$/i.test(fl.name)?fl.arrayBuffer().then(b=>({bin:new Uint8Array(b),name:fl.name.replace(/\.bin$/i,'')})):fl.text().then(txt=>({txt,name:fl.name.replace(/\.(csv|gpx|tcx|txt)$/i,'')})))).then(a=>addSession(a,nm,impOpt()));
+  if(f.length)Promise.all(f.map(fl=>/\.bin$/i.test(fl.name)?fl.arrayBuffer().then(b=>({bin:new Uint8Array(b),name:fl.name.replace(/\.bin$/i,'')})):fl.text().then(txt=>({txt,name:fl.name.replace(/\.(csv|gpx|tcx|txt)$/i,'')})))).then(async a=>{const K=a.filter(x=>isPack(x.txt)),R=a.filter(x=>!isPack(x.txt));let m='';for(const x of K)try{m=await sessReceive(x.txt)}catch(e){m='No se pudo leer '+x.name+': '+e.message}
+    if(R.length)return addSession(R,nm,impOpt());$('#impMsg').textContent=m;if(!/^No se pudo/.test(m)){location.hash='dashboard';render()}});
   else if($('#impText').value.trim())addSession([{txt:$('#impText').value,name:'Jugador 1'}],nm,impOpt());else $('#impMsg').textContent='Elige un archivo o pega el contenido.'});
 const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,3500)};
 const TYPES={partido:'Partido',amistoso:'Amistoso',entrenamiento:'Entrenamiento'};let impType='partido';
@@ -1916,7 +1943,7 @@ const SX=(()=>{
         '<div class="two"><div><p>Tu más rápido</p><p class="n">'+fmt(p.vmax*3.6,1)+'<i>km/h</i></p></div>'+(e?'<div><p>Jugaste</p><p class="n">'+q.m+'<i>min</i></p></div>':'<div><p>Piques a fondo</p><p class="n">'+p.sprints.length+'<i>'+(p.sprints.length==1?'sprint':'sprints')+'</i></p></div>')+'</div>'+
         (e?'<p class="mut">Medido con GPS de celular o reloj: son datos aproximados.</p>':'')+(gt?'<p style="color:#ff8a7d">'+esc(gt)+'</p>':'')+
         G('share','Comparte tu performance')+B('score','','flag',S.rival?'Cambiar rival y resultado':'Agregar rival y resultado')+
-        '<details><summary>Ver más datos</summary><dl>'+(e?'':'<div><dt>Minutos jugados</dt><dd>'+q.m+'</dd></div>')+'<div><dt>Metros por minuto</dt><dd>'+fmt(p.mpm)+'</dd><p>Mientras más alto, más intenso fue tu partido.</p></div>'+(e?'':'<div><dt>Arranques fuertes</dt><dd>'+p.acc+'</dd><p>Veces que aceleraste de golpe.</p></div><div><dt>Frenadas fuertes</dt><dd>'+p.dec+'</dd><p>Veces que frenaste de golpe.</p></div><div><dt>Un pique cuenta desde</dt><dd>'+fmt(p.spr,1)+' km/h</dd></div>')+'</dl><div class="list">'+B('pdf','','down','Guardar informe en PDF')+B('list','','list','Ver todos mis partidos')+B('del','','bin','Borrar este partido')+'</div></details>'},
+        '<details><summary>Ver más datos</summary><dl>'+(e?'':'<div><dt>Minutos jugados</dt><dd>'+q.m+'</dd></div>')+'<div><dt>Metros por minuto</dt><dd>'+fmt(p.mpm)+'</dd><p>Mientras más alto, más intenso fue tu partido.</p></div>'+(e?'':'<div><dt>Arranques fuertes</dt><dd>'+p.acc+'</dd><p>Veces que aceleraste de golpe.</p></div><div><dt>Frenadas fuertes</dt><dd>'+p.dec+'</dd><p>Veces que frenaste de golpe.</p></div><div><dt>Un pique cuenta desde</dt><dd>'+fmt(p.spr,1)+' km/h</dd></div>')+'</dl><div class="list">'+B('pdf','','down','Guardar informe en PDF')+B('xfer','','phone','Enviar a otro celular','Para verlo también ahí, con el mapa y los datos')+B('list','','list','Ver todos mis partidos')+B('del','','bin','Borrar este partido')+'</div></details>'},
     cancha(){const x=cur();if(!x)return none();const{S,p}=x,q=data(p),fr=q.free,k=known(S)&&!fr,h=q.th.indexOf(Math.max(...q.th)),mn=typed(S)?MODS[S.mod].name.split(' /')[0]:'';if(fr&&!SEEN.has(p)){SEEN.add(p);mode='t'}
       return'<h1>'+(k?['Jugaste más cerca de tu arco','Jugaste más por el medio','Jugaste más cerca del rival'][h]:fr?'Este fue tu recorrido':'Así te moviste')+'</h1><button type="button" class="ty" data-a="chg"><span>'+(fr?'<b>Completo</b> · a escala':typed(S)?'<b>'+esc(mn)+'</b> · '+Math.round(q.L)+' × '+Math.round(q.W)+' m':'<b>¿En qué cancha fue?</b>')+'</span><u>'+(typed(S)?'Cambiar':'Elegir')+'</u></button>'+
         '<div class="sg"><button type="button" data-a="mode" data-v="h" aria-pressed="'+(mode=='h')+'">Dónde estuve</button><button type="button" data-a="mode" data-v="t" aria-pressed="'+(mode=='t')+'">Por dónde corrí</button></div><canvas class="cvp" width="900" height="'+hOf(q,900)+'" role="img" aria-label="'+(fr?'Dibujo a escala con ':'Cancha con ')+(mode=='h'?'las zonas donde más estuviste':'tu recorrido')+'"></canvas>'+
@@ -1943,7 +1970,7 @@ const SX=(()=>{
   const SCORE=()=>{const S=cur().S,s=S.score||[0,0],r=(i,t)=>'<div class="cnt"><b>'+t+'</b><button type="button" data-a="cnt" data-v="'+i+'-" aria-label="Quitar un gol">–</button><span class="n" id="sxC'+i+'">'+s[i]+'</span><button type="button" data-a="cnt" data-v="'+i+'+" aria-label="Sumar un gol">+</button></div>';
     layer('<h1>¿Contra quién jugaste?</h1><input type="text" id="sxRv" maxlength="26" autocomplete="off" aria-label="Nombre del rival" placeholder="Nombre del rival" value="'+esc(S.rival||'')+'">'+r(0,'Nosotros')+r(1,'Ellos')+'<div class="end">'+G('saveScore','Guardar')+back()+'</div>')};
   const PLAN=()=>layer('<h1>Elige tu plan</h1><p class="mut">Durante la prueba todos son gratis. Equipo y Pro DT se usan en la app completa.</p><div class="list">'+B('setplan','basico','user','Básico','Tus cinco pantallas y tu imagen para compartir.')+B('setplan','equipo','ball','Equipo','Suma el plantel, el ranking, el partido en vivo y los colores del club.')+B('setplan','pro','pitch','Pro DT','Suma la formación real contra la planificada y los mensajes del DT.')+'</div><div class="end">'+back()+'</div>');
-  const ADV=()=>layer('<h1>Más opciones</h1><div class="list">'+B('file','','down','Subir un archivo','Del pod por cable, o de otro GPS')+B('full','','list','Abrir la app completa','Todos los gráficos, ajustes de sprint, peso, altura y club')+B('upd','','up','Buscar actualización','Versión '+APPV)+B('wipe','','bin','Borrar todos mis datos')+'</div><div class="end">'+back()+'</div>');
+  const ADV=()=>layer('<h1>Más opciones</h1><div class="list">'+B('file','','down','Subir un archivo','Un partido enviado desde otro celular, del pod por cable o de otro GPS')+B('full','','list','Abrir la app completa','Todos los gráficos, ajustes de sprint, peso, altura y club')+B('upd','','up','Buscar actualización','Versión '+APPV)+B('wipe','','bin','Borrar todos mis datos')+'</div><div class="end">'+back()+'</div>');
   const LIST=()=>layer('<h1>Mis partidos</h1><div class="list">'+real().map(S=>{const p=S.players[minePl(S)];return B('open',SESS.indexOf(S),'ball',esc(versus(S)||S.date),esc(S.rival?S.date+' · ':'')+fmt(p.dist/1000,1)+' km · '+Math.ceil(p.dur/60)+' min')}).join('')+'</div><div class="end">'+back()+'</div>');
 
   /* --- grabar con el celular: usa la grabación de siempre --- */
@@ -1963,7 +1990,7 @@ const SX=(()=>{
     finally{wait=null;pod.disconnect()}
     if(nw){SESS.unshift(nw);cs=0;go('partido');await place(mod)}}
   let wait=null;
-  const noBle=m=>layer('<h1>Este navegador no conecta con el pod</h1><p>Abre ARTyGOL en Chrome, en un celular Android o en un computador. En iPhone el navegador no tiene esta función.</p><div class="end">'+(m?B('file','','down','Subir un archivo')+B('setsrc','cel','phone','Medir con el celular'):'')+back()+'</div>');
+  const noBle=m=>layer('<h1>Este navegador no conecta con el pod</h1><p>Abre ARTyGOL en Chrome, en un celular Android o en un computador. En iPhone el navegador no tiene esta función.</p>'+(m?'<p><b>¿Ya lo trajiste con otro celular?</b> Ahí abre Partido › Ver más datos › Enviar a otro celular. Después toca aquí Subir un archivo.</p>':'')+'<div class="end">'+(m?B('file','','down','Subir un archivo')+B('setsrc','cel','phone','Medir con el celular'):'')+back()+'</div>');
 
   /* --- batería del pod: se conecta, lee el porcentaje y se desconecta ---
      Al conectarse, el pod cierra la grabación en curso. Desde el firmware 1.0.4, SEGUIR lo deja listo para grabar de nuevo;
@@ -1994,11 +2021,14 @@ const SX=(()=>{
     const w=txt(fmt(p.dist/1000,p.dist<1000?2:1),62,y+190,330,800,F,'#b6ff2e');txt('km',62+w+24,y+190,110);[[fmt(p.vmax*3.6,1),'km/h máx.']].concat(e?[]:[[p.sprints.length,p.sprints.length==1?'sprint':'sprints']],[[q.m,'minutos']]).forEach((s,i)=>{txt(String(s[0]),70+i*320,y+340,130);txt(s[1],70+i*320,y+395,42,500,U,'#dfe8da')});
     txt(SOCIAL.ig+' · '+(e?'medición estimada':'medido con el pod ARTyGOL'),70,H-60,38,600,U);shBlob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));const i=q$('.shi');if(i)i.src=c.toDataURL('image/jpeg',.85)}
   const sendFile=async(f,text)=>{if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share(text?{files:[f],text}:{files:[f]})}catch(e){if(e.name!='AbortError')toast('No se pudo compartir. Prueba de nuevo.')}}else{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),9000);toast('Guardado en tu dispositivo.')}};
-  const fi=q$('.ff'),im=q$('.fi');let fotoFor='me';
+  // en iPhone, la app Archivos puede dejar en gris un archivo si no reconoce alguna extensión de la lista
+  const fi=q$('.ff'),im=q$('.fi');if(isIOS){fi.removeAttribute('accept');$('#impFile').removeAttribute('accept')}let fotoFor='me';
   im.addEventListener('change',async()=>{const f=im.files[0];im.value='';if(!f)return;const u=URL.createObjectURL(f),o=await loadImg(u);URL.revokeObjectURL(u);if(!o)return toast('No pude abrir esa foto. Prueba con otra.');
     if(fotoFor=='me'||!PH.me){const c=document.createElement('canvas'),z=240,k=Math.max(z/o.width,z/o.height);c.width=c.height=z;c.getContext('2d').drawImage(o,(z-o.width*k)/2,(z-o.height*k)/2*.6,o.width*k,o.height*k);PH.me=c.toDataURL('image/jpeg',.82);delete IMG.me;try{localStorage.setItem('artygol-fotos',JSON.stringify(PH))}catch(x){}brand()}
     if(fotoFor=='sh'){shImg=o;SHARE()}else show()});
-  fi.addEventListener('change',async()=>{const f=fi.files[0];fi.value='';if(!f)return;file=/\.bin$/i.test(f.name)?{bin:new Uint8Array(await f.arrayBuffer()),name:f.name}:{txt:await f.text(),name:f.name};FIELD('filemod','¿En qué cancha jugaste?')});
+  fi.addEventListener('change',async()=>{const f=fi.files[0];fi.value='';if(!f)return;file=/\.bin$/i.test(f.name)?{bin:new Uint8Array(await f.arrayBuffer()),name:f.name}:{txt:await f.text(),name:f.name};
+    if(isPack(file.txt)){const t=file.txt;file=null;try{const m=await sessReceive(t);close();go('partido');toast(m)}catch(e){close();show();toast('No se pudo abrir el partido: '+e.message)}return}
+    FIELD('filemod','¿En qué cancha jugaste?')});
 
   function setMe(n){const old=name();cfg.me=Object.assign({},cfg.me,{nombre:n});SESS.forEach(S=>{let ch=false;(S.players||[]).forEach(p=>{if(p.me||old&&p.name==old){Object.assign(p,meAsPlayer());ch=true}});if(ch&&S.imported)sessSave(S)});save();brand()}
   const A={
@@ -2013,7 +2043,7 @@ const SX=(()=>{
     met:v=>{met=+v;pick=-1;show()},pick:v=>{pick=+v;show()},list:LIST,del:()=>{const{S}=cur();if(!confirm('¿Borrar este partido de tu celular? No se puede deshacer.'))return;SESS.splice(SESS.indexOf(S),1);sessDel(S.id);cs=0;show();toast('Partido borrado.')},
     score:SCORE,cnt:v=>{const e=$('#sxC'+v[0]);e.textContent=Math.max(0,Math.min(50,+e.textContent+(v[1]=='+'?1:-1)))},saveScore:()=>{const{S}=cur(),r=$('#sxRv').value.trim();S.rival=r||undefined;S.score=r?[+$('#sxC0').textContent,+$('#sxC1').textContent]:undefined;if(r)S.name='vs '+r;sessSave(S);close();show()},
     share:SHARE,send:()=>{if(shBlob){try{navigator.clipboard.writeText(shText()).catch(()=>{})}catch(e){}sendFile(new File([shBlob],'ARTyGOL_performance.jpg',{type:'image/jpeg'}),shText())}},foto:v=>{fotoFor=v;im.click()},
-    pdf:async()=>{layer('<p class="t" style="font-size:3rem">Armando tu informe…</p>','mid');pdfFile=null;await exportPDF(true);if(pdfFile)layer('<h1>Tu informe está listo</h1><div class="end">'+G('pdfsend','Guardar o compartir')+back()+'</div>');else{close();show();toast($('#pdfMsg').textContent||'No se pudo armar el PDF.')}},pdfsend:()=>sendFile(pdfFile),
+    pdf:async()=>{layer('<p class="t" style="font-size:3rem">Armando tu informe…</p>','mid');pdfFile=null;await exportPDF(true);if(pdfFile)layer('<h1>Tu informe está listo</h1><div class="end">'+G('pdfsend','Guardar o compartir')+back()+'</div>');else{close();show();toast($('#pdfMsg').textContent||'No se pudo armar el PDF.')}},pdfsend:()=>sendFile(pdfFile),xfer:()=>sendFile(sessPack(cur().S)),
     edit:()=>{edit=true;W1()},w1:W1,w2:()=>{const n=$('#sxNm').value.trim();if(!n){toast('Escribe tu nombre para seguir.');$('#sxNm').focus();return}setMe(n);W2()},
     age:v=>{put({age:+v});if(cfg.level=='amateur'||cfg.level=='senior'){const l=+v==3?'senior':'amateur';if(l!=cfg.level){Object.assign(cfg,{level:l},LVL[l]);save();recompute();fillCfg()}}if(edit){edit=false;close();show()}else W3()},
     src:W3,setsrc:v=>{put({src:v,ok:1});cfg.welcomed=1;save();close();go('inicio')},big:()=>{put({big:st().big?0:1});show()},plan:PLAN,setplan:v=>{choosePlan(v,null);if(v=='basico'){close();show()}else ui('full')},
@@ -2058,7 +2088,7 @@ fillCfg();brand();gate();navUI();sessLoad();SX.start();
 if(!SX.on()&&!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.25-2';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.25-3';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
