@@ -137,6 +137,10 @@ details>.closeD{margin-top:12px}
 #sx .play{justify-self:center;width:min(70vw,270px);aspect-ratio:1;border-radius:50%;background:var(--acc);color:#0a0c0a;display:grid;place-content:center;justify-items:center;gap:6px;box-shadow:0 0 0 12px #1d2a12,0 0 0 13px #36501a;margin:20px 0 16px}
 #sx .play .i{width:80px;height:80px}
 #sx .play b{max-width:240px;text-align:center;font:800 34px/1 "Barlow Condensed",sans-serif}
+#sx .bt{position:relative;width:min(56vw,210px);height:92px;border:5px solid var(--ink);border-radius:20px;padding:7px;margin:0 auto}
+#sx .bt::after{content:"";position:absolute;right:-17px;top:26px;width:9px;height:30px;border-radius:0 7px 7px 0;background:var(--ink)}
+#sx .bt i{display:block;height:100%;border-radius:9px;background:var(--acc)}
+#sx .bt.med i{background:#ffc53d}#sx .bt.low i{background:#ff5a4d}
 #sx .lst{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;width:100%;text-align:left;border-top:1px solid var(--ln);padding:14px 0 4px}
 #sx .lst .n{font-size:1.7rem;color:var(--acc)}
 #sx .one{display:grid;gap:2px;padding:2px 0 14px;border-bottom:1px solid var(--ln)}
@@ -1810,7 +1814,7 @@ $('#shGo').addEventListener('click',async()=>{if(!SH.blob)return;const f=new Fil
    cfg.ui=='full' muestra la app completa. */
 const SX=(()=>{
   const root=$('#sx'),on=()=>cfg.ui!='full',st=()=>cfg.sx||(cfg.sx={}),put=o=>{Object.assign(st(),o);save()};
-  const IC={play:'M8 5v14l11-7z',phone:I.phone,pod:'M7 8h10v11H7zM12 3v5M10 13h4',home:'M3 11l9-7 9 7M5 9.5V20h14V9.5',ball:I.ball,pitch:'M3 5h18v14H3zM12 5v14M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',up:'M4 19h16M6 15l4-5 4 3 5-8',user:I.user,down:'M12 4v11M7 11l5 5 5-5M5 20h14',cam:'M4 8h4l2-3h4l2 3h4v11H4zM15 13a3 3 0 1 1-6 0 3 3 0 0 1 6 0',txt:'M4 19l5-14 5 14M6 14h6M16 19l2.500-7 2.500 7',gem:'M4 9l4-5h8l4 5-8 11zM4 9h16',more:'M5 12h.01M12 12h.01M19 12h.01',flag:'M5 4v16M5 5h13l-3 4 3 4H5',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',list:I.list};
+  const IC={bat:'M3 8h15v8H3zM21 11v2M6 11v2M9 11v2M12 11v2',play:'M8 5v14l11-7z',phone:I.phone,pod:'M7 8h10v11H7zM12 3v5M10 13h4',home:'M3 11l9-7 9 7M5 9.5V20h14V9.5',ball:I.ball,pitch:'M3 5h18v14H3zM12 5v14M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',up:'M4 19h16M6 15l4-5 4 3 5-8',user:I.user,down:'M12 4v11M7 11l5 5 5-5M5 20h14',cam:'M4 8h4l2-3h4l2 3h4v11H4zM15 13a3 3 0 1 1-6 0 3 3 0 0 1 6 0',txt:'M4 19l5-14 5 14M6 14h6M16 19l2.500-7 2.500 7',gem:'M4 9l4-5h8l4 5-8 11zM4 9h16',more:'M5 12h.01M12 12h.01M19 12h.01',flag:'M5 4v16M5 5h13l-3 4 3 4H5',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',list:I.list};
   const si=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[k]+'"/></svg>';
   const TABS=[['inicio','Inicio','home'],['partido','Partido','ball'],['cancha','Cancha','pitch'],['progreso','Progreso','up'],['perfil','Perfil','user']];
   const AGES=['Menos de 12 años','12 a 17 años','18 a 39 años','40 años o más'],MD=[['F5','Fútbol 5','Baby fútbol'],['F7','Fútbol 7','Cancha mediana'],['F11','Fútbol 11','Cancha grande']];
@@ -1905,7 +1909,7 @@ const SX=(()=>{
   const V={
     inicio(){const x=cur(),l=real()[0],lp=l&&l.players[minePl(l)],pend=REC_&&!REC_.on&&REC_.pts.length;
       return'<h1>'+(name()?'Hola, '+first1():'Hola')+'</h1>'+(sessErr?'<div class="warn"><p>'+esc(sessErr)+'</p>'+B('reload','','up','Intentar de nuevo')+'</div>':'')+(pend?'<div class="warn"><p><b>Tienes un partido sin terminar.</b></p>'+B('recgo','','play','Seguir grabando')+B('recend','','flag','Terminar y verlo')+B('recdrop','','bin','Descartarlo')+'</div>':
-        '<button type="button" class="play" data-a="play">'+si(cel()?'play':'down')+'<b>'+(cel()?'Empezar partido':'Traer mi partido')+'</b></button><p class="mut" style="text-align:center">'+(cel()?'Toca el botón cuando entres a la cancha.':'Enciende el pod, juega y al volver toca el botón.')+'</p>')+
+        '<button type="button" class="play" data-a="play">'+si(cel()?'play':'down')+'<b>'+(cel()?'Empezar partido':'Traer mi partido')+'</b></button><p class="mut" style="text-align:center">'+(cel()?'Toca el botón cuando entres a la cancha.':'Enciende el pod, juega y al volver toca el botón.')+'</p>'+(cel()?'':B('bat','','bat','Batería de mi pod',batTxt())))+
         (lp?'<button type="button" class="lst" data-a="open" data-v="'+SESS.indexOf(l)+'"><span><span class="mut">Tu último partido</span><br><b>'+esc(l.date)+'</b></span><span class="n">'+fmt(lp.dist/1000,1)+' km</span></button>':'')},
     partido(){const x=cur();if(!x)return none();const{S,p}=x,q=data(p),e=est(p),v=Math.round(p.dist/2/(q.L+q.W)),gt=gapTxt(p);
       return'<div><p class="mut">'+esc(S.date)+'</p><h1>'+(S.rival?esc(versus(S)):'¡Buen partido'+(name()?', '+first1():'')+'!')+'</h1></div><div class="one"><p>Corriste</p><p class="n">'+fmt(p.dist/1000,p.dist<1000?2:1)+'<i>km</i></p>'+(typed(S)&&v>1?'<p class="mut">Como dar '+v+' vueltas a la cancha de '+MODS[S.mod].name.split(' /')[0].toLowerCase()+'.</p>':'')+'</div>'+
@@ -1950,7 +1954,7 @@ const SX=(()=>{
   /* --- traer el partido del pod por Bluetooth: mismo protocolo y verificación que la app completa --- */
   async function podGo(mod){const pod=new BlePod(),mid=t=>layer('<p class="mut">Trayendo tu partido desde el pod</p><p class="t">0 %</p><p class="sm" role="status">'+t+'</p>','mid');
     mid('Elige tu pod en la lista que aparece.');let nw=null;
-    try{await pod.connect();const inf=await pod.info(),L=(inf.s||[]).slice().reverse();if(!L.length)throw new Error('el pod no tiene partidos guardados.');let s=L[0];
+    try{await pod.connect();const inf=await pod.info();batSee(inf);const L=(inf.s||[]).slice().reverse();if(!L.length)throw new Error('el pod no tiene partidos guardados.');let s=L[0];
       if(L.length>1){const i=await new Promise(r=>{wait=r;layer('<h1>¿Cuál partido quieres traer?</h1><div class="list">'+L.map((z,j)=>B('podpick',j,'ball',(z.t>1e9?new Date(z.t*1000).toLocaleString('es',{weekday:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}):'Partido '+z.id)+(j?'':' (el último)'),[z.d?Math.max(1,Math.round(z.d/60))+' min':'',z.k?'ya descargado':''].filter(Boolean).join(' · '))).join('')+'</div><div class="end">'+back('podpick')+'</div>')});wait=null;if(!L[i]){close();return show()}s=L[i]}
       mid('Deja el pod cerca del celular.');const buf=await pull(pod,s,(g,n)=>{const e=q$('.t');if(e)e.textContent=Math.floor(g/n*100)+' %'}),d=decodeSession(buf);
       const p=analyze(Object.assign(d,meAsPlayer(),{podHex:d.pod.toString(16).toUpperCase()})),dt=p.start>1e9?new Date(p.start*1000):new Date();
@@ -1959,6 +1963,24 @@ const SX=(()=>{
     finally{wait=null;pod.disconnect()}
     if(nw){SESS.unshift(nw);cs=0;go('partido');await place(mod)}}
   let wait=null;
+  const noBle=m=>layer('<h1>Este navegador no conecta con el pod</h1><p>Abre ARTyGOL en Chrome, en un celular Android o en un computador. En iPhone el navegador no tiene esta función.</p><div class="end">'+(m?B('file','','down','Subir un archivo')+B('setsrc','cel','phone','Medir con el celular'):'')+back()+'</div>');
+
+  /* --- batería del pod: se conecta, lee el porcentaje y se desconecta ---
+     Al conectarse, el pod cierra la grabación en curso. Desde el firmware 1.0.4, SEGUIR lo deja listo para grabar de nuevo;
+     los anteriores no graban otra vez hasta apagarlos y encenderlos, y la app lo dice.
+     El porcentaje sale del voltaje (aproximado). Los cortes de 60 y 30 % son prudentes: falta medir cuánto gasta un partido. */
+  const canResume=fw=>{const a=String(fw||'').split('.').map(Number);return a[0]>1||a[0]==1&&(a[1]>0||(a[2]||0)>=4)};
+  const batSee=inf=>{const v=+inf.bat;if(!(v>=0&&v<=100))return null;const b={v:Math.round(v),t:Date.now(),usb:inf.usb?1:0};put({bat:b});return b};
+  const batTxt=()=>{const b=st().bat;if(!b)return'Revísala antes de jugar';const d=new Date(b.t),hoy=d.toDateString()==new Date().toDateString();
+    return(b.usb?'Enchufado':b.v+' %')+' · '+(hoy?'hoy':d.toLocaleDateString('es',{day:'numeric',month:'short'}))+' a las '+d.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})};
+  async function batGo(pod){let inf=null,ok=false;layer('<p class="mut">Batería de tu pod</p><p class="t">…</p><p class="sm" role="status">Elige tu pod en la lista que aparece.</p>','mid');
+    try{await pod.connect();inf=await pod.info();if(!batSee(inf))throw new Error('el pod no informó su batería.');if(canResume(inf.fw))ok=await pod.cmd('SEGUIR').then(()=>true,()=>false)}
+    catch(e){inf=null;layer('<h1>No pudimos ver la batería</h1><p>'+esc(bleErr(e,pod).replace('No se pudo descargar','No se pudo leer el pod'))+'</p><div class="end">'+G('bat','Intentar de nuevo')+back()+'</div>')}
+    finally{pod.disconnect()}
+    if(!inf)return;const b=st().bat,c=b.v>=60?'':b.v>=30?'med':'low';
+    layer('<h1>'+(b.usb?'Tu pod está enchufado':c==''?'Tu pod tiene buena batería':c=='med'?'Mejor cárgalo antes de jugar':'Tu pod necesita carga')+'</h1>'+(b.usb?'<p>Desenchúfalo y mira de nuevo para saber cuánta batería tiene.</p>':
+      '<div class="bt '+c+'" aria-hidden="true"><i style="width:'+Math.max(4,b.v)+'%"></i></div><p class="n" style="font-size:5.4rem;text-align:center">'+b.v+' %</p><p class="mut">Es un valor aproximado.'+(inf.usb==null?' Si el pod está enchufado, marca de más.':'')+'</p>')+
+      (ok||b.usb?'':'<div class="warn"><p><b>Antes de jugar, apaga y enciende el pod.</b> Si no, no grabará tu partido.</p></div>')+'<div class="end">'+G('close','Listo')+B('bat','','pod','Mirar de nuevo')+'</div>')}
 
   /* --- comparte tu performance: imagen 1080 × 1920 con la foto del jugador --- */
   async function SHARE(){const x=cur(),{S,p}=x,q=data(p),e=est(p);shBlob=null;
@@ -1982,7 +2004,7 @@ const SX=(()=>{
   const A={
     tab:v=>go(v),close:()=>{edit=false;mk=null;close();show()},open:v=>{cs=+v;close();go('partido')},
     play:()=>FIELD(cel()?'recmod':'pod',cel()?'¿En qué cancha juegas hoy?':'¿En qué cancha jugaste?'),
-    pod:v=>{if(!canBle){layer('<h1>Este navegador no conecta con el pod</h1><p>Abre ARTyGOL en Chrome, en un celular Android o en un computador. En iPhone el navegador no tiene esta función.</p><div class="end">'+B('file','','down','Subir un archivo')+B('setsrc','cel','phone','Medir con el celular')+back()+'</div>');return}podGo(v)},
+    pod:v=>canBle?podGo(v):noBle(1),bat:()=>canBle?batGo(new BlePod()):noBle(0),
     podpick:v=>wait&&wait(v===''?-1:+v),
     recmod:v=>{$('#recMod').value=v;$('#recName').value='';$('#recType').value='partido';['#recRival','#recGF','#recGA'].forEach(i=>$(i).value='');close();$('#recGo').click()},recgo:()=>{$('#recGo').click();recLayer()},recend:()=>$('#recEnd').click(),recdrop:()=>{$('#recDrop').click();show()},dark:()=>$('#recDark').click(),
     filemod:v=>{const f=file,b=SESS[0];file=null;if(!f)return A.close();addSession([f],'',{type:'partido',mod:v,size:{L:MODS[v].L,W:MODS[v].W},who:'me'});if(SESS[0]===b){close();show();return toast($('#impMsg').textContent)}go('partido');place(v)},
@@ -2036,7 +2058,7 @@ fillCfg();brand();gate();navUI();sessLoad();SX.start();
 if(!SX.on()&&!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.23-4';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.25-2';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
