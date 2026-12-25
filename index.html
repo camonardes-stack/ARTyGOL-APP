@@ -950,10 +950,11 @@ $('#sessQ').addEventListener('input',sesiones);
 /* ---------- sesiones guardadas en el celular (IndexedDB: aguanta varios partidos con todas las lecturas) ---------- */
 const DB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('artygol',1);r.onupgradeneeded=()=>r.result.createObjectStore('sess',{keyPath:'id'});r.onsuccess=()=>{const db=r.result;db.onclose=()=>{this.p=null};res(db)};r.onerror=()=>rej(r.error)}).catch(e=>{this.p=null;throw e}))},
   async run(mode,fn){const db=await this.open();return new Promise((res,rej)=>{let t;try{t=db.transaction('sess',mode)}catch(e){this.p=null;throw e}const q=fn(t.objectStore('sess'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})}};
-function sessSave(S){if(!S.imported||!window.indexedDB)return Promise.resolve();S.id=S.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.saved=S.saved||Date.now();
+// Devuelve true solo si quedó guardado en el celular.
+function sessSave(S){if(!S.imported||!window.indexedDB)return Promise.resolve(false);S.id=S.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.saved=S.saved||Date.now();
   const o={id:S.id,saved:S.saved,name:S.name,team:S.team,type:S.type,focus:S.focus,score:S.score,date:S.date,mod:S.mod,rival:S.rival,fx:S.fx,events:S.events,half:S.half,dur:S.dur,
     players:S.players.map(p=>({me:p.me,name:p.name,num:p.num,pos:p.pos,start:p.start,mir:p.mir,ht:p.ht,raw:p.raw,pitch:p.pitch}))};
-  return DB.run('readwrite',st=>st.put(o)).catch(e=>{const m=$('#impMsg');if(m)m.textContent+=' Ojo: no se pudo guardar en el celular ('+(e&&e.name||'error')+').'})}
+  return DB.run('readwrite',st=>st.put(o)).then(()=>true,e=>{const m=$('#impMsg');if(m)m.textContent+=' Ojo: no se pudo guardar en el celular ('+(e&&e.name||'error')+').';return false})}
 const sessDel=id=>id&&window.indexedDB?DB.run('readwrite',st=>st.delete(id)).catch(()=>{}):Promise.resolve();
 // En iPhone la base de datos a veces no responde al abrir. Se reintenta, y si no se puede leer se dice: no es lo mismo que no tener partidos.
 let sessErr='';
@@ -1221,6 +1222,9 @@ function pull(pod,s,onProg){return new Promise((res,rej)=>{
     if(off!==got){if(off>got&&!asked){asked=true;get()}return}
     asked=false;buf.set(u8.subarray(4,4+Math.min(u8.length-4,s.n-got)),got);got+=u8.length-4;onProg(got,s.n,got/((performance.now()-t0)/1000))});
   get()})}
+// Avisa al pod que el partido ya quedó guardado en el celular. Con ese aviso el pod puede borrarlo más adelante;
+// sin él lo conserva. Si falla, no pasa nada: sigue como pendiente. El firmware 1.0.2 y anteriores lo ignoran.
+const podOk=(pod,s,buf)=>pod.cmd('OK '+s.id+' '+crc32(buf)+' '+Math.floor(Date.now()/1000)).catch(()=>{});
 let podMap={};try{podMap=JSON.parse(localStorage.getItem('artygol-pods')||'{}')}catch(e){}
 const dl=[];let simK=0;
 function dlRender(){
@@ -1237,6 +1241,8 @@ async function runPod(pod,sim){
     const buf=await pull(pod,s,(g,n,bps)=>{$('#pbI').style.width=(g/n*100)+'%';msg('Pod '+inf.id+' · '+fmt(g/1024)+' de '+fmt(n/1024)+' KB · '+fmt(bps/1024)+' KB/s')});
     const d=decodeSession(buf),hex=d.pod.toString(16).toUpperCase(),k=sim?pod.k:-1;
     const p=analyze(Object.assign(d,{name:podMap[hex]||(k>=0?teamOf(k).name:'Pod '+hex),pos:k>=0?teamOf(k).pos:'Jugador',num:k>=0?teamOf(k).num:0,podHex:hex}));
+    if(!sim){const t={name:'Descarga del pod '+hex,date:new Date(p.start>1e9?p.start*1000:Date.now()).toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:[p]};
+      if(await sessSave(t)){p.prov=t.id;await podOk(pod,s,buf)}}// copia propia hasta que se abra la sesión con todos los pods
     const j=dl.findIndex(q=>q.podHex==hex);j>=0?dl[j]=p:dl.push(p);
     msg('Pod '+inf.id+' listo: '+fmt(buf.length/1024)+' KB verificados. Conecta el siguiente o abre la sesión.');$('#pbI').style.width='100%';dlRender();
   }catch(e){msg(bleErr(e,pod))}
@@ -1256,7 +1262,7 @@ function attachLive(S){const P=S.players,st=P.map(p=>p.start).filter(v=>v>1e9),b
   const end=Math.max(...P.map(p=>p.raw.t[p.raw.t.length-1]));S.dur=Math.ceil(end/60);
   if(live.ev.length&&S.type!='entrenamiento'&&(!S.rival||S.rival==live.rival)){if(!S.rival){S.rival=live.rival;if(!S.type||S.name==TYPES[S.type])S.name='vs '+live.rival}S.events=live.ev.map(e=>{const at=base?e.abs/1000-base:-1;return Object.assign({},e,{at:at>=0&&at<=end?at:e.t})});const ht=S.events.find(e=>e.type=='ht');if(ht){S.half=ht.at;P.forEach(p=>p.ht=ht.at)}}}
 $('#dlDone').addEventListener('click',()=>{const P=dl.splice(0),S={name:'Descarga '+new Date().toLocaleDateString('es',{day:'numeric',month:'short'}),date:new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:P};
-  attachLive(S);fitTeam(P);SESS.unshift(S);sessSave(S);
+  attachLive(S);fitTeam(P);SESS.unshift(S);sessSave(S).then(ok=>{if(ok)P.forEach(p=>{sessDel(p.prov);delete p.prov})});
   cs=0;sel=0;dlRender();$('#bleProg').hidden=true;location.hash='dashboard';render()});
 
 /* ---------- planes ---------- */
@@ -1945,10 +1951,10 @@ const SX=(()=>{
   async function podGo(mod){const pod=new BlePod(),mid=t=>layer('<p class="mut">Trayendo tu partido desde el pod</p><p class="t">0 %</p><p class="sm" role="status">'+t+'</p>','mid');
     mid('Elige tu pod en la lista que aparece.');let nw=null;
     try{await pod.connect();const inf=await pod.info(),L=(inf.s||[]).slice().reverse();if(!L.length)throw new Error('el pod no tiene partidos guardados.');let s=L[0];
-      if(L.length>1){const i=await new Promise(r=>{wait=r;layer('<h1>¿Cuál partido quieres traer?</h1><div class="list">'+L.map((z,j)=>B('podpick',j,'ball',(z.t>1e9?new Date(z.t*1000).toLocaleString('es',{weekday:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}):'Partido '+z.id)+(j?'':' (el último)'),z.d?Math.max(1,Math.round(z.d/60))+' min':'')).join('')+'</div><div class="end">'+back('podpick')+'</div>')});wait=null;if(!L[i]){close();return show()}s=L[i]}
+      if(L.length>1){const i=await new Promise(r=>{wait=r;layer('<h1>¿Cuál partido quieres traer?</h1><div class="list">'+L.map((z,j)=>B('podpick',j,'ball',(z.t>1e9?new Date(z.t*1000).toLocaleString('es',{weekday:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}):'Partido '+z.id)+(j?'':' (el último)'),[z.d?Math.max(1,Math.round(z.d/60))+' min':'',z.k?'ya descargado':''].filter(Boolean).join(' · '))).join('')+'</div><div class="end">'+back('podpick')+'</div>')});wait=null;if(!L[i]){close();return show()}s=L[i]}
       mid('Deja el pod cerca del celular.');const buf=await pull(pod,s,(g,n)=>{const e=q$('.t');if(e)e.textContent=Math.floor(g/n*100)+' %'}),d=decodeSession(buf);
       const p=analyze(Object.assign(d,meAsPlayer(),{podHex:d.pod.toString(16).toUpperCase()})),dt=p.start>1e9?new Date(p.start*1000):new Date();
-      nw={name:'Partido',type:'partido',mod,date:dt.toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:[p]};attachLive(nw)}
+      nw={name:'Partido',type:'partido',mod,date:dt.toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:[p]};attachLive(nw);if(await sessSave(nw))await podOk(pod,s,buf)}
     catch(e){layer('<h1>No pudimos traer tu partido</h1><p>'+esc(bleErr(e,pod))+'</p><p class="mut">Tu partido sigue guardado en el pod.</p><div class="end">'+G('pod','Intentar de nuevo',mod)+B('file','','down','Subir un archivo')+back()+'</div>')}
     finally{wait=null;pod.disconnect()}
     if(nw){SESS.unshift(nw);cs=0;go('partido');await place(mod)}}
