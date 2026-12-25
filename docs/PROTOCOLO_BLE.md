@@ -41,7 +41,7 @@ La app descarta los registros sin fix válido.
 
 | Característica | UUID | Propiedad | Uso |
 |---|---|---|---|
-| INFO | `a7c0f001-…` | read | JSON: `{"id":"A1B2","fw":"1.0","bat":87,"s":[{"id":3,"t":1764400000,"n":1080016,"d":5400}]}` (s = sesiones: id, inicio, bytes, segundos) |
+| INFO | `a7c0f001-…` | read | JSON: `{"id":"A1B2","fw":"1.0","bat":87,"s":[{"id":3,"t":1764400000,"n":1080016,"d":5400,"k":1}]}` (s = sesiones: id, inicio, bytes, segundos; `k` = 1 si la app ya la guardó). Hasta 8 sesiones, primero las pendientes de descargar |
 | CTRL | `a7c0f002-…` | write | comandos de texto (abajo) |
 | DATA | `a7c0f003-…` | notify | paquetes de datos |
 
@@ -51,6 +51,7 @@ La app descarta los registros sin fix válido.
 
 - `GET <sid> <offset>`: envía el archivo de la sesión `sid` desde el byte `offset`. Un GET nuevo reemplaza al anterior.
 - `STOP`: detiene el envío.
+- `OK <sid> <crc32> <unix>`: la app ya guardó la sesión en el celular. `crc32` (decimal) es el de los bytes que recibió y `unix`, la hora del celular. El pod lo compara con su archivo y solo si coincide la marca como descargada (firmware 1.0.3 o posterior; los anteriores lo ignoran).
 - `DEL <sid>`: borra la sesión, solo cuando la app confirmó que la tiene completa.
 - `TIME <unix>`: la app informa la hora (solo como respaldo; la hora buena viene del GPS).
 
@@ -62,6 +63,12 @@ La app descarta los registros sin fix válido.
 ### Cómo se recupera un corte
 
 La app lleva la cuenta de cuántos bytes tiene. Si llega un paquete con un offset mayor (se perdió uno) o pasan 3 segundos sin datos, pide `GET <sid> <bytes que tiene>` y sigue. Al final compara el CRC32 y, si no coincide, avisa. Así una descarga cortada nunca deja datos dañados.
+
+### Cuándo borra el pod (firmware 1.0.3)
+
+- Una sesión **pendiente** (sin `OK` válido) no se borra sola.
+- De las **descargadas** se conservan las 4 últimas, hasta 30 días desde la descarga o hasta que falte espacio. Se borra primero la más antigua. Los 30 días se revisan al empezar a grabar, con la hora del GPS.
+- Si lo pendiente no deja espacio para un partido completo, el LED avisa en violeta. Se graba lo que quepa y la sesión se cierra bien al llenarse.
 
 ## 3. Velocidad esperada
 
