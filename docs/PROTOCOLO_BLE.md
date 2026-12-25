@@ -71,4 +71,16 @@ Con MTU 247 y PHY 2M, Android logra en la práctica entre 30 y 80 KB/s, o sea de
 
 - Chrome en Android pide elegir cada pod en una lista la primera vez. Descargar los 15 sin tocar nada requiere la app nativa (versión Android/iPhone empaquetada), que puede conectarse en segundo plano.
 - Safari en iPhone no tiene Bluetooth web: para iPhone se usará la app nativa con el mismo código.
-- `firmware_prueba/artygol_ble_test.ino` implementa este protocolo con datos sintéticos para probar la app el día que lleguen las placas. No ha sido compilado todavía.
+- `firmware_prueba/artygol_ble_test.ino` fue la primera prueba con datos sintéticos (API Bluetooth del core 3.x; no compila con el core 4). La reemplaza `firmware/artygol_pod`, que también tiene una sesión de demostración (comando `demo`).
+
+## 5. Firmware real (`firmware/artygol_pod`)
+
+Desde la versión 1.0 el firmware del pod implementa este protocolo con datos reales:
+
+- **GNSS:** al encender configura el MAX-M10S a 115200 baudios y 10 Hz, solo con mensajes UBX `NAV-PVT` y `NAV-DOP` (sin NMEA). La velocidad del registro es `gSpeed` y el HDOP sale de `NAV-DOP`.
+- **IMU:** BMI323 por SPI, acelerómetro a 200 Hz y ±16 g. Se le resta la gravedad con un filtro lento y se guarda el pico de cada 0,1 s.
+- **Cuándo graba:** una sesión por encendido. Empieza sola cuando hay fix 3D con hora válida y precisión mejor que 10 m. Termina al apagar con el botón, al conectar el USB o cuando la app se conecta para descargar. Las sesiones de menos de 60 s se descartan.
+- **INFO** agrega el campo `"rec"` (1 si está grabando). La sesión en curso no aparece en la lista hasta cerrarse.
+- **Memoria llena:** al empezar una sesión, si quedan menos de 1,3 MB libres se borran las sesiones más antiguas.
+- **Batería baja:** bajo 3,3 V durante 10 s (sin USB) cierra la sesión y se apaga con `PWR_OFF`.
+
