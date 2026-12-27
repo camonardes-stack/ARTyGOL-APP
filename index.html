@@ -647,7 +647,12 @@ function cleanRaw(raw){
   let r=spdFor(I);for(let it=0;it<3;it++){const B=new Set();r.V.forEach((v,i)=>{if(v>=VMAXC-.01)B.add(I[i])});if(!B.size||B.size>I.length*.1)break;I=I.filter(i=>!B.has(i));r=spdFor(I)}
   return{t:r.T,lat:Float64Array.from(I,i=>raw.lat[i]),lon:Float64Array.from(I,i=>raw.lon[i]),spd:r.V,dev:raw.dev,cl:3,drop:n-I.length};
 }
+// Pod: un segundo con menos de 4 satélites, o con los satélites muy mal repartidos (HDOP de 20 o más), da posiciones y
+// velocidades falsas (56 km/h y saltos de 100 m en una prueba real). Se trata como falta de señal. sc evita filtrar dos veces.
+function podRaw(raw){const g=raw.sig,t=raw.t,I=[];for(let i=0;i<t.length;i++){const z=Math.floor(t[i]+1e-6);if(z>=g.s.length||g.s[z]>=4&&g.h[z]<200)I.push(i)}
+  if(I.length==t.length||I.length<50)return Object.assign({},raw,{sc:1});const pk=A=>Float64Array.from(I,i=>A[i]);return Object.assign({},raw,{t:pk(t),lat:pk(raw.lat),lon:pk(raw.lon),spd:pk(raw.spd),sc:1,drop:t.length-I.length})}
 function analyze(p){
+  if(p.raw.sig&&!p.raw.sc)p.raw=podRaw(p.raw);
   if((p.raw.cl||0)<3&&p.raw.t.length>2&&medDt(p.raw.t)>=.5)p.raw=cleanRaw(p.raw);
   const{raw,pitch:P}=p,n=raw.t.length,c=Math.cos(P.lat0*Math.PI/180),ca=Math.cos(-P.ang),sa=Math.sin(-P.ang);
   const X=new Float32Array(n),Y=new Float32Array(n),S=new Float32Array(n);
@@ -973,7 +978,7 @@ function sessUnpack(txt){let f;try{f=JSON.parse(txt)}catch(e){throw new Error('e
   const Sg=g=>{const K=['s','h','r','ok'];return g&&K.every(k=>Array.isArray(g[k])&&g[k].length==g.s.length&&g[k].length<=14400&&g[k].every(v=>typeof v=='number'&&isFinite(v)))?Object.fromEntries(K.map(k=>[k,g[k]])):undefined};
   const P=(Array.isArray(s.players)?s.players:[]).map(p=>{const r=p&&p.raw||{},q=p&&p.pitch||{},n=Array.isArray(r.t)?r.t.length:0,A=k=>{if(!Array.isArray(r[k])||r[k].length!=n||!r[k].every(v=>typeof v=='number'))bad();return Float64Array.from(r[k])};
     if(n<50||['lat0','lon0','ang','x0','y0','L','W'].some(k=>N(q[k])==null))bad();
-    return{me:p.me===true||undefined,name:T(p.name)||'Jugador',num:N(p.num)||0,pos:T(p.pos)||'Jugador',start:N(p.start)||0,mir:!!p.mir,ht:N(p.ht),spr0:N(p.spr),raw:{t:A('t'),lat:A('lat'),lon:A('lon'),spd:A('spd'),dev:!!r.dev,cl:N(r.cl),sig:Sg(r.sig)},
+    return{me:p.me===true||undefined,name:T(p.name)||'Jugador',num:N(p.num)||0,pos:T(p.pos)||'Jugador',start:N(p.start)||0,mir:!!p.mir,ht:N(p.ht),spr0:N(p.spr),raw:{t:A('t'),lat:A('lat'),lon:A('lon'),spd:A('spd'),dev:!!r.dev,cl:N(r.cl),sc:N(r.sc),sig:Sg(r.sig)},
       pitch:{lat0:q.lat0,lon0:q.lon0,ang:q.ang,x0:q.x0,y0:q.y0,L:q.L,W:q.W,sized:q.sized?true:undefined,mk:q.mk?1:undefined}}});
   if(!P.length)bad();
   const id=T(s.id,40);
@@ -1297,7 +1302,9 @@ $('#dlList').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null
 function attachLive(S){const P=S.players,st=P.map(p=>p.start).filter(v=>v>1e9),base=st.length?Math.min(...st):0;
   P.forEach(p=>{const sh=p.start>1e9?p.start-base:0;if(sh)p.raw.t=p.raw.t.map(v=>v+sh)});
   const end=Math.max(...P.map(p=>p.raw.t[p.raw.t.length-1]));S.dur=Math.ceil(end/60);
-  if(live.ev.length&&S.type!='entrenamiento'&&(!S.rival||S.rival==live.rival)){if(!S.rival){S.rival=live.rival;if(!S.type||S.name==TYPES[S.type])S.name='vs '+live.rival}S.events=live.ev.map(e=>{const at=base?e.abs/1000-base:-1;return Object.assign({},e,{at:at>=0&&at<=end?at:e.t})});const ht=S.events.find(e=>e.type=='ht');if(ht){S.half=ht.at;P.forEach(p=>p.ht=ht.at)}}}
+  // los goles anotados en vivo solo van con la grabación de ese día, no con cualquiera que se baje después
+  const near=!base||live.ev.some(e=>e.abs/1000>base-3600&&e.abs/1000<base+end+3600);
+  if(near&&live.ev.length&&S.type!='entrenamiento'&&(!S.rival||S.rival==live.rival)){if(!S.rival){S.rival=live.rival;if(!S.type||S.name==TYPES[S.type])S.name='vs '+live.rival}S.events=live.ev.map(e=>{const at=base?e.abs/1000-base:-1;return Object.assign({},e,{at:at>=0&&at<=end?at:e.t})});const ht=S.events.find(e=>e.type=='ht');if(ht){S.half=ht.at;P.forEach(p=>p.ht=ht.at)}}}
 $('#dlDone').addEventListener('click',()=>{const P=dl.splice(0),S={name:'Descarga '+new Date().toLocaleDateString('es',{day:'numeric',month:'short'}),date:new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:P};
   attachLive(S);fitTeam(P);SESS.unshift(S);sessSave(S).then(ok=>{if(ok)P.forEach(p=>{sessDel(p.prov);delete p.prov})});
   cs=0;sel=0;dlRender();$('#bleProg').hidden=true;location.hash='dashboard';render()});
@@ -2127,7 +2134,7 @@ fillCfg();brand();gate();navUI();sessLoad();SX.start();
 if(!SX.on()&&!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.27-2';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.27-3';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
