@@ -163,6 +163,11 @@ details>.closeD{margin-top:12px}
 #sx .cvp{display:block;width:calc(100% + 36px);margin:0 -18px;background:var(--pitch)}
 #sx .cvw{position:relative}
 #sx .zm{position:absolute;right:-6px;bottom:12px;display:grid;gap:8px}
+#sx .mx{position:absolute;left:-6px;top:12px;min-height:46px;padding:0 14px;border-radius:14px;background:#232b23;font-weight:600}
+#sx .dz.big .mx{left:12px}
+#sx .dz{display:grid;gap:inherit}#sx .dz .cvp{touch-action:pan-y}
+#sx .dz.big{position:fixed;inset:0;z-index:20;background:var(--bg);grid-template-rows:minmax(0,1fr) auto auto auto;gap:10px;padding:env(safe-area-inset-top) 18px calc(12px + env(safe-area-inset-bottom))}
+#sx .dz.big .cvw{margin:0 -18px;overflow:hidden}#sx .dz.big .cvp{position:absolute;inset:0;width:100%;height:100%;margin:0;touch-action:none}#sx .dz.big .zm{right:12px}#sx .dz.big .dir{display:none}
 #sx .zm button{width:50px;height:50px;border-radius:14px;background:#232b23;font-size:1.75rem;font-weight:600;line-height:1}
 #sx .zm button:disabled{opacity:.4}
 #sx .ty{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;width:100%;margin:-12px 0 -8px;text-align:left;color:var(--m2)}
@@ -255,7 +260,7 @@ body.sx #toast{width:max-content}
   <div class="card" id="hoLoad"><div class="head"><h3 style="margin:0">Carga tu partido</h3><a class="chip" href="#info" style="text-decoration:none">¿Qué mide cada dato?</a></div>
     <div class="ways">
       <a href="#sesiones" data-go="recCard"><span class="wi" data-ic="phone"></span><b>Graba con tu celular</b><small>Gratis. Abre ARTyGOL, toca Grabar y deja la pantalla encendida.</small><em>Medición estimada</em></a>
-      <a href="#sesiones" data-go="bleCard"><span class="wi" data-ic="pod"></span><b>Descarga el pod ARTyGOL</b><small>Por Bluetooth al terminar: 10 lecturas por segundo y sensor de movimiento.</small><em>Medición GPS ARTyGOL</em></a>
+      <a href="#sesiones" data-go="bleCard"><span class="wi" data-ic="pod"></span><b>Descarga el pod ARTyGOL</b><small>Por Bluetooth al terminar: varias lecturas por segundo y sensor de movimiento.</small><em>Medición GPS ARTyGOL</em></a>
       <a href="#sesiones" data-go="impCard"><span class="wi" data-ic="file"></span><b>Sube un archivo</b><small>GPX, TCX o CSV de otra app o reloj GPS.</small><em>Medición estimada</em></a>
     </div></div>
   <div id="hoTeam"></div>
@@ -339,7 +344,7 @@ body.sx #toast{width:max-content}
     <p class="note">Graba tu GPS desde ARTyGOL, sin otra app ni traspasar archivos. Al terminar, la sesión queda guardada y lista para el informe.</p>
     <details class="recwarn" open><summary><b>Antes de empezar: el celular debe quedar con la pantalla encendida</b></summary>
       <p>En esta versión de prueba (app web), el celular deja de grabar si se bloquea la pantalla o cambias de app. Por eso ARTyGOL mantiene la pantalla encendida y te ofrece una <b>pantalla negra</b> que ahorra batería y evita toques en el bolsillo.</p>
-      <ul><li><b>iPhone:</b> no bloquees el teléfono ni cambies de app mientras grabas. Para asegurarte, antes de salir pon <b>Ajustes › Pantalla y brillo › Bloqueo automático › Nunca</b> (y vuelve a dejarlo como estaba al terminar).</li><li><b>Android:</b> lo mismo; si se corta, quita el ahorro de batería para el navegador.</li><li>Llévalo pegado al cuerpo (brazalete o banano) y espera a tener buena señal antes de empezar.</li><li>Con el celular la distancia y la velocidad máxima son <b>estimadas</b>. Sprints, aceleraciones y el Puntaje necesitan el pod ARTyGOL (10 lecturas por segundo).</li></ul>
+      <ul><li><b>iPhone:</b> no bloquees el teléfono ni cambies de app mientras grabas. Para asegurarte, antes de salir pon <b>Ajustes › Pantalla y brillo › Bloqueo automático › Nunca</b> (y vuelve a dejarlo como estaba al terminar).</li><li><b>Android:</b> lo mismo; si se corta, quita el ahorro de batería para el navegador.</li><li>Llévalo pegado al cuerpo (brazalete o banano) y espera a tener buena señal antes de empezar.</li><li>Con el celular la distancia y la velocidad máxima son <b>estimadas</b>. Sprints, aceleraciones y el Puntaje necesitan el pod ARTyGOL (varias lecturas por segundo).</li></ul>
       <p class="note">En la versión para Google Play y App Store se podrá grabar con la pantalla apagada.</p></details>
     <form class="cfg" id="recForm" style="margin-top:10px"><div class="bar"><label>Nombre<input id="recName" autocomplete="off" placeholder="Ej.: vs Fluorescente (opcional)"></label><label>Tipo<select id="recType"><option value="amistoso">Amistoso</option><option value="partido">Partido</option><option value="entrenamiento">Entrenamiento</option><option value="libre">Recorrido libre</option></select></label><label>Cancha<select id="recMod"><option value="F5">Fútbol 5 / Baby (26 × 16 m)</option><option value="F7">Fútbol 7 (60 × 40 m)</option><option value="F11">Fútbol 11 (100 × 64 m)</option></select></label></div><div class="bar" id="recMatch"><label style="flex:1 1 160px">Rival<input id="recRival" list="lgList2" autocomplete="off" placeholder="Nombre del rival"></label><label>Goles a favor<input type="number" id="recGF" min="0" max="50" inputmode="numeric" style="width:90px"></label><label>en contra<input type="number" id="recGA" min="0" max="50" inputmode="numeric" style="width:90px"></label></div><p class="note" style="margin-top:-6px">Tu equipo se toma de Mi perfil (Club o equipo). El resultado lo puedes completar al terminar.</p></form>
     <div class="recstat" id="recStat" hidden><div><small>Tiempo</small><b id="recT">0:00</b></div><div><small>Lecturas</small><b id="recN">0</b></div><div><small>Señal</small><b id="recA">–</b></div><div><small>Cortes</small><b id="recG">0</b></div></div>
@@ -474,7 +479,7 @@ body.sx #toast{width:max-content}
   <div class="card">
     <h3>Del pod al dashboard</h3>
     <div class="flow">
-      <div><b>1 · Graba</b>El pod en la espalda lee posición y velocidad 10 veces por segundo, y el sensor de movimiento mide arranques y frenadas. Todo queda en su memoria: no hace falta celular en la cancha.</div>
+      <div><b>1 · Graba</b>El pod en la espalda lee posición y velocidad varias veces por segundo, y el sensor de movimiento mide arranques y frenadas. Todo queda en su memoria: no hace falta celular en la cancha.</div>
       <div><b>2 · Descarga</b>Al terminar, los 15 pods van a la base de carga. La app los baja por Bluetooth (unos 2 MB por partido cada uno). Plan B: cable USB-C.</div>
       <div><b>3 · Analiza</b>La app calcula distancia, velocidad máxima, sprints, aceleraciones, zonas, carga y mapa de calor. Funciona sin internet.</div>
       <div><b>4 · Comparte</b>Con internet, la sesión sube a la nube del club. El cuerpo técnico la ve desde cualquier celular o computador, y cada club solo ve sus datos.</div>
@@ -649,10 +654,43 @@ function cleanRaw(raw){
 }
 // Pod: un segundo con menos de 4 satélites, o con los satélites muy mal repartidos (HDOP de 20 o más), da posiciones y
 // velocidades falsas (56 km/h y saltos de 100 m en una prueba real). Se trata como falta de señal. sc evita filtrar dos veces.
-function podRaw(raw){const g=raw.sig,t=raw.t,I=[];for(let i=0;i<t.length;i++){const z=Math.floor(t[i]+1e-6);if(z>=g.s.length||g.s[z]>=4&&g.h[z]<200)I.push(i)}
-  if(I.length==t.length||I.length<50)return Object.assign({},raw,{sc:1});const pk=A=>Float64Array.from(I,i=>A[i]);return Object.assign({},raw,{t:pk(t),lat:pk(raw.lat),lon:pk(raw.lon),spd:pk(raw.spd),sc:1,drop:t.length-I.length})}
+function podRaw(raw){const g=raw.sig,t=raw.t,I=[];for(let i=0;i<t.length;i++){const z=Math.floor(t[i]-(g.o||0)+1e-6);if(z<0||z>=g.s.length||g.s[z]>=4&&g.h[z]<200)I.push(i)}
+  if(I.length==t.length||I.length<50)return Object.assign({},raw,{sc:1});const pk=A=>Float64Array.from(I,i=>A[i]);return Object.assign({},raw,{t:pk(t),lat:pk(raw.lat),lon:pk(raw.lon),spd:pk(raw.spd),ha:raw.ha&&pk(raw.ha),hd:raw.hd&&pk(raw.hd),sc:1,drop:t.length-I.length})}
+/* ---------- corrección automática del recorrido del pod ---------- */
+// La posición del GPS se arrastra cuando la señal es mala, pero la velocidad (Doppler) sigue siendo creíble. Se busca el recorrido
+// más probable con las dos: cada posición pesa según la calidad de la señal y según si calza con la velocidad. Se recorre de ida y de
+// vuelta (filtro de Kalman con suavizado RTS) y se repite, quitando peso a lo que no calza. Devuelve una copia: el original no se toca.
+// e = 1 donde la posición medida no sirvió y el lugar es estimado.
+function fixRaw(o){const r=podRaw(o),t=r.t,n=t.length;if(n<50||medDt(t)>.35)return r;
+  // ruido del GPS que dura ~0,4 s, aceleración 5 m/s², error de la velocidad y desde cuántas veces el error esperado una posición pierde peso
+  const TAU=Math.max(1,.4/medDt(t)),ACC=5,VS=.4,CUT=2.5,c=M*Math.cos(r.lat[0]*Math.PI/180),g=r.sig,V=r.spd,E=new Float64Array(n),N=new Float64Array(n),R0=new Float64Array(n),SG=new Float64Array(n),XC=new Float64Array(n);
+  for(let i=0;i<n;i++){E[i]=(r.lon[i]-r.lon[0])*c;N[i]=(r.lat[i]-r.lat[0])*M}
+  const cd=new Float64Array(n);for(let i=1;i<n;i++)cd[i]=cd[i-1]+(V[i]+V[i-1])/2*(t[i]-t[i-1]);
+  for(let i=0,a=0,b=0;i<n;i++){while(t[i]-t[a]>1)a++;while(b<n-1&&t[b+1]-t[i]<=1)b++;
+    const z=Math.floor(t[i]-(g.o||0)+1e-6),h=z>=0&&z<g.h.length&&g.h[z]?g.h[z]/10:5,s=r.ha?Math.max(.8,r.ha[i]*.7):Math.max(.8,Math.min(20,h*.9));
+    // cuánto avanza la posición de más respecto de la velocidad en ~2 s
+    const T=t[b]-t[a],x=T>0?Math.max(0,Math.hypot(E[b]-E[a],N[b]-N[a])-(cd[b]-cd[a])-.8*T)/T:0;SG[i]=s;XC[i]=x}
+  for(let i=0;i<n;i++)R0[i]=SG[i]*SG[i]*TAU*(1+(XC[i]/.35)**2);
+  const X=E.slice(),Y=N.slice(),U=new Float64Array(n),W=new Float64Array(n),w=new Float64Array(n).fill(1);
+  const f=[0,1,2,3,4].map(()=>new Float64Array(n)),q=[0,1,2].map(()=>new Float64Array(n)),k=[0,1,2].map(()=>new Float64Array(n)),pv=[0,1].map(()=>new Float64Array(n));
+  for(let it=0;it<6;it++){let x=E[0],y=N[0],u=0,v=0,a=1e4,b=0,d=25;
+    for(let i=0;i<n;i++){const dt=i?Math.max(.001,t[i]-t[i-1]):0,Q=ACC*ACC;// predicción
+      x+=u*dt;y+=v*dt;a+=2*dt*b+dt*dt*d+Q*dt*dt*dt/3;b+=dt*d+Q*dt*dt/2;d+=Q*dt;k[0][i]=a;k[1][i]=b;k[2][i]=d;pv[0][i]=x;pv[1][i]=y;
+      const R=R0[i]/w[i],S=a+R,K=a/S,L=b/S,ex=E[i]-x,ey=N[i]-y;x+=K*ex;y+=K*ey;u+=L*ex;v+=L*ey;d-=L*b;b-=K*b;a-=K*a;// posición
+      if(it){const s=Math.hypot(U[i],W[i]),hd=r.hd&&V[i]>1.2?r.hd[i]*Math.PI/180:null,dx=hd!=null?Math.sin(hd):s>.05?U[i]/s:0,dy=hd!=null?Math.cos(hd):s>.05?W[i]/s:0,Rv=VS*VS*(1+(V[i]<.6||hd!=null?0:Math.max(0,.6-s)*4)),S2=d+Rv,K2=b/S2,L2=d/S2,eu=(V[i]<.25?0:V[i]*dx)-u,ev=(V[i]<.25?0:V[i]*dy)-v;// velocidad medida, en la dirección estimada
+        x+=K2*eu;y+=K2*ev;u+=L2*eu;v+=L2*ev;a-=K2*b;b-=K2*d;d-=L2*d}
+      f[0][i]=x;f[1][i]=y;f[2][i]=u;f[3][i]=v;q[0][i]=a;q[1][i]=b;q[2][i]=d}
+    X[n-1]=x;Y[n-1]=y;U[n-1]=u;W[n-1]=v;
+    for(let i=n-2;i>=0;i--){const dt=t[i+1]-t[i],A=k[0][i+1],B=k[1][i+1],D=k[2][i+1],de=A*D-B*B,a0=q[0][i],b0=q[1][i],d0=q[2][i],m0=a0+b0*dt,m1=b0,m2=b0+d0*dt,m3=d0,
+        G0=(m0*D-m1*B)/de,G1=(m1*A-m0*B)/de,G2=(m2*D-m3*B)/de,G3=(m3*A-m2*B)/de,px=X[i+1]-pv[0][i+1],py=Y[i+1]-pv[1][i+1],pu=U[i+1]-f[2][i],pw=W[i+1]-f[3][i];
+      X[i]=f[0][i]+G0*px+G1*pu;Y[i]=f[1][i]+G0*py+G1*pw;U[i]=f[2][i]+G2*px+G3*pu;W[i]=f[3][i]+G2*py+G3*pw}
+    for(let i=0;i<n;i++){const e=Math.hypot(E[i]-X[i],N[i]-Y[i])/(CUT*SG[i]);w[i]=1/(1+e*e)**2}}
+  const e=new Uint8Array(n);for(let i=0;i<n;i++)e[i]=R0[i]/w[i]>SG[i]*SG[i]*TAU*30?1:0;
+  return Object.assign({},r,{lat:Float64Array.from(Y,v=>r.lat[0]+v/M),lon:Float64Array.from(X,v=>r.lon[0]+v/c),e,fx:1})}
+// El partido que se está mirando se corrige la primera vez que se abre (y no todos al partir la app). src guarda lo que midió el pod: es lo que se guarda y se envía.
+function fixP(p){if(!p||!p.src||p.fx==(p.noFix?1:2))return p;p.raw=p.noFix?podRaw(p.src):fixRaw(p.src);p.fx=p.noFix?1:2;return analyze(p)}
 function analyze(p){
-  if(p.raw.sig&&!p.raw.sc)p.raw=podRaw(p.raw);
+  if(p.raw.sig&&!p.src){p.src=p.raw;p.raw=podRaw(p.raw);p.fx=1}
   if((p.raw.cl||0)<3&&p.raw.t.length>2&&medDt(p.raw.t)>=.5)p.raw=cleanRaw(p.raw);
   const{raw,pitch:P}=p,n=raw.t.length,c=Math.cos(P.lat0*Math.PI/180),ca=Math.cos(-P.ang),sa=Math.sin(-P.ang);
   const X=new Float32Array(n),Y=new Float32Array(n),S=new Float32Array(n);
@@ -824,7 +862,7 @@ function drawSpeed(){
     tip.style.display='block';tip.textContent=gp?'Sin señal GPS entre min '+mmss(gp[0])+' y '+mmss(gp[1]):"Min "+mmss(q[0])+' · '+fmt(q[1],1)+' km/h (promedio 5 s)';tip.style.left=Math.max(0,Math.min(x(q[0])+10,W2-tip.offsetWidth-4))+'px';tip.style.top='4px'};
   hit.onpointerleave=()=>{tip.style.display='none';cxl.setAttribute('visibility','hidden')};
 }
-function dashboard(){
+function dashboard(){fixP(pl()[sel]);
   const S=sess(),P=S.players,p=P[sel],avgS=P.reduce((a,q)=>a+q.sprints.length,0)/P.length,dS=Math.round(p.sprints.length-avgS);
   $('#dTitle').textContent='Dashboard · '+S.name;{const k=cs+'|'+S.name+'|'+sel;if($('#pdfCard').dataset.k!=k){$('#pdfCard').dataset.k=k;$('#pdfOut').hidden=true;$('#pdfMsg').textContent=''}$('#pdfOne').hidden=P.length<2;$('#pdfAll').textContent=P.length>1?'PDF de todo el equipo':'Exportar informe PDF';$('#exNote').hidden=!!S.imported;$('#pick').hidden=P.length<2||!has('equipo')}radar(S,p);$('#dChip').textContent=S.imported?meas(p):'Datos de ejemplo';
   $('#pick').innerHTML=P.map((q,i)=>'<option value="'+i+'"'+(i==sel?' selected':'')+'>'+(q.num?q.num+' · ':'')+esc(q.name)+'</option>').join('');
@@ -844,7 +882,7 @@ function dashboard(){
   {const ce=est(p),c=$('#celSum');$('#v-dashboard').classList.toggle('cel',ce);c.hidden=!ce;if(ce&&mode=='sprint'){mode='heat';$('#mode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m=='heat'))}
     if(ce){const W=whereOf(p),bar=(t,v)=>'<span>'+t+'</span><i style="width:'+Math.round(v*100)+'%"></i><em>'+Math.round(v*100)+' %</em>';
       c.innerHTML='<h3>Tu partido</h3><p style="margin:6px 0 0">'+esc(celText(p))+'</p><div class="wh">'+bar('Tu campo',W.th[0])+bar('Mediocampo',W.th[1])+bar('Campo rival',W.th[2])+'</div><div class="wh">'+bar('Banda izq.',W.ln[0])+bar('Centro',W.ln[1])+bar('Banda der.',W.ln[2])+'</div>'+
-        '<div class="podup">🔒 <b>Disponible con el pod ARTyGOL:</b> sprints, arranques y frenadas, zonas de velocidad y Puntaje 0–100 (10 lecturas por segundo).</div>'}}
+        '<div class="podup">🔒 <b>Disponible con el pod ARTyGOL:</b> sprints, arranques y frenadas, zonas de velocidad y Puntaje 0–100 (varias lecturas por segundo).</div>'}}
   drawPitch();drawSpeed();feedback();
 }
 
@@ -964,21 +1002,21 @@ $('#sessQ').addEventListener('input',sesiones);
 const DB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('artygol',1);r.onupgradeneeded=()=>r.result.createObjectStore('sess',{keyPath:'id'});r.onsuccess=()=>{const db=r.result;db.onclose=()=>{this.p=null};res(db)};r.onerror=()=>rej(r.error)}).catch(e=>{this.p=null;throw e}))},
   async run(mode,fn){const db=await this.open();return new Promise((res,rej)=>{let t;try{t=db.transaction('sess',mode)}catch(e){this.p=null;throw e}const q=fn(t.objectStore('sess'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})}};
 const sessData=S=>({id:S.id,saved:S.saved,name:S.name,team:S.team,type:S.type,focus:S.focus,score:S.score,date:S.date,mod:S.mod,rival:S.rival,fx:S.fx,events:S.events,half:S.half,dur:S.dur,
-    players:S.players.map(p=>({me:p.me,name:p.name,num:p.num,pos:p.pos,start:p.start,mir:p.mir,ht:p.ht,raw:p.raw,pitch:p.pitch}))});
+    players:S.players.map(p=>({me:p.me,name:p.name,num:p.num,pos:p.pos,start:p.start,mir:p.mir,ht:p.ht,raw:p.src||p.raw,pitch:p.pitch}))});
 /* Partido completo en un archivo, para abrirlo en otro celular. Es JSON con extensión .txt porque Chrome en Android
    solo deja compartir ciertos tipos de archivo, y .json o .bin no están entre ellos. */
 const isPack=t=>/^\s*\{\s*"artygol"\s*:\s*"partido"/.test(t||'');
-function sessPack(S){const o=sessData(S);o.players=o.players.map((p,i)=>Object.assign({},p,{spr:S.players[i].spr,raw:Object.assign({},p.raw,{t:Array.from(p.raw.t),lat:Array.from(p.raw.lat),lon:Array.from(p.raw.lon),spd:Array.from(p.raw.spd)})}));
+function sessPack(S){const o=sessData(S);o.players=o.players.map((p,i)=>Object.assign({},p,{spr:S.players[i].spr,raw:Object.assign({},p.raw,{t:Array.from(p.raw.t),lat:Array.from(p.raw.lat),lon:Array.from(p.raw.lon),spd:Array.from(p.raw.spd)},p.raw.ha?{ha:Array.from(p.raw.ha),hd:Array.from(p.raw.hd)}:{})}));
   const d=String(S.date||'').replace(/^\S+\s/,'').normalize('NFKD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');
   return new File([JSON.stringify({artygol:'partido',v:1,s:o})],'ARTyGOL_partido'+(d?'_'+d:'')+'.txt',{type:'text/plain'})}
 // Lee el archivo y lo revisa: viene de afuera, así que solo se toman los campos conocidos.
 function sessUnpack(txt){let f;try{f=JSON.parse(txt)}catch(e){throw new Error('el archivo llegó incompleto. Pide que te lo envíen de nuevo.')}
   if(!f||f.v!==1)throw new Error('se creó con una versión más nueva de la app. Actualiza la app y prueba otra vez.');
   const s=f.s||{},T=(v,n=60)=>v==null||v===''?undefined:String(v).replace(/[<>"]/g,'').slice(0,n),N=v=>typeof v=='number'&&isFinite(v)?v:undefined,bad=()=>{throw new Error('le faltan datos.')};
-  const Sg=g=>{const K=['s','h','r','ok'];return g&&K.every(k=>Array.isArray(g[k])&&g[k].length==g.s.length&&g[k].length<=14400&&g[k].every(v=>typeof v=='number'&&isFinite(v)))?Object.fromEntries(K.map(k=>[k,g[k]])):undefined};
+  const Sg=g=>{const K=['s','h','r','ok'];return g&&K.every(k=>Array.isArray(g[k])&&g[k].length==g.s.length&&g[k].length<=14400&&g[k].every(v=>typeof v=='number'&&isFinite(v)))?Object.assign(Object.fromEntries(K.map(k=>[k,g[k]])),{o:N(g.o)||0}):undefined};
   const P=(Array.isArray(s.players)?s.players:[]).map(p=>{const r=p&&p.raw||{},q=p&&p.pitch||{},n=Array.isArray(r.t)?r.t.length:0,A=k=>{if(!Array.isArray(r[k])||r[k].length!=n||!r[k].every(v=>typeof v=='number'))bad();return Float64Array.from(r[k])};
     if(n<50||['lat0','lon0','ang','x0','y0','L','W'].some(k=>N(q[k])==null))bad();
-    return{me:p.me===true||undefined,name:T(p.name)||'Jugador',num:N(p.num)||0,pos:T(p.pos)||'Jugador',start:N(p.start)||0,mir:!!p.mir,ht:N(p.ht),spr0:N(p.spr),raw:{t:A('t'),lat:A('lat'),lon:A('lon'),spd:A('spd'),dev:!!r.dev,cl:N(r.cl),sc:N(r.sc),sig:Sg(r.sig)},
+    return{me:p.me===true||undefined,name:T(p.name)||'Jugador',num:N(p.num)||0,pos:T(p.pos)||'Jugador',start:N(p.start)||0,mir:!!p.mir,ht:N(p.ht),spr0:N(p.spr),raw:{t:A('t'),lat:A('lat'),lon:A('lon'),spd:A('spd'),ha:r.ha?A('ha'):undefined,hd:r.hd?A('hd'):undefined,dev:!!r.dev,cl:N(r.cl),sc:N(r.sc),sig:Sg(r.sig)},
       pitch:{lat0:q.lat0,lon0:q.lon0,ang:q.ang,x0:q.x0,y0:q.y0,L:q.L,W:q.W,sized:q.sized?true:undefined,free:q.free?1:undefined,mk:q.mk?1:undefined}}});
   if(!P.length)bad();
   const id=T(s.id,40);
@@ -1092,13 +1130,13 @@ function gapTxt(p){const G=(p.gaps||[]).filter(q=>q[1]-q[0]>=20);if(!G.length||p
     const ov=G.map(q=>hid.some(z=>z[0]<q[1]&&z[1]>q[0]));why=ov.every(Boolean)?' Según el registro, en ese tiempo la pantalla se apagó o ARTyGOL quedó en segundo plano.':ov.some(Boolean)?' Según el registro, en parte de ese tiempo la pantalla se apagó o ARTyGOL quedó en segundo plano; en el resto el GPS del teléfono no entregó lecturas con la app abierta.':' Según el registro, ARTyGOL siguió abierta con la pantalla encendida, pero el GPS del teléfono no entregó lecturas (señal bloqueada por el cuerpo o el chaleco, o el sistema pausó la ubicación).'}
   return'Sin señal GPS '+mmss(p.gapT)+' min ('+L.join(', ')+(G.length>3?' y otros':'')+'). Ese tiempo no cuenta en distancia, velocidad ni mapa.'+why}
 function celNote(p){const q=celQ(p);return'<div class="card celn"><div class="head"><h3 style="margin:0">Medición estimada</h3><span class="chip">GPS del celular</span></div>'+
-  '<p class="note">Tu celular grabó <b>1 lectura cada '+fmt(q.every,1)+' s</b>'+(q.g?' y tuvo <b>'+q.g+' corte'+(q.g>1?'s':'')+'</b> de señal (el más largo, '+mmss(q.mx)+')':' y no tuvo cortes largos')+'. El pod ARTyGOL graba <b>10 lecturas por segundo</b>, sin cortes.</p>'+
+  '<p class="note">Tu celular grabó <b>1 lectura cada '+fmt(q.every,1)+' s</b>'+(q.g?' y tuvo <b>'+q.g+' corte'+(q.g>1?'s':'')+'</b> de señal (el más largo, '+mmss(q.mx)+')':' y no tuvo cortes largos')+'. El pod ARTyGOL graba <b>varias lecturas por segundo</b>, sin cortes.</p>'+
   '<p class="note">Con el celular ves tu distancia, velocidad máxima y mapa de calor con la precisión del GPS del teléfono (unos 5 m). Los sprints, arranques, frenadas, zonas y el Puntaje 0–100 necesitan el pod. <a href="#info" style="color:var(--acc)">Ver qué cambia con el pod</a></p></div>'}
 function radarCel(){const R=105,pt=(k,v)=>[Math.cos(-Math.PI/2+k*2*Math.PI/5)*R*v/100,Math.sin(-Math.PI/2+k*2*Math.PI/5)*R*v/100];
   $('#radar').innerHTML=[50,100].map(v=>'<polygon points="'+[0,1,2,3,4].map(k=>pt(k,v).map(n=>n.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="var(--rule)" stroke-dasharray="4 4"/>').join('')+
     '<text x="0" y="-6" text-anchor="middle" font-size="40">🔒</text><text x="0" y="30" text-anchor="middle">Puntaje 0–100</text><text x="0" y="50" text-anchor="middle" fill="var(--mut)" font-size="13">disponible con el pod ARTyGOL</text>';
   $('#rpHi').innerHTML='<b>Con medición estimada no damos Puntaje.</b> Faltan lecturas para contar bien sprints y arranques, y el puntaje saldría injustamente bajo.';
-  $('#rpLeg').textContent='El pod ARTyGOL graba 10 lecturas por segundo y suma un sensor de movimiento: con esos datos se calcula el Puntaje de 0 a 100.'}
+  $('#rpLeg').textContent='El pod ARTyGOL graba varias lecturas por segundo y suma un sensor de movimiento: con esos datos se calcula el Puntaje de 0 a 100.'}
 document.addEventListener('click',e=>{if(e.target.closest('[data-cmp]'))setTimeout(()=>{const d=$('#cmpBox');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}},60)});
 
 /* ---------- grabar partido con el GPS del celular ---------- */
@@ -1213,12 +1251,12 @@ function encodeSession(raw,pod,start){
 function decodeSession(u8){
   const v=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
   if(u8.length<HDR||String.fromCharCode(u8[0],u8[1],u8[2],u8[3])!='ARTY')throw new Error('no es un archivo ARTyGOL.');
-  const rs=v.getUint16(6,true)||REC,n=Math.floor((u8.length-HDR)/rs),t=[],lat=[],lon=[],spd=[],imu=[],ns=n&&rs>=20?Math.min(14400,Math.floor(v.getUint32(HDR+(n-1)*rs,true)/1000)+1):0,sig={s:Array(ns).fill(0),h:Array(ns).fill(0),r:Array(ns).fill(0),ok:Array(ns).fill(0)};
+  const rs=v.getUint16(6,true)||REC,n=Math.floor((u8.length-HDR)/rs),v2=u8[4]>=2,ha=[],hd=[],t=[],lat=[],lon=[],spd=[],imu=[],ns=n&&rs>=20?Math.min(14400,Math.floor(v.getUint32(HDR+(n-1)*rs,true)/1000)+1):0,sig={s:Array(ns).fill(0),h:Array(ns).fill(0),r:Array(ns).fill(0),ok:Array(ns).fill(0)};
   // sig: por cada segundo, satélites (mínimo), HDOP × 10 (máximo), registros recibidos y registros con posición. Distingue falta de señal de registros perdidos
   for(let i=0;i<n;i++){const o=HDR+i*rs,ok=v.getUint16(o+18,true)&1,z=Math.floor(v.getUint32(o,true)/1000);if(z<ns){const c=v.getUint8(o+16);sig.s[z]=sig.r[z]?Math.min(sig.s[z],c):c;sig.h[z]=Math.max(sig.h[z],v.getUint8(o+17));sig.r[z]++;if(ok)sig.ok[z]++}if(!ok)continue;
-    t.push(v.getUint32(o,true)/1000);lat.push(v.getInt32(o+4,true)/1e7);lon.push(v.getInt32(o+8,true)/1e7);spd.push(v.getUint16(o+12,true)/100);imu.push(v.getUint16(o+14,true))}
+    t.push(v.getUint32(o,true)/1000);lat.push(v.getInt32(o+4,true)/1e7);lon.push(v.getInt32(o+8,true)/1e7);if(v2){const f=v.getUint16(o+18,true);ha.push((f>>1&63)/2);hd.push((f>>7)*360/512)}spd.push(v.getUint16(o+12,true)/100);imu.push(v.getUint16(o+14,true))}
   if(t.length<50)throw new Error('tiene muy pocas lecturas válidas ('+t.length+').');
-  const raw={t:Float64Array.from(t),lat:Float64Array.from(lat),lon:Float64Array.from(lon),spd:Float64Array.from(spd),sig};
+  const raw={t:Float64Array.from(t),lat:Float64Array.from(lat),lon:Float64Array.from(lon),spd:Float64Array.from(spd),sig};if(v2){raw.ha=Float64Array.from(ha);raw.hd=Float64Array.from(hd)}
   return{raw,pitch:fitPitch(raw),pod:v.getUint32(12,true),start:v.getUint32(8,true),imu};
 }
 // Pod real por Web Bluetooth
@@ -1300,7 +1338,7 @@ $('#bleGo').addEventListener('click',()=>runPod(new BlePod(),false));
 $('#simGo').addEventListener('click',()=>{const k=simK++%ROSTER.length;runPod(new SimPod(k),true)});
 $('#dlList').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;const p=dl[+i];p.name=e.target.value.trim()||p.name;podMap[p.podHex]=p.name;try{localStorage.setItem('artygol-pods',JSON.stringify(podMap))}catch(x){}});
 function attachLive(S){const P=S.players,st=P.map(p=>p.start).filter(v=>v>1e9),base=st.length?Math.min(...st):0;
-  P.forEach(p=>{const sh=p.start>1e9?p.start-base:0;if(sh)p.raw.t=p.raw.t.map(v=>v+sh)});
+  P.forEach(p=>{const sh=p.start>1e9?p.start-base:0;if(sh){p.raw.t=p.raw.t.map(v=>v+sh);if(p.src)p.src=Object.assign({},p.src,{t:p.src.t.map(v=>v+sh),sig:Object.assign({},p.src.sig,{o:(p.src.sig.o||0)+sh})})}});
   const end=Math.max(...P.map(p=>p.raw.t[p.raw.t.length-1]));S.dur=Math.ceil(end/60);
   // los goles anotados en vivo solo van con la grabación de ese día, no con cualquiera que se baje después
   const near=!base||live.ev.some(e=>e.abs/1000>base-3600&&e.abs/1000<base+end+3600);
@@ -1862,7 +1900,7 @@ const SX=(()=>{
   const minePl=S=>{const i=S.players.findIndex(q=>q.me||name()&&q.name==name());return i<0?0:i};
   const real=()=>SESS.filter(s=>s.imported&&s.players&&s.players.length);
   // partido que se está mirando (null si todavía no hay ninguno)
-  const cur=()=>{if(!SESS[cs]||!SESS[cs].imported)cs=Math.max(0,SESS.findIndex(s=>s.imported));const S=SESS[cs];if(!S||!S.imported)return null;sel=minePl(S);return{S,p:S.players[sel]}};
+  const cur=()=>{if(!SESS[cs]||!SESS[cs].imported)cs=Math.max(0,SESS.findIndex(s=>s.imported));const S=SESS[cs];if(!S||!S.imported)return null;sel=minePl(S);return{S,p:fixP(S.players[sel])}};
   const versus=S=>S.rival?S.rival+(S.score?' · '+S.score[0]+' a '+S.score[1]:''):'';
   let tab='inicio',mode='h',met=0,pick=-1,T=1e9,raf=0,lastM=-1,edit=false,recIv=0,file=null,shBlob=null,shImg=null;
   const B=(a,v,k,t,s,c)=>'<button type="button" class="alt'+(c?' '+c:'')+'" data-a="'+a+'" data-v="'+esc(v)+'">'+(k?si(k):'')+'<span>'+t+(s?'<small>'+s+'</small>':'')+'</span></button>';
@@ -1872,7 +1910,7 @@ const SX=(()=>{
   const MEM=new WeakMap(),SEEN=new WeakSet();
   // Las posiciones se promedian ~6 s y no se mueven a la fuerza dentro de la cancha: lo que queda afuera se dibuja afuera.
   // Si el recorrido no cabe en la cancha (free: una vuelta a la manzana, o se eligió una cancha más chica) se muestra completo, a escala y con el norte arriba.
-  function data(p){const P=p.pitch,k=[P.L,P.W,P.x0,P.y0,P.ang,p.mir,p.ht,p.dist,P.free].join(),m=MEM.get(p);if(m&&m.k==k)return m;
+  function data(p){const P=p.pitch,k=[P.L,P.W,P.x0,P.y0,P.ang,p.mir,p.ht,p.dist,P.free,p.fx].join(),m=MEM.get(p);if(m&&m.k==k)return m;
     const r=p.raw,t=r.t,n=t.length,t0=t[0],end=t[n-1]-t0,N=Math.floor(end/2)+1,nan=()=>new Float32Array(N).fill(NaN),mins=new Float64Array(Math.max(1,Math.ceil(end/60))),gp=gapOf(1/(p.hz||1)),hw=Math.max(1,Math.round((p.hz||1)*3)),st=Math.max(1,p.st||1);
     const pos=(fx,fy)=>{const X=nan(),Y=nan();for(let i=0;i<n;i+=st){let x=0,y=0,c=0;for(let j=Math.max(0,i-hw);j<=Math.min(n-1,i+hw);j++)if(Math.abs(t[j]-t[i])<=Math.min(8,gp)){x+=fx(j);y+=fy(j);c++}const b=Math.min(N-1,Math.floor((t[i]-t0)/2));X[b]=x/c;Y[b]=y/c}return[X,Y]};
     for(let i=1;i<n;i++){const d=t[i]-t[i-1];if(d<=gp)mins[Math.min(mins.length-1,Math.floor((t[i]-t0)/60))]+=p.S[i]*Math.min(5,d)}
@@ -1889,7 +1927,7 @@ const SX=(()=>{
     if(L<50){const a=Math.min(6,L*.15,W*.3);[0,1].forEach(e=>{const x=e?L:0;g.beginPath();g.arc(x*k,(m-1.5)*k,a*k,-Math.PI/2,e?Math.PI:0,!!e);g.arc(x*k,(m+1.5)*k,a*k,e?Math.PI:0,Math.PI/2,!!e);g.stroke();R(e?L:-.8,m-1.5,.8,3)})}
     else{const f=Math.min(1,L/100),d=16.5*f,h=Math.min(40.3,W*.63),d2=5.5*f,h2=Math.min(18.3,W*.29);[0,1].forEach(e=>{R(e?L-d:0,m-h/2,d,h);R(e?L-d2:0,m-h2/2,d2,h2)})}}
   const RAMP=[[47,107,24],[140,197,38],[182,255,46],[222,255,161],[255,255,255]],ramp=v=>{const x=Math.min(3.999,v*4),i=Math.floor(x);return RAMP[i].map((c,j)=>c+(RAMP[i+1][j]-c)*(x-i))};
-  function scale(g,w,h,k,north){const u=[5,10,20,50,100,200,500,1000,2000,5000].filter(z=>z*k<w*.35).pop()||5,y=h-w*.035;g.fillStyle=g.strokeStyle='#f3f8f0';g.lineWidth=w/220;g.beginPath();g.moveTo(w*.035,y-w*.015);g.lineTo(w*.035,y);g.lineTo(w*.035+u*k,y);g.lineTo(w*.035+u*k,y-w*.015);g.stroke();g.font='600 '+Math.round(w*.038)+'px Inter,sans-serif';g.textBaseline='alphabetic';g.textAlign='left';g.fillText(u<1000?u+' m':u/1000+' km',w*.035,y-w*.03);if(north){g.textAlign='right';g.fillText('Norte ↑',w*.965,w*.06)}}
+  function scale(g,w,h,k,north){const u=[1,2,5,10,20,50,100,200,500,1000,2000,5000].filter(z=>z*k<w*.35).pop()||1,y=h-w*.035;g.fillStyle=g.strokeStyle='#f3f8f0';g.lineWidth=w/220;g.beginPath();g.moveTo(w*.035,y-w*.015);g.lineTo(w*.035,y);g.lineTo(w*.035+u*k,y);g.lineTo(w*.035+u*k,y-w*.015);g.stroke();g.font='600 '+Math.round(w*.038)+'px Inter,sans-serif';g.textBaseline='alphabetic';g.textAlign='left';g.fillText(u<1000?u+' m':u/1000+' km',w*.035,y-w*.03);if(north){g.textAlign='right';g.fillText('Norte ↑',w*.965,w*.06)}}
   function paint(g,w,h,p,md,tm,tx){const q=data(p),v=q.view,k=Math.min(w/v[2],h/v[3]),all=tm>=q.end,n=all?q.X.length:Math.min(q.X.length,Math.floor(tm/2)+1),px=i=>q.X[i]*k,py=i=>q.Y[i]*k,has=i=>q.X[i]===q.X[i];
     // donde faltó señal, el último punto y el primero de vuelta se unen con una línea punteada: es una estimación
     const path=(a,b,s,lw)=>{for(const cut of[false,true]){g.beginPath();g.setLineDash(cut?[lw*.6,lw*2]:[]);let j=-1;for(let i=a;i<b;i++)if(has(i)){if(j>=0&&i-j>q.jn==cut){g.moveTo(px(j),py(j));g.lineTo(px(i),py(i))}else if(!cut&&j<0){g.moveTo(px(i),py(i));g.lineTo(px(i),py(i))}j=i}g.strokeStyle=s;g.lineWidth=lw;g.lineJoin=g.lineCap='round';g.stroke()}g.setLineDash([])},dot=(i,r,c)=>{g.beginPath();g.arc(px(i),py(i),r,0,7);g.fillStyle=c;g.fill();g.strokeStyle='#0a0c0a';g.lineWidth=w/140;g.stroke()};
@@ -1907,19 +1945,19 @@ const SX=(()=>{
     if(q.free&&tx)scale(g,w,h,k,true)}
 
   /* --- paso a paso: todas las lecturas del GPS, de cerca y a la velocidad que se elija --- */
-  const FMEM=new WeakMap(),ZW=[20,40,80,160,400,1000],SPD=[[1,'Tiempo real'],[4,'4 veces'],[10,'10 veces']],TRAIL=30;let zi=1,spd=1,cam=null;
+  const FMEM=new WeakMap(),ZW=[5,10,20,40,80,160,400,1000],SPD=[[1,'Tiempo real'],[4,'4 veces'],[10,'10 veces']],TRAIL=30;let zw=40,spd=1,cam=null,big=false;// zw: metros a lo ancho
   // Suaviza solo 0,3 s a cada lado (con 1 lectura por segundo, nada) para no borrar giros ni zigzags
   function fine(p){const q=data(p),m=FMEM.get(p);if(m&&m.q==q)return m;const r=p.raw,t=r.t,n=t.length,co=M*Math.cos(r.lat[0]*Math.PI/180),fx=q.free?i=>(r.lon[i]-r.lon[0])*co:i=>p.X[i],fy=q.free?i=>(r.lat[0]-r.lat[i])*M:i=>p.pitch.W-p.Y[i],X=new Float32Array(n),Y=new Float32Array(n);
     for(let i=0;i<n;i++){let x=fx(i),y=fy(i),c=1;for(let d=-1;d<2;d+=2)for(let j=i+d;j>=0&&j<n&&Math.abs(t[j]-t[i])<=.35;j+=d){x+=fx(j);y+=fy(j);c++}X[i]=x/c;Y[i]=y/c}
-    const o={q,X,Y,t,n,t0:t[0],cut:Math.max(1.5,2.5/(p.hz||1))};FMEM.set(p,o);return o}
+    const o={q,X,Y,E:r.e,t,n,t0:t[0],cut:Math.max(1.5,2.5/(p.hz||1))};FMEM.set(p,o);return o}
   // última lectura en el segundo s, y la posición del punto entre esa lectura y la siguiente
-  function at(f,s){const z=s+f.t0+1e-6;let a=0,b=f.n-1;while(a<b){const c=(a+b+1)>>1;f.t[c]<=z?a=c:b=c-1}const e=a<f.n-1?f.t[a+1]-f.t[a]:0,u=e?Math.min(1,(z-f.t[a])/e):0;return{i:a,x:f.X[a]+(e?(f.X[a+1]-f.X[a])*u:0),y:f.Y[a]+(e?(f.Y[a+1]-f.Y[a])*u:0),lost:e>f.cut}}
-  function paintD(g,w,h,p,s){const f=fine(p),q=f.q,o=at(f,s),vw=ZW[zi],vh=vw*h/w,k=w/vw,mx=vw*.22,my=vh*.22;
-    if(!cam||cam.p!=p)cam={p,x:o.x,y:o.y};cam.x=Math.max(o.x-mx,Math.min(o.x+mx,cam.x));cam.y=Math.max(o.y-my,Math.min(o.y+my,cam.y));
-    const x0=cam.x-vw/2,y0=cam.y-vh/2,sx=i=>f.X[i]*k,sy=i=>f.Y[i]*k,gs=vw<=40?5:vw<=80?10:vw<=160?20:vw<=400?50:100;
+  function at(f,s){const z=s+f.t0+1e-6;let a=0,b=f.n-1;while(a<b){const c=(a+b+1)>>1;f.t[c]<=z?a=c:b=c-1}const e=a<f.n-1?f.t[a+1]-f.t[a]:0,u=e?Math.min(1,(z-f.t[a])/e):0;return{i:a,x:f.X[a]+(e?(f.X[a+1]-f.X[a])*u:0),y:f.Y[a]+(e?(f.Y[a+1]-f.Y[a])*u:0),lost:e>f.cut||!!(f.E&&f.E[a])}}
+  function paintD(g,w,h,p,s){const f=fine(p),q=f.q,o=at(f,s),vw=zw,vh=vw*h/w,k=w/vw,mx=vw*.22,my=vh*.22;
+    if(!cam||cam.p!=p)cam={p,x:o.x,y:o.y};if(!cam.hold){cam.x=Math.max(o.x-mx,Math.min(o.x+mx,cam.x));cam.y=Math.max(o.y-my,Math.min(o.y+my,cam.y))}
+    const x0=cam.x-vw/2,y0=cam.y-vh/2,sx=i=>f.X[i]*k,sy=i=>f.Y[i]*k,gs=vw<=10?1:vw<=40?5:vw<=80?10:vw<=160?20:vw<=400?50:100;
     // línea entre dos lecturas; punteada donde faltó señal, porque ahí no se sabe por dónde fue
-    const line=(a,b,c,lw,end)=>{for(const cut of[false,true]){g.beginPath();g.setLineDash(cut?[lw,lw*2.2]:[]);let pi=-1;for(let i=a;i<=b;i++){if(i>a&&i<b&&(f.X[i]-f.X[pi])**2+(f.Y[i]-f.Y[pi])**2<(vw/500)**2&&f.t[i+1]-f.t[i]<=f.cut&&f.t[i]-f.t[i-1]<=f.cut)continue;
-      if(pi>=0){const gap=f.t[i]-f.t[i-1]>f.cut;if(gap==cut&&(Math.max(f.X[i],f.X[pi])>x0&&Math.min(f.X[i],f.X[pi])<x0+vw&&Math.max(f.Y[i],f.Y[pi])>y0&&Math.min(f.Y[i],f.Y[pi])<y0+vh)){g.moveTo(sx(pi),sy(pi));g.lineTo(sx(i),sy(i))}}pi=i}
+    const line=(a,b,c,lw,end)=>{for(const cut of[false,true]){g.beginPath();g.setLineDash(cut?[lw,lw*2.2]:[]);let pi=-1;for(let i=a;i<=b;i++){if(i>a&&i<b&&(f.X[i]-f.X[pi])**2+(f.Y[i]-f.Y[pi])**2<(vw/500)**2&&!(f.E&&(f.E[i]||f.E[i-1]||f.E[i+1]))&&f.t[i+1]-f.t[i]<=f.cut&&f.t[i]-f.t[i-1]<=f.cut)continue;
+      if(pi>=0){const gap=f.t[i]-f.t[i-1]>f.cut||!!(f.E&&f.E[i]);if(gap==cut&&(Math.max(f.X[i],f.X[pi])>x0&&Math.min(f.X[i],f.X[pi])<x0+vw&&Math.max(f.Y[i],f.Y[pi])>y0&&Math.min(f.Y[i],f.Y[pi])<y0+vh)){g.moveTo(sx(pi),sy(pi));g.lineTo(sx(i),sy(i))}}pi=i}
       if(end&&o.lost==cut){g.moveTo(sx(pi),sy(pi));g.lineTo(o.x*k,o.y*k)}g.strokeStyle=c;g.lineWidth=lw;g.lineJoin=g.lineCap='round';g.stroke()}g.setLineDash([])};
     g.save();g.fillStyle='#0d170e';g.fillRect(0,0,w,h);g.translate(-x0*k,-y0*k);if(!q.free)lines(g,q.L,q.W,k);
     else{g.beginPath();for(let x=Math.ceil(x0/gs)*gs;x<x0+vw;x+=gs){g.moveTo(x*k,y0*k);g.lineTo(x*k,(y0+vh)*k)}for(let y=Math.ceil(y0/gs)*gs;y<y0+vh;y+=gs){g.moveTo(x0*k,y*k);g.lineTo((x0+vw)*k,y*k)}g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=2;g.stroke()}
@@ -1928,19 +1966,27 @@ const SX=(()=>{
     g.beginPath();g.arc(o.x*k,o.y*k,w/45,0,7);g.fillStyle=o.lost?'#ff8a7d':'#b6ff2e';g.fill();g.strokeStyle='#0a0c0a';g.lineWidth=w/140;g.stroke();g.restore();scale(g,w,h,k,q.free);return o}
 
   // cortes de señal: los mismos tramos que se dibujan punteados
-  function sigTxt(p){const f=fine(p),G=[];for(let i=1;i<f.n;i++){const d=f.t[i]-f.t[i-1];if(d>f.cut)G.push(d)}const sm=G.reduce((a,b)=>a+b,0),s=p.raw.sig&&p.raw.sig.s.filter(v=>v>0),z=v=>v<60?Math.round(v)+' s':mmss(v)+' min';
-    return'<b>Señal GPS:</b> '+(!G.length?'sin cortes':G.length==1?'1 corte de '+z(sm):G.length+' cortes, '+z(sm)+' en total (el más largo, '+z(Math.max(...G))+')')+(s&&s.length?'. Satélites en promedio: '+Math.round(s.reduce((a,b)=>a+b,0)/s.length):'')+'.'}
+  function sigTxt(p){const f=fine(p),G=[];for(let i=1;i<f.n;i++){const d=f.t[i]-f.t[i-1];if(d>f.cut)G.push(d)}let es=0;if(f.E)for(let i=1;i<f.n;i++)if(f.E[i]&&f.t[i]-f.t[i-1]<=f.cut)es+=f.t[i]-f.t[i-1];const sm=G.reduce((a,b)=>a+b,0),s=p.raw.sig&&p.raw.sig.s.filter(v=>v>0),z=v=>v<60?Math.round(v)+' s':mmss(v)+' min';
+    return'<b>Señal GPS:</b> '+(!G.length?'sin cortes':G.length==1?'1 corte de '+z(sm):G.length+' cortes, '+z(sm)+' en total (el más largo, '+z(Math.max(...G))+')')+(s&&s.length?'. Satélites en promedio: '+Math.round(s.reduce((a,b)=>a+b,0)/s.length):'')+'.'+(p.src?p.noFix?'<br><b>Sin corregir:</b> esto es exactamente lo que midió el pod.':'<br><b>Corrección automática:</b> '+Math.round((sm+es)/Math.max(1,f.q.end)*100)+' % del tiempo es estimado (línea punteada). La distancia y la velocidad no cambian.':'')}
 
   /* --- repetición minuto a minuto --- */
   const q$=s=>root.querySelector(s);
   function frame(){const c=q$('.cvp'),x=c&&cur();if(!x)return stop();const q=data(x.p);
-    if(mode=='d'){if(T>q.end)T=0;const o=paintD(c.getContext('2d'),c.width,c.height,x.p,T),z=Math.floor(T);q$('.rg').value=z;const h=mmss(T)+(o.lost?'<':'>')+Math.round(x.p.S[o.i]*36);if(h!=lastM){lastM=h;q$('.mnt').innerHTML='<b>'+mmss(T)+'</b> · '+(o.lost?'sin señal, tramo estimado':fmt(x.p.S[o.i]*3.6,1)+' km/h');q$('.rg').setAttribute('aria-valuetext',mmss(T))}return}
+    if(mode=='d'){if(T>q.end)T=0;const o=paintD(c.getContext('2d'),c.width,c.height,x.p,T),z=Math.floor(T);q$('.rg').value=z;const h=mmss(T)+(o.lost?'<':'>')+Math.round(x.p.S[o.i]*36);if(h!=lastM){lastM=h;q$('.mnt').innerHTML='<b>'+mmss(T)+'</b> · '+(o.lost?'tramo estimado':fmt(x.p.S[o.i]*3.6,1)+' km/h');q$('.rg').setAttribute('aria-valuetext',mmss(T))}return}
     const all=T>=q.end,m=Math.min(q.m,Math.max(1,Math.ceil(T/60)));paint(c.getContext('2d'),c.width,c.height,x.p,mode,T,1);
     q$('.rg').value=all?q.m:m;const k=all?0:m;if(k!=lastM){lastM=k;q$(".mnt").innerHTML=k?'<b>Minuto '+k+'</b> · corriste '+fmt(q.mins[k-1])+' metros':'<b>'+(libre(x.S)?'Recorrido':'Partido')+' completo</b> · '+q.m+(q.m==1?' minuto':' minutos')}}
   let lk=null;// a velocidad real dura lo mismo que el partido: la pantalla no se apaga mientras se mira
   function stop(){cancelAnimationFrame(raf);raf=0;const b=q$('.pl'),x=b&&cur();if(x)b.textContent=mode=='d'?(T>0&&T<data(x.p).end?'Seguir':'Reproducir'):T>=data(x.p).end?(libre(x.S)?'Ver el recorrido':'Ver el partido'):'Seguir';if(lk){lk.then(l=>l&&l.release()).catch(()=>{});lk=null}}
-  function run(){const q=data(cur().p);if(T>=q.end)T=0;q$('.pl').textContent='Pausa';const d=mode=='d',secs=Math.min(40,8+q.m);if(d&&'wakeLock'in navigator)lk=navigator.wakeLock.request('screen').catch(()=>null);let a=performance.now();const f=n=>{T+=d?Math.min(1000,Math.max(0,n-a))/1000*spd:Math.min(100,n-a)/1000*q.end/secs;a=n;if(T>=q.end){T=d?q.end:1e9;frame();stop();return}frame();raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
-  function toSec(z){const q=data(cur().p),go=!!raf;stop();T=Math.max(0,Math.min(q.end,z));frame();go&&T<q.end?run():stop()}
+  function run(){if(cam)cam.hold=false;const q=data(cur().p);if(T>=q.end)T=0;q$('.pl').textContent='Pausa';const d=mode=='d',secs=Math.min(40,8+q.m);if(d&&'wakeLock'in navigator)lk=navigator.wakeLock.request('screen').catch(()=>null);let a=performance.now();const f=n=>{T+=d?Math.min(1000,Math.max(0,n-a))/1000*spd:Math.min(100,n-a)/1000*q.end/secs;a=n;if(T>=q.end){T=d?q.end:1e9;frame();stop();return}frame();raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+  function zoomTo(v){if(!v)return;zw=Math.max(ZW[0],Math.min(ZW[ZW.length-1],v));if(cam&&!cam.hold)cam=null;root.querySelectorAll('[data-a=zoom]').forEach(b=>b.disabled=+b.dataset.v<0?zw<=ZW[0]:zw>=ZW[ZW.length-1]);frame()}
+  // pantalla completa dentro de la app (iPhone no deja poner un dibujo a pantalla completa de verdad)
+  function fit(){const c=q$('.dz.big .cvp');if(!c)return;const b=c.parentNode.getBoundingClientRect(),k=900/Math.min(b.width,b.height);c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);frame()}
+  function full(v){const d=q$('.dz');big=v;if(!d)return;d.classList.toggle('big',v);q$('.mx').textContent=v?'Cerrar':'Pantalla completa';[q$('.top'),q$('.nav'),...[...d.parentNode.children].filter(e=>e!=d)].forEach(e=>e.inert=v);cam=null;if(v)fit();else{const c=q$('.cvp');c.width=900;c.height=740;frame()}}
+  // dos dedos acercan o alejan; en pantalla completa, un dedo mueve el dibujo
+  let tch=null;const pts=e=>{const a=[...e.touches],b=e.target.getBoundingClientRect(),m=a.reduce((s,p)=>[s[0]+p.clientX/a.length,s[1]+p.clientY/a.length],[0,0]);return{n:a.length,x:m[0],y:m[1],w:b.width,d:a.length>1?Math.hypot(a[0].clientX-a[1].clientX,a[0].clientY-a[1].clientY):0}};
+  function touch(e){if(mode!='d'||!e.target.classList||!e.target.classList.contains('cvp'))return;const p=pts(e);
+    if(e.type=='touchmove'&&tch&&tch.n==p.n&&(p.n>1||big)){e.preventDefault();if(big&&!raf&&cam){cam.hold=true;cam.x-=(p.x-tch.x)*zw/p.w;cam.y-=(p.y-tch.y)*zw/p.w}zoomTo(p.n>1&&p.d>10&&tch.d>10?zw*tch.d/p.d:zw)}tch=p.n?p:null}
+  function toSec(z){if(cam)cam.hold=false;const q=data(cur().p),go=!!raf;stop();T=Math.max(0,Math.min(q.end,z));frame();go&&T<q.end?run():stop()}
   function toMin(m){const q=data(cur().p);stop();m=Math.max(1,Math.min(q.m,m));T=m*60>=q.end?1e9:m*60;frame();stop()}
 
   /* --- ubicar la cancha real ---
@@ -1995,9 +2041,9 @@ const SX=(()=>{
         '<details><summary>Ver más datos</summary><dl>'+(e?'':'<div><dt>'+(libre(S)?'Minutos':'Minutos jugados')+'</dt><dd>'+q.m+'</dd></div>')+'<div><dt>Metros por minuto</dt><dd>'+fmt(p.mpm)+'</dd><p>Mientras más alto, más intenso fue tu '+(libre(S)?'recorrido':'partido')+'.</p></div>'+(e?'':'<div><dt>Arranques fuertes</dt><dd>'+p.acc+'</dd><p>Veces que aceleraste de golpe.</p></div><div><dt>Frenadas fuertes</dt><dd>'+p.dec+'</dd><p>Veces que frenaste de golpe.</p></div><div><dt>Un pique cuenta desde</dt><dd>'+fmt(p.spr,1)+' km/h</dd></div>')+'</dl><div class="list">'+B('pdf','','down','Guardar informe en PDF')+B('xfer','','phone','Enviar a otro celular','Para verlo también ahí, con el mapa y los datos')+B('list','','list','Ver todos mis partidos')+B('del','','bin',libre(S)?'Borrar este recorrido':'Borrar este partido')+'</div></details>'},
     cancha(){const x=cur();if(!x)return none();const{S,p}=x,q=data(p),fr=q.free,k=known(S)&&!fr,h=q.th.indexOf(Math.max(...q.th)),mn=typed(S)?MODS[S.mod].name.split(' /')[0]:'';if(fr&&!SEEN.has(p)){SEEN.add(p);mode='t'}
       return'<h1>'+(k?['Jugaste más cerca de tu arco','Jugaste más por el medio','Jugaste más cerca del rival'][h]:fr?'Este fue tu recorrido':'Así te moviste')+'</h1><button type="button" class="ty" data-a="chg"><span>'+(libre(S)?'<b>Recorrido libre</b> · a escala':fr?'<b>Completo</b> · a escala':typed(S)?'<b>'+esc(mn)+'</b> · '+Math.round(q.L)+' × '+Math.round(q.W)+' m':'<b>¿En qué cancha fue?</b>')+'</span><u>'+(typed(S)||libre(S)?'Cambiar':'Elegir')+'</u></button>'+
-        '<div class="sg"><button type="button" data-a="mode" data-v="h" aria-pressed="'+(mode=='h')+'">Dónde estuve</button><button type="button" data-a="mode" data-v="t" aria-pressed="'+(mode=='t')+'">Por dónde corrí</button><button type="button" data-a="mode" data-v="d" aria-pressed="'+(mode=='d')+'">Paso a paso</button></div><div class="cvw"><canvas class="cvp" width="900" height="'+(mode=='d'?740:hOf(q,900))+'" role="img" aria-label="'+(fr?'Dibujo a escala con ':'Cancha con ')+(mode=='h'?'las zonas donde más estuviste':mode=='d'?'tu recorrido de cerca, segundo a segundo':'tu recorrido')+'"></canvas>'+(mode=='d'?'<div class="zm"><button type="button" data-a="zoom" data-v="-1" aria-label="Acercar"'+(zi?'':' disabled')+'>+</button><button type="button" data-a="zoom" data-v="1" aria-label="Alejar"'+(zi<ZW.length-1?'':' disabled')+'>–</button></div>':'')+'</div>'+
-        (fr?'':'<div class="dir"><span>'+(k?'Tu arco':'')+'</span><button type="button" data-a="flip">Dar vuelta la cancha</button><span>'+(k?'Atacas →':'')+'</span></div>')+(mode=='d'?'<p class="mnt"></p><input type="range" class="rg" min="0" max="'+Math.floor(q.end)+'" step="1" aria-label="Momento del partido"><div class="rp"><button type="button" data-a="sec" data-v="-5" aria-label="5 segundos atrás">– 5 s</button><button type="button" class="pl" data-a="pl">Reproducir</button><button type="button" data-a="sec" data-v="5" aria-label="5 segundos adelante">+ 5 s</button></div><div class="sg" role="group" aria-label="Velocidad de la repetición">'+SPD.map(v=>'<button type="button" data-a="spd" data-v="'+v[0]+'" aria-pressed="'+(v[0]==spd)+'">'+v[1]+'</button>').join('')+'</div><p class="mut">En blanco, tus últimos '+TRAIL+' segundos. La línea punteada une el último punto antes de perder la señal con el primero al recuperarla: es una estimación y no suma metros en los cortes de más de 10 segundos.'+(est(p)?' Con el GPS del celular los giros cortos pueden no verse.':'')+'</p><p>'+sigTxt(p)+'</p>':
-        '<p class="mnt"></p><input type="range" class="rg" min="1" max="'+q.m+'" step="1" aria-label="Minuto del partido"><div class="rp"><button type="button" data-a="min" data-v="-1" aria-label="Un minuto atrás">– 1 min</button><button type="button" class="pl" data-a="pl">'+(libre(S)?'Ver el recorrido':'Ver el partido')+'</button><button type="button" data-a="min" data-v="1" aria-label="Un minuto adelante">+ 1 min</button></div>')+
+        '<div class="sg"><button type="button" data-a="mode" data-v="h" aria-pressed="'+(mode=='h')+'">Dónde estuve</button><button type="button" data-a="mode" data-v="t" aria-pressed="'+(mode=='t')+'">Por dónde corrí</button><button type="button" data-a="mode" data-v="d" aria-pressed="'+(mode=='d')+'">Paso a paso</button></div><div class="dz"><div class="cvw"><canvas class="cvp" width="900" height="'+(mode=='d'?740:hOf(q,900))+'" role="img" aria-label="'+(fr?'Dibujo a escala con ':'Cancha con ')+(mode=='h'?'las zonas donde más estuviste':mode=='d'?'tu recorrido de cerca, segundo a segundo':'tu recorrido')+'"></canvas>'+(mode=='d'?'<button type="button" data-a="max" class="mx">Pantalla completa</button><div class="zm"><button type="button" data-a="zoom" data-v="-1" aria-label="Acercar"'+(zw>ZW[0]?'':' disabled')+'>+</button><button type="button" data-a="zoom" data-v="1" aria-label="Alejar"'+(zw<ZW[ZW.length-1]?'':' disabled')+'>–</button></div>':'')+'</div>'+
+        (fr?'':'<div class="dir"><span>'+(k?'Tu arco':'')+'</span><button type="button" data-a="flip">Dar vuelta la cancha</button><span>'+(k?'Atacas →':'')+'</span></div>')+(mode=='d'?'<p class="mnt"></p><input type="range" class="rg" min="0" max="'+Math.floor(q.end)+'" step="1" aria-label="Momento del partido"><div class="rp"><button type="button" data-a="sec" data-v="-5" aria-label="5 segundos atrás">– 5 s</button><button type="button" class="pl" data-a="pl">Reproducir</button><button type="button" data-a="sec" data-v="5" aria-label="5 segundos adelante">+ 5 s</button></div></div><div class="sg" role="group" aria-label="Velocidad de la repetición">'+SPD.map(v=>'<button type="button" data-a="spd" data-v="'+v[0]+'" aria-pressed="'+(v[0]==spd)+'">'+v[1]+'</button>').join('')+'</div><p class="mut">Acerca o aleja con dos dedos. En blanco, tus últimos '+TRAIL+' segundos. La línea punteada es una estimación: ahí la señal del GPS se cortó o era muy mala. Los cortes de más de 10 segundos no suman metros.'+(est(p)?' Con el GPS del celular los giros cortos pueden no verse.':'')+'</p><p>'+sigTxt(p)+'</p>'+(p.src?B('orig','','',p.noFix?'Volver al recorrido corregido':'Ver lo que midió el pod'):''):
+        '<p class="mnt"></p><input type="range" class="rg" min="1" max="'+q.m+'" step="1" aria-label="Minuto del partido"><div class="rp"><button type="button" data-a="min" data-v="-1" aria-label="Un minuto atrás">– 1 min</button><button type="button" class="pl" data-a="pl">'+(libre(S)?'Ver el recorrido':'Ver el partido')+'</button><button type="button" data-a="min" data-v="1" aria-label="Un minuto adelante">+ 1 min</button></div></div>')+
         (k?'<div class="th">'+['Cerca de tu arco','En el medio','Cerca del rival'].map((t,i)=>'<div'+(i==h?' class="m"':'')+'>'+t+'<span class="n">'+q.th[i]+' %</span></div>').join('')+'</div>':
           libre(S)?'':fr?'<div class="warn"><p><b>'+(mn?'No cabe en la cancha de '+esc(mn.toLowerCase()):'Es más grande que una cancha')+'.</b> Por eso lo mostramos completo, sin la cancha. Si fue un partido, revisa qué cancha elegiste.</p></div>':
           '<div class="warn"><p><b>Ubicación aproximada.</b> '+(typed(S)?'No marcaste la cancha, así que pusimos tu recorrido al centro.':'Elige fútbol 5, 7 u 11 para dibujar la cancha a su tamaño.')+'</p>'+(typed(S)?B('loc','','pitch','Marcar la cancha'):B('chg','','pitch','Elegir la cancha'))+'</div>')},
@@ -2030,15 +2076,15 @@ const SX=(()=>{
 
   /* --- traer el partido del pod por Bluetooth: mismo protocolo y verificación que la app completa --- */
   async function podGo(mod){const pod=new BlePod(),mid=t=>layer('<p class="mut">Trayendo tu partido desde el pod</p><p class="t">0 %</p><p class="sm" role="status">'+t+'</p>','mid');
-    mid('Elige tu pod en la lista que aparece.');let nw=null;
+    mid('Elige tu pod en la lista que aparece.');let nw=null,offs=0;
     try{await pod.connect();const inf=await pod.info();batSee(inf);const L=(inf.s||[]).slice().reverse();if(!L.length)throw new Error('el pod no tiene partidos guardados.');let s=L[0];
       if(L.length>1){const i=await new Promise(r=>{wait=r;layer('<h1>¿Cuál partido quieres traer?</h1><div class="list">'+L.map((z,j)=>B('podpick',j,'ball',(z.t>1e9?new Date(z.t*1000).toLocaleString('es',{weekday:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}):'Partido '+z.id)+(j?'':' (el último)'),[z.d?Math.max(1,Math.round(z.d/60))+' min':'',z.k?'ya descargado':''].filter(Boolean).join(' · '))).join('')+'</div><div class="end">'+back('podpick')+'</div>')});wait=null;if(!L[i]){close();return show()}s=L[i]}
       mid('Deja el pod cerca del celular.');const buf=await pull(pod,s,(g,n)=>{const e=q$('.t');if(e)e.textContent=Math.floor(g/n*100)+' %'}),d=decodeSession(buf);
       const p=analyze(Object.assign(d,meAsPlayer(),{podHex:d.pod.toString(16).toUpperCase()})),dt=p.start>1e9?new Date(p.start*1000):new Date();
-      nw={name:mod=='LIB'?'Recorrido libre':'Partido',type:mod=='LIB'?'libre':'partido',mod:mod=='LIB'?undefined:mod,date:dt.toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:[p]};attachLive(nw);if(await sessSave(nw))await podOk(pod,s,buf)}
+      nw={name:mod=='LIB'?'Recorrido libre':'Partido',type:mod=='LIB'?'libre':'partido',mod:mod=='LIB'?undefined:mod,date:dt.toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}),imported:true,players:[p]};attachLive(nw);if(await sessSave(nw)){await podOk(pod,s,buf);if(!inf.usb&&fwGE(inf.fw,[1,0,5]))offs=1}}
     catch(e){layer('<h1>No pudimos traer tu partido</h1><p>'+esc(bleErr(e,pod))+'</p><p class="mut">Tu partido sigue guardado en el pod.</p><div class="end">'+G('pod','Intentar de nuevo',mod)+B('file','','down','Subir un archivo')+back()+'</div>')}
     finally{wait=null;pod.disconnect()}
-    if(nw){SESS.unshift(nw);cs=0;go('partido');await place(mod)}}
+    if(nw){SESS.unshift(nw);cs=0;go('partido');await place(mod);if(offs)toast('Partido guardado. El pod se apaga solo.')}}
   let wait=null;
   const noBle=m=>layer('<h1>Este navegador no conecta con el pod</h1><p>Abre ARTyGOL en Chrome, en un celular Android o en un computador. En iPhone el navegador no tiene esta función.</p>'+(m?'<p><b>¿Ya lo trajiste con otro celular?</b> Ahí abre Partido › Ver más datos › Enviar a otro celular. Después toca aquí Subir un archivo.</p>':'')+'<div class="end">'+(m?B('file','','down','Subir un archivo')+B('setsrc','cel','phone','Medir con el celular'):'')+back()+'</div>');
 
@@ -2046,7 +2092,7 @@ const SX=(()=>{
      Al conectarse, el pod cierra la grabación en curso. Desde el firmware 1.0.4, SEGUIR lo deja listo para grabar de nuevo;
      los anteriores no graban otra vez hasta apagarlos y encenderlos, y la app lo dice.
      El porcentaje sale del voltaje (aproximado). Los cortes de 60 y 30 % son prudentes: falta medir cuánto gasta un partido. */
-  const canResume=fw=>{const a=String(fw||'').split('.').map(Number);return a[0]>1||a[0]==1&&(a[1]>0||(a[2]||0)>=4)};
+  const fwGE=(fw,v)=>{const a=String(fw||'').split('.');for(let i=0;i<3;i++){const d=(+a[i]||0)-v[i];if(d)return d>0}return true},canResume=fw=>fwGE(fw,[1,0,4]);
   const batSee=inf=>{const v=+inf.bat;if(!(v>=0&&v<=100))return null;const b={v:Math.round(v),t:Date.now(),usb:inf.usb?1:0};put({bat:b});return b};
   const batTxt=()=>{const b=st().bat;if(!b)return'Revísala antes de jugar';const d=new Date(b.t),hoy=d.toDateString()==new Date().toDateString();
     return(b.usb?'Enchufado':b.v+' %')+' · '+(hoy?'hoy':d.toLocaleDateString('es',{day:'numeric',month:'short'}))+' a las '+d.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})};
@@ -2089,7 +2135,7 @@ const SX=(()=>{
     recmod:v=>{if(v!='LIB')$('#recMod').value=v;$('#recName').value='';$('#recType').value=v=='LIB'?'libre':'partido';['#recRival','#recGF','#recGA'].forEach(i=>$(i).value='');close();$('#recGo').click()},recgo:()=>{$('#recGo').click();recLayer()},recend:()=>$('#recEnd').click(),recdrop:()=>{$('#recDrop').click();show()},dark:()=>$('#recDark').click(),
     filemod:v=>{const f=file,b=SESS[0];file=null;if(!f)return A.close();addSession([f],'',v=='LIB'?{type:'libre',who:'me'}:{type:'partido',mod:v,size:{L:MODS[v].L,W:MODS[v].W},who:'me'});if(SESS[0]===b){close();show();return toast($('#impMsg').textContent)}go('partido');place(v)},
     chg:()=>FIELD('chgmod','¿En qué cancha jugaste?'),chgmod:v=>{const{S}=cur();if(v=='LIB'&&(S.score||S.rival||(S.events||[]).length)&&!confirm('Se quitarán el rival, el resultado y los goles de este partido. ¿Seguir?'))return;place(v)},loc:()=>LOC(1),corner:v=>corner(+v),noloc:()=>{mk=null;close();show()},
-    flip:()=>{const{S}=cur();S.players.forEach(p=>{p.mir=!p.mir;analyze(p)});sessSave(S);show()},mode:v=>{mode=v;const t=T;show();T=t;lastM=-1;frame();stop()},pl:()=>raf?stop():run(),sec:v=>toSec(T+ +v),spd:v=>{spd=+v;root.querySelectorAll('[data-a=spd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))},zoom:v=>{zi=Math.max(0,Math.min(ZW.length-1,zi+ +v));cam=null;root.querySelectorAll('[data-a=zoom]').forEach(b=>b.disabled=+b.dataset.v<0?!zi:zi==ZW.length-1);frame()},min:v=>{const q=data(cur().p);toMin(T>=q.end?(+v>0?1:q.m-1):Math.ceil(T/60)+ +v)},
+    flip:()=>{const{S}=cur();S.players.forEach(p=>{p.mir=!p.mir;analyze(p)});sessSave(S);show()},mode:v=>{mode=v;const t=T;show();T=t;lastM=-1;frame();stop()},pl:()=>raf?stop():run(),sec:v=>toSec(T+ +v),spd:v=>{spd=+v;root.querySelectorAll('[data-a=spd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))},orig:()=>{const{p}=cur(),t=T;p.noFix=!p.noFix;fixP(p);show();T=t;lastM=-1;frame();stop()},zoom:v=>zoomTo(+v<0?ZW.filter(z=>z<zw-.01).pop():ZW.find(z=>z>zw+.01)),max:()=>full(!big),min:v=>{const q=data(cur().p);toMin(T>=q.end?(+v>0?1:q.m-1):Math.ceil(T/60)+ +v)},
     met:v=>{met=+v;pick=-1;show()},pick:v=>{pick=+v;show()},list:LIST,del:()=>{const{S}=cur();if(!confirm('¿Borrar este partido de tu celular? No se puede deshacer.'))return;SESS.splice(SESS.indexOf(S),1);sessDel(S.id);cs=0;show();toast('Partido borrado.')},
     score:SCORE,cnt:v=>{const e=$('#sxC'+v[0]);e.textContent=Math.max(0,Math.min(50,+e.textContent+(v[1]=='+'?1:-1)))},saveScore:()=>{const{S}=cur(),r=$('#sxRv').value.trim();S.rival=r||undefined;S.score=r?[+$('#sxC0').textContent,+$('#sxC1').textContent]:undefined;if(r)S.name='vs '+r;sessSave(S);close();show()},
     share:SHARE,send:()=>{if(shBlob){try{navigator.clipboard.writeText(shText()).catch(()=>{})}catch(e){}sendFile(new File([shBlob],'ARTyGOL_performance.jpg',{type:'image/jpeg'}),shText())}},foto:v=>{fotoFor=v;im.click()},
@@ -2099,10 +2145,11 @@ const SX=(()=>{
     src:W3,setsrc:v=>{put({src:v,ok:1});cfg.welcomed=1;save();close();go('inicio')},big:()=>{put({big:st().big?0:1});show()},plan:PLAN,setplan:v=>{choosePlan(v,null);if(v=='basico'){close();show()}else ui('full')},
     reload:()=>sessLoad(),adv:ADV,file:()=>fi.click(),full:()=>ui('full'),upd:()=>updCheck(true),wipe:()=>$('#wipe').click()};
   root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
+  ['touchstart','touchmove','touchend','touchcancel'].forEach(k=>root.addEventListener(k,touch,{passive:false}));addEventListener('resize',fit);
   root.addEventListener('input',e=>{if(e.target.classList.contains('rg'))(mode=='d'?toSec:toMin)(+e.target.value)});
-  root.addEventListener('keydown',e=>{if(e.key=='Enter'){if(e.target.id=='sxNm')A.w2();if(e.target.id=='sxRv')A.saveScore()}});
+  root.addEventListener('keydown',e=>{if(e.key=='Escape'&&big)full(false);if(e.key=='Enter'){if(e.target.id=='sxNm')A.w2();if(e.target.id=='sxRv')A.saveScore()}});
 
-  function show(){stop();lastM=-1;T=1e9;document.documentElement.style.fontSize=on()&&st().big?'19.5px':'';q$('.body').innerHTML='<section>'+V[tab]()+'</section>';q$('.nav').innerHTML=TABS.map(t=>'<button type="button" data-a="tab" data-v="'+t[0]+'"'+(t[0]==tab?' aria-current="page"':'')+'>'+si(t[2])+t[1]+'</button>').join('');if(q$('.cvp')){frame();stop()}}
+  function show(){stop();if(big)full(false);lastM=-1;T=1e9;document.documentElement.style.fontSize=on()&&st().big?'19.5px':'';q$('.body').innerHTML='<section>'+V[tab]()+'</section>';q$('.nav').innerHTML=TABS.map(t=>'<button type="button" data-a="tab" data-v="'+t[0]+'"'+(t[0]==tab?' aria-current="page"':'')+'>'+si(t[2])+t[1]+'</button>').join('');if(q$('.cvp')){frame();stop()}}
   function go(t){tab=t;pick=-1;if(location.hash.slice(1)!=t)location.hash=t;show();q$('.body').scrollTop=0}
   function ui(v){cfg.ui=v;if(v=='full')cfg.welcomed=1;save();close();stop();document.body.classList.toggle('sx',on());document.documentElement.style.fontSize='';location.hash='inicio';tab='inicio';brand();gate();navUI();scrollTo(0,0)}
   // lo llama render() de la app completa cada vez que algo cambia (cargar sesiones, terminar una grabación, cambiar de pestaña)
@@ -2138,7 +2185,7 @@ fillCfg();brand();gate();navUI();sessLoad();SX.start();
 if(!SX.on()&&!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.27-4';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.27-5';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
