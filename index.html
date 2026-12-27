@@ -161,6 +161,10 @@ details>.closeD{margin-top:12px}
 #sx dd{margin:0;font:700 1.5rem/1.1 "Barlow Condensed",sans-serif;color:var(--acc)}
 #sx dl p{grid-column:1/-1;font-size:.9375rem;color:var(--m2)}
 #sx .cvp{display:block;width:calc(100% + 36px);margin:0 -18px;background:var(--pitch)}
+#sx .cvw{position:relative}
+#sx .zm{position:absolute;right:-6px;bottom:12px;display:grid;gap:8px}
+#sx .zm button{width:50px;height:50px;border-radius:14px;background:#232b23;font-size:1.75rem;font-weight:600;line-height:1}
+#sx .zm button:disabled{opacity:.4}
 #sx .ty{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;width:100%;margin:-12px 0 -8px;text-align:left;color:var(--m2)}
 #sx .ty b{color:var(--ink)}
 #sx .ty u{color:var(--acc);font-weight:600;text-underline-offset:4px}
@@ -1876,6 +1880,7 @@ const SX=(()=>{
     if(L<50){const a=Math.min(6,L*.15,W*.3);[0,1].forEach(e=>{const x=e?L:0;g.beginPath();g.arc(x*k,(m-1.5)*k,a*k,-Math.PI/2,e?Math.PI:0,!!e);g.arc(x*k,(m+1.5)*k,a*k,e?Math.PI:0,Math.PI/2,!!e);g.stroke();R(e?L:-.8,m-1.5,.8,3)})}
     else{const f=Math.min(1,L/100),d=16.5*f,h=Math.min(40.3,W*.63),d2=5.5*f,h2=Math.min(18.3,W*.29);[0,1].forEach(e=>{R(e?L-d:0,m-h/2,d,h);R(e?L-d2:0,m-h2/2,d2,h2)})}}
   const RAMP=[[47,107,24],[140,197,38],[182,255,46],[222,255,161],[255,255,255]],ramp=v=>{const x=Math.min(3.999,v*4),i=Math.floor(x);return RAMP[i].map((c,j)=>c+(RAMP[i+1][j]-c)*(x-i))};
+  function scale(g,w,h,k,north){const u=[5,10,20,50,100,200,500,1000,2000,5000].filter(z=>z*k<w*.35).pop()||5,y=h-w*.035;g.fillStyle=g.strokeStyle='#f3f8f0';g.lineWidth=w/220;g.beginPath();g.moveTo(w*.035,y-w*.015);g.lineTo(w*.035,y);g.lineTo(w*.035+u*k,y);g.lineTo(w*.035+u*k,y-w*.015);g.stroke();g.font='600 '+Math.round(w*.038)+'px Inter,sans-serif';g.textBaseline='alphabetic';g.textAlign='left';g.fillText(u<1000?u+' m':u/1000+' km',w*.035,y-w*.03);if(north){g.textAlign='right';g.fillText('Norte ↑',w*.965,w*.06)}}
   function paint(g,w,h,p,md,tm,tx){const q=data(p),v=q.view,k=Math.min(w/v[2],h/v[3]),all=tm>=q.end,n=all?q.X.length:Math.min(q.X.length,Math.floor(tm/2)+1),px=i=>q.X[i]*k,py=i=>q.Y[i]*k,has=i=>q.X[i]===q.X[i];
     const path=(a,b,s,lw)=>{g.beginPath();let up=true;for(let i=a;i<b;i++){if(!has(i)){up=true;continue}up?g.moveTo(px(i),py(i)):g.lineTo(px(i),py(i));up=false}g.strokeStyle=s;g.lineWidth=lw;g.lineJoin=g.lineCap='round';g.stroke()},dot=(i,r,c)=>{g.beginPath();g.arc(px(i),py(i),r,0,7);g.fillStyle=c;g.fill();g.strokeStyle='#0a0c0a';g.lineWidth=w/140;g.stroke()};
     g.save();g.beginPath();g.rect(0,0,w,h);g.clip();g.fillStyle='#0d170e';g.fillRect(0,0,w,h);g.translate((w-v[2]*k)/2-v[0]*k,(h-v[3]*k)/2-v[1]*k);if(!q.free)lines(g,q.L,q.W,k);
@@ -1888,14 +1893,39 @@ const SX=(()=>{
     if(!all){path(Math.max(0,n-31),n,'#fff',w/150);if(b>=n-2&&has(b))dot(b,w/42,'#b6ff2e')}else if(q.free&&md=='t'){dot(b,w/50,'#0a0c0a');g.strokeStyle='#fff';g.lineWidth=w/220;g.stroke();dot(a,w/70,'#fff')}
     g.restore();
     // recorrido fuera de una cancha: barra de escala y norte
-    if(q.free&&tx){const u=[10,20,50,100,200,500,1000,2000,5000].filter(z=>z*k<w*.35).pop()||10,y=h-w*.035;g.fillStyle=g.strokeStyle='#f3f8f0';g.lineWidth=w/220;g.beginPath();g.moveTo(w*.035,y-w*.015);g.lineTo(w*.035,y);g.lineTo(w*.035+u*k,y);g.lineTo(w*.035+u*k,y-w*.015);g.stroke();g.font='600 '+Math.round(w*.038)+'px Inter,sans-serif';g.textBaseline='alphabetic';g.textAlign='left';g.fillText(u<1000?u+' m':u/1000+' km',w*.035,y-w*.03);g.textAlign='right';g.fillText('Norte ↑',w*.965,w*.06)}}
+    if(q.free&&tx)scale(g,w,h,k,true)}
+
+  /* --- paso a paso: todas las lecturas del GPS, de cerca y a la velocidad que se elija --- */
+  const FMEM=new WeakMap(),ZW=[20,40,80,160,400,1000],SPD=[[1,'Tiempo real'],[4,'4 veces'],[10,'10 veces']],TRAIL=30;let zi=1,spd=1,cam=null;
+  // Suaviza solo 0,3 s a cada lado (con 1 lectura por segundo, nada) para no borrar giros ni zigzags
+  function fine(p){const q=data(p),m=FMEM.get(p);if(m&&m.q==q)return m;const r=p.raw,t=r.t,n=t.length,co=M*Math.cos(r.lat[0]*Math.PI/180),fx=q.free?i=>(r.lon[i]-r.lon[0])*co:i=>p.X[i],fy=q.free?i=>(r.lat[0]-r.lat[i])*M:i=>p.pitch.W-p.Y[i],X=new Float32Array(n),Y=new Float32Array(n);
+    for(let i=0;i<n;i++){let x=fx(i),y=fy(i),c=1;for(let d=-1;d<2;d+=2)for(let j=i+d;j>=0&&j<n&&Math.abs(t[j]-t[i])<=.35;j+=d){x+=fx(j);y+=fy(j);c++}X[i]=x/c;Y[i]=y/c}
+    const o={q,X,Y,t,n,t0:t[0],cut:Math.max(1.5,2.5/(p.hz||1))};FMEM.set(p,o);return o}
+  // última lectura en el segundo s, y la posición del punto entre esa lectura y la siguiente
+  function at(f,s){const z=s+f.t0+1e-6;let a=0,b=f.n-1;while(a<b){const c=(a+b+1)>>1;f.t[c]<=z?a=c:b=c-1}const e=a<f.n-1?f.t[a+1]-f.t[a]:0,u=e?Math.min(1,(z-f.t[a])/e):0;return{i:a,x:f.X[a]+(e?(f.X[a+1]-f.X[a])*u:0),y:f.Y[a]+(e?(f.Y[a+1]-f.Y[a])*u:0),lost:e>f.cut}}
+  function paintD(g,w,h,p,s){const f=fine(p),q=f.q,o=at(f,s),vw=ZW[zi],vh=vw*h/w,k=w/vw,mx=vw*.22,my=vh*.22;
+    if(!cam||cam.p!=p)cam={p,x:o.x,y:o.y};cam.x=Math.max(o.x-mx,Math.min(o.x+mx,cam.x));cam.y=Math.max(o.y-my,Math.min(o.y+my,cam.y));
+    const x0=cam.x-vw/2,y0=cam.y-vh/2,sx=i=>f.X[i]*k,sy=i=>f.Y[i]*k,gs=vw<=40?5:vw<=80?10:vw<=160?20:vw<=400?50:100;
+    // línea entre dos lecturas; punteada donde faltó señal, porque ahí no se sabe por dónde fue
+    const line=(a,b,c,lw,end)=>{for(const cut of[false,true]){g.beginPath();g.setLineDash(cut?[lw,lw*2.2]:[]);let pi=-1;for(let i=a;i<=b;i++){if(i>a&&i<b&&(f.X[i]-f.X[pi])**2+(f.Y[i]-f.Y[pi])**2<(vw/500)**2&&f.t[i+1]-f.t[i]<=f.cut&&f.t[i]-f.t[i-1]<=f.cut)continue;
+      if(pi>=0){const gap=f.t[i]-f.t[i-1]>f.cut;if(gap==cut&&(Math.max(f.X[i],f.X[pi])>x0&&Math.min(f.X[i],f.X[pi])<x0+vw&&Math.max(f.Y[i],f.Y[pi])>y0&&Math.min(f.Y[i],f.Y[pi])<y0+vh)){g.moveTo(sx(pi),sy(pi));g.lineTo(sx(i),sy(i))}}pi=i}
+      if(end&&o.lost==cut){g.moveTo(sx(pi),sy(pi));g.lineTo(o.x*k,o.y*k)}g.strokeStyle=c;g.lineWidth=lw;g.lineJoin=g.lineCap='round';g.stroke()}g.setLineDash([])};
+    g.save();g.fillStyle='#0d170e';g.fillRect(0,0,w,h);g.translate(-x0*k,-y0*k);if(!q.free)lines(g,q.L,q.W,k);
+    else{g.beginPath();for(let x=Math.ceil(x0/gs)*gs;x<x0+vw;x+=gs){g.moveTo(x*k,y0*k);g.lineTo(x*k,(y0+vh)*k)}for(let y=Math.ceil(y0/gs)*gs;y<y0+vh;y+=gs){g.moveTo(x0*k,y*k);g.lineTo((x0+vw)*k,y*k)}g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=2;g.stroke()}
+    const near=q.free?900:60;// en una cancha, solo el minuto de antes y el de después: el partido entero taparía todo
+    line(at(f,Math.max(0,s-near)).i,at(f,s+near).i,'#3c5a2c',w/260);line(at(f,Math.max(0,s-TRAIL)).i,o.i,'#fff',w/110,true);
+    g.beginPath();g.arc(o.x*k,o.y*k,w/45,0,7);g.fillStyle=o.lost?'#ff8a7d':'#b6ff2e';g.fill();g.strokeStyle='#0a0c0a';g.lineWidth=w/140;g.stroke();g.restore();scale(g,w,h,k,q.free);return o}
 
   /* --- repetición minuto a minuto --- */
   const q$=s=>root.querySelector(s);
-  function frame(){const c=q$('.cvp'),x=c&&cur();if(!x)return stop();const q=data(x.p),all=T>=q.end,m=Math.min(q.m,Math.max(1,Math.ceil(T/60)));paint(c.getContext('2d'),c.width,c.height,x.p,mode,T,1);
+  function frame(){const c=q$('.cvp'),x=c&&cur();if(!x)return stop();const q=data(x.p);
+    if(mode=='d'){if(T>q.end)T=0;const o=paintD(c.getContext('2d'),c.width,c.height,x.p,T),z=Math.floor(T);q$('.rg').value=z;const h=mmss(T)+(o.lost?'<':'>')+Math.round(x.p.S[o.i]*36);if(h!=lastM){lastM=h;q$('.mnt').innerHTML='<b>'+mmss(T)+'</b> · '+(o.lost?'sin señal GPS':fmt(x.p.S[o.i]*3.6,1)+' km/h');q$('.rg').setAttribute('aria-valuetext',mmss(T))}return}
+    const all=T>=q.end,m=Math.min(q.m,Math.max(1,Math.ceil(T/60)));paint(c.getContext('2d'),c.width,c.height,x.p,mode,T,1);
     q$('.rg').value=all?q.m:m;const k=all?0:m;if(k!=lastM){lastM=k;q$(".mnt").innerHTML=k?'<b>Minuto '+k+'</b> · corriste '+fmt(q.mins[k-1])+' metros':'<b>Partido completo</b> · '+q.m+(q.m==1?' minuto':' minutos')}}
-  function stop(){cancelAnimationFrame(raf);raf=0;const b=q$('.pl'),x=b&&cur();if(x)b.textContent=T>=data(x.p).end?'Ver el partido':'Seguir'}
-  function run(){const q=data(cur().p);if(T>=q.end)T=0;q$('.pl').textContent='Pausa';const secs=Math.min(40,8+q.m);let a=performance.now();const f=n=>{T+=Math.min(100,n-a)/1000*q.end/secs;a=n;if(T>=q.end){T=1e9;frame();stop();return}frame();raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+  let lk=null;// a velocidad real dura lo mismo que el partido: la pantalla no se apaga mientras se mira
+  function stop(){cancelAnimationFrame(raf);raf=0;const b=q$('.pl'),x=b&&cur();if(x)b.textContent=mode=='d'?(T>0&&T<data(x.p).end?'Seguir':'Reproducir'):T>=data(x.p).end?'Ver el partido':'Seguir';if(lk){lk.then(l=>l&&l.release()).catch(()=>{});lk=null}}
+  function run(){const q=data(cur().p);if(T>=q.end)T=0;q$('.pl').textContent='Pausa';const d=mode=='d',secs=Math.min(40,8+q.m);if(d&&'wakeLock'in navigator)lk=navigator.wakeLock.request('screen').catch(()=>null);let a=performance.now();const f=n=>{T+=d?Math.min(1000,Math.max(0,n-a))/1000*spd:Math.min(100,n-a)/1000*q.end/secs;a=n;if(T>=q.end){T=d?q.end:1e9;frame();stop();return}frame();raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+  function toSec(z){const q=data(cur().p),go=!!raf;stop();T=Math.max(0,Math.min(q.end,z));frame();go&&T<q.end?run():stop()}
   function toMin(m){const q=data(cur().p);stop();m=Math.max(1,Math.min(q.m,m));T=m*60>=q.end?1e9:m*60;frame();stop()}
 
   /* --- ubicar la cancha real ---
@@ -1946,8 +1976,9 @@ const SX=(()=>{
         '<details><summary>Ver más datos</summary><dl>'+(e?'':'<div><dt>Minutos jugados</dt><dd>'+q.m+'</dd></div>')+'<div><dt>Metros por minuto</dt><dd>'+fmt(p.mpm)+'</dd><p>Mientras más alto, más intenso fue tu partido.</p></div>'+(e?'':'<div><dt>Arranques fuertes</dt><dd>'+p.acc+'</dd><p>Veces que aceleraste de golpe.</p></div><div><dt>Frenadas fuertes</dt><dd>'+p.dec+'</dd><p>Veces que frenaste de golpe.</p></div><div><dt>Un pique cuenta desde</dt><dd>'+fmt(p.spr,1)+' km/h</dd></div>')+'</dl><div class="list">'+B('pdf','','down','Guardar informe en PDF')+B('xfer','','phone','Enviar a otro celular','Para verlo también ahí, con el mapa y los datos')+B('list','','list','Ver todos mis partidos')+B('del','','bin','Borrar este partido')+'</div></details>'},
     cancha(){const x=cur();if(!x)return none();const{S,p}=x,q=data(p),fr=q.free,k=known(S)&&!fr,h=q.th.indexOf(Math.max(...q.th)),mn=typed(S)?MODS[S.mod].name.split(' /')[0]:'';if(fr&&!SEEN.has(p)){SEEN.add(p);mode='t'}
       return'<h1>'+(k?['Jugaste más cerca de tu arco','Jugaste más por el medio','Jugaste más cerca del rival'][h]:fr?'Este fue tu recorrido':'Así te moviste')+'</h1><button type="button" class="ty" data-a="chg"><span>'+(fr?'<b>Completo</b> · a escala':typed(S)?'<b>'+esc(mn)+'</b> · '+Math.round(q.L)+' × '+Math.round(q.W)+' m':'<b>¿En qué cancha fue?</b>')+'</span><u>'+(typed(S)?'Cambiar':'Elegir')+'</u></button>'+
-        '<div class="sg"><button type="button" data-a="mode" data-v="h" aria-pressed="'+(mode=='h')+'">Dónde estuve</button><button type="button" data-a="mode" data-v="t" aria-pressed="'+(mode=='t')+'">Por dónde corrí</button></div><canvas class="cvp" width="900" height="'+hOf(q,900)+'" role="img" aria-label="'+(fr?'Dibujo a escala con ':'Cancha con ')+(mode=='h'?'las zonas donde más estuviste':'tu recorrido')+'"></canvas>'+
-        (fr?'':'<div class="dir"><span>'+(k?'Tu arco':'')+'</span><button type="button" data-a="flip">Dar vuelta la cancha</button><span>'+(k?'Atacas →':'')+'</span></div>')+'<p class="mnt"></p><input type="range" class="rg" min="1" max="'+q.m+'" step="1" aria-label="Minuto del partido"><div class="rp"><button type="button" data-a="min" data-v="-1" aria-label="Un minuto atrás">– 1 min</button><button type="button" class="pl" data-a="pl">Ver el partido</button><button type="button" data-a="min" data-v="1" aria-label="Un minuto adelante">+ 1 min</button></div>'+
+        '<div class="sg"><button type="button" data-a="mode" data-v="h" aria-pressed="'+(mode=='h')+'">Dónde estuve</button><button type="button" data-a="mode" data-v="t" aria-pressed="'+(mode=='t')+'">Por dónde corrí</button><button type="button" data-a="mode" data-v="d" aria-pressed="'+(mode=='d')+'">Paso a paso</button></div><div class="cvw"><canvas class="cvp" width="900" height="'+(mode=='d'?740:hOf(q,900))+'" role="img" aria-label="'+(fr?'Dibujo a escala con ':'Cancha con ')+(mode=='h'?'las zonas donde más estuviste':mode=='d'?'tu recorrido de cerca, segundo a segundo':'tu recorrido')+'"></canvas>'+(mode=='d'?'<div class="zm"><button type="button" data-a="zoom" data-v="-1" aria-label="Acercar"'+(zi?'':' disabled')+'>+</button><button type="button" data-a="zoom" data-v="1" aria-label="Alejar"'+(zi<ZW.length-1?'':' disabled')+'>–</button></div>':'')+'</div>'+
+        (fr?'':'<div class="dir"><span>'+(k?'Tu arco':'')+'</span><button type="button" data-a="flip">Dar vuelta la cancha</button><span>'+(k?'Atacas →':'')+'</span></div>')+(mode=='d'?'<p class="mnt"></p><input type="range" class="rg" min="0" max="'+Math.floor(q.end)+'" step="1" aria-label="Momento del partido"><div class="rp"><button type="button" data-a="sec" data-v="-5" aria-label="5 segundos atrás">– 5 s</button><button type="button" class="pl" data-a="pl">Reproducir</button><button type="button" data-a="sec" data-v="5" aria-label="5 segundos adelante">+ 5 s</button></div><div class="sg" role="group" aria-label="Velocidad de la repetición">'+SPD.map(v=>'<button type="button" data-a="spd" data-v="'+v[0]+'" aria-pressed="'+(v[0]==spd)+'">'+v[1]+'</button>').join('')+'</div><p class="mut">En blanco, tus últimos '+TRAIL+' segundos. Una línea punteada es un momento sin señal GPS.'+(est(p)?' Con el GPS del celular los giros cortos pueden no verse.':'')+'</p>':
+        '<p class="mnt"></p><input type="range" class="rg" min="1" max="'+q.m+'" step="1" aria-label="Minuto del partido"><div class="rp"><button type="button" data-a="min" data-v="-1" aria-label="Un minuto atrás">– 1 min</button><button type="button" class="pl" data-a="pl">Ver el partido</button><button type="button" data-a="min" data-v="1" aria-label="Un minuto adelante">+ 1 min</button></div>')+
         (k?'<div class="th">'+['Cerca de tu arco','En el medio','Cerca del rival'].map((t,i)=>'<div'+(i==h?' class="m"':'')+'>'+t+'<span class="n">'+q.th[i]+' %</span></div>').join('')+'</div>':
           fr?'<div class="warn"><p><b>'+(mn?'No cabe en la cancha de '+esc(mn.toLowerCase()):'Es más grande que una cancha')+'.</b> Por eso lo mostramos completo, sin la cancha. Si fue un partido, revisa qué cancha elegiste.</p></div>':
           '<div class="warn"><p><b>Ubicación aproximada.</b> '+(typed(S)?'No marcaste la cancha, así que pusimos tu recorrido al centro.':'Elige fútbol 5, 7 u 11 para dibujar la cancha a su tamaño.')+'</p>'+(typed(S)?B('loc','','pitch','Marcar la cancha'):B('chg','','pitch','Elegir la cancha'))+'</div>')},
@@ -2039,7 +2070,7 @@ const SX=(()=>{
     recmod:v=>{$('#recMod').value=v;$('#recName').value='';$('#recType').value='partido';['#recRival','#recGF','#recGA'].forEach(i=>$(i).value='');close();$('#recGo').click()},recgo:()=>{$('#recGo').click();recLayer()},recend:()=>$('#recEnd').click(),recdrop:()=>{$('#recDrop').click();show()},dark:()=>$('#recDark').click(),
     filemod:v=>{const f=file,b=SESS[0];file=null;if(!f)return A.close();addSession([f],'',{type:'partido',mod:v,size:{L:MODS[v].L,W:MODS[v].W},who:'me'});if(SESS[0]===b){close();show();return toast($('#impMsg').textContent)}go('partido');place(v)},
     chg:()=>FIELD('chgmod','¿En qué cancha jugaste?'),chgmod:v=>place(v),loc:()=>LOC(1),corner:v=>corner(+v),noloc:()=>{mk=null;close();show()},
-    flip:()=>{const{S}=cur();S.players.forEach(p=>{p.mir=!p.mir;analyze(p)});sessSave(S);show()},mode:v=>{mode=v;const t=T;show();T=t;lastM=-1;frame();stop()},pl:()=>raf?stop():run(),min:v=>{const q=data(cur().p);toMin(T>=q.end?(+v>0?1:q.m-1):Math.ceil(T/60)+ +v)},
+    flip:()=>{const{S}=cur();S.players.forEach(p=>{p.mir=!p.mir;analyze(p)});sessSave(S);show()},mode:v=>{mode=v;const t=T;show();T=t;lastM=-1;frame();stop()},pl:()=>raf?stop():run(),sec:v=>toSec(T+ +v),spd:v=>{spd=+v;root.querySelectorAll('[data-a=spd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))},zoom:v=>{zi=Math.max(0,Math.min(ZW.length-1,zi+ +v));cam=null;root.querySelectorAll('[data-a=zoom]').forEach(b=>b.disabled=+b.dataset.v<0?!zi:zi==ZW.length-1);frame()},min:v=>{const q=data(cur().p);toMin(T>=q.end?(+v>0?1:q.m-1):Math.ceil(T/60)+ +v)},
     met:v=>{met=+v;pick=-1;show()},pick:v=>{pick=+v;show()},list:LIST,del:()=>{const{S}=cur();if(!confirm('¿Borrar este partido de tu celular? No se puede deshacer.'))return;SESS.splice(SESS.indexOf(S),1);sessDel(S.id);cs=0;show();toast('Partido borrado.')},
     score:SCORE,cnt:v=>{const e=$('#sxC'+v[0]);e.textContent=Math.max(0,Math.min(50,+e.textContent+(v[1]=='+'?1:-1)))},saveScore:()=>{const{S}=cur(),r=$('#sxRv').value.trim();S.rival=r||undefined;S.score=r?[+$('#sxC0').textContent,+$('#sxC1').textContent]:undefined;if(r)S.name='vs '+r;sessSave(S);close();show()},
     share:SHARE,send:()=>{if(shBlob){try{navigator.clipboard.writeText(shText()).catch(()=>{})}catch(e){}sendFile(new File([shBlob],'ARTyGOL_performance.jpg',{type:'image/jpeg'}),shText())}},foto:v=>{fotoFor=v;im.click()},
@@ -2049,7 +2080,7 @@ const SX=(()=>{
     src:W3,setsrc:v=>{put({src:v,ok:1});cfg.welcomed=1;save();close();go('inicio')},big:()=>{put({big:st().big?0:1});show()},plan:PLAN,setplan:v=>{choosePlan(v,null);if(v=='basico'){close();show()}else ui('full')},
     reload:()=>sessLoad(),adv:ADV,file:()=>fi.click(),full:()=>ui('full'),upd:()=>updCheck(true),wipe:()=>$('#wipe').click()};
   root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
-  root.addEventListener('input',e=>{if(e.target.classList.contains('rg'))toMin(+e.target.value)});
+  root.addEventListener('input',e=>{if(e.target.classList.contains('rg'))(mode=='d'?toSec:toMin)(+e.target.value)});
   root.addEventListener('keydown',e=>{if(e.key=='Enter'){if(e.target.id=='sxNm')A.w2();if(e.target.id=='sxRv')A.saveScore()}});
 
   function show(){stop();lastM=-1;T=1e9;document.documentElement.style.fontSize=on()&&st().big?'19.5px':'';q$('.body').innerHTML='<section>'+V[tab]()+'</section>';q$('.nav').innerHTML=TABS.map(t=>'<button type="button" data-a="tab" data-v="'+t[0]+'"'+(t[0]==tab?' aria-current="page"':'')+'>'+si(t[2])+t[1]+'</button>').join('');if(q$('.cvp')){frame();stop()}}
@@ -2088,7 +2119,7 @@ fillCfg();brand();gate();navUI();sessLoad();SX.start();
 if(!SX.on()&&!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.25-3';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.27-1';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
