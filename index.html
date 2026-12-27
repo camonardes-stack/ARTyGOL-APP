@@ -970,9 +970,10 @@ function sessPack(S){const o=sessData(S);o.players=o.players.map((p,i)=>Object.a
 function sessUnpack(txt){let f;try{f=JSON.parse(txt)}catch(e){throw new Error('el archivo llegó incompleto. Pide que te lo envíen de nuevo.')}
   if(!f||f.v!==1)throw new Error('se creó con una versión más nueva de la app. Actualiza la app y prueba otra vez.');
   const s=f.s||{},T=(v,n=60)=>v==null||v===''?undefined:String(v).replace(/[<>"]/g,'').slice(0,n),N=v=>typeof v=='number'&&isFinite(v)?v:undefined,bad=()=>{throw new Error('le faltan datos.')};
+  const Sg=g=>{const K=['s','h','r','ok'];return g&&K.every(k=>Array.isArray(g[k])&&g[k].length==g.s.length&&g[k].length<=14400&&g[k].every(v=>typeof v=='number'&&isFinite(v)))?Object.fromEntries(K.map(k=>[k,g[k]])):undefined};
   const P=(Array.isArray(s.players)?s.players:[]).map(p=>{const r=p&&p.raw||{},q=p&&p.pitch||{},n=Array.isArray(r.t)?r.t.length:0,A=k=>{if(!Array.isArray(r[k])||r[k].length!=n||!r[k].every(v=>typeof v=='number'))bad();return Float64Array.from(r[k])};
     if(n<50||['lat0','lon0','ang','x0','y0','L','W'].some(k=>N(q[k])==null))bad();
-    return{me:p.me===true||undefined,name:T(p.name)||'Jugador',num:N(p.num)||0,pos:T(p.pos)||'Jugador',start:N(p.start)||0,mir:!!p.mir,ht:N(p.ht),spr0:N(p.spr),raw:{t:A('t'),lat:A('lat'),lon:A('lon'),spd:A('spd'),dev:!!r.dev,cl:N(r.cl)},
+    return{me:p.me===true||undefined,name:T(p.name)||'Jugador',num:N(p.num)||0,pos:T(p.pos)||'Jugador',start:N(p.start)||0,mir:!!p.mir,ht:N(p.ht),spr0:N(p.spr),raw:{t:A('t'),lat:A('lat'),lon:A('lon'),spd:A('spd'),dev:!!r.dev,cl:N(r.cl),sig:Sg(r.sig)},
       pitch:{lat0:q.lat0,lon0:q.lon0,ang:q.ang,x0:q.x0,y0:q.y0,L:q.L,W:q.W,sized:q.sized?true:undefined,mk:q.mk?1:undefined}}});
   if(!P.length)bad();
   const id=T(s.id,40);
@@ -1207,11 +1208,12 @@ function encodeSession(raw,pod,start){
 function decodeSession(u8){
   const v=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
   if(u8.length<HDR||String.fromCharCode(u8[0],u8[1],u8[2],u8[3])!='ARTY')throw new Error('no es un archivo ARTyGOL.');
-  const rs=v.getUint16(6,true)||REC,n=Math.floor((u8.length-HDR)/rs),t=[],lat=[],lon=[],spd=[],imu=[];
-  for(let i=0;i<n;i++){const o=HDR+i*rs;if(!(v.getUint16(o+18,true)&1))continue;
+  const rs=v.getUint16(6,true)||REC,n=Math.floor((u8.length-HDR)/rs),t=[],lat=[],lon=[],spd=[],imu=[],ns=n&&rs>=20?Math.min(14400,Math.floor(v.getUint32(HDR+(n-1)*rs,true)/1000)+1):0,sig={s:Array(ns).fill(0),h:Array(ns).fill(0),r:Array(ns).fill(0),ok:Array(ns).fill(0)};
+  // sig: por cada segundo, satélites (mínimo), HDOP × 10 (máximo), registros recibidos y registros con posición. Distingue falta de señal de registros perdidos
+  for(let i=0;i<n;i++){const o=HDR+i*rs,ok=v.getUint16(o+18,true)&1,z=Math.floor(v.getUint32(o,true)/1000);if(z<ns){const c=v.getUint8(o+16);sig.s[z]=sig.r[z]?Math.min(sig.s[z],c):c;sig.h[z]=Math.max(sig.h[z],v.getUint8(o+17));sig.r[z]++;if(ok)sig.ok[z]++}if(!ok)continue;
     t.push(v.getUint32(o,true)/1000);lat.push(v.getInt32(o+4,true)/1e7);lon.push(v.getInt32(o+8,true)/1e7);spd.push(v.getUint16(o+12,true)/100);imu.push(v.getUint16(o+14,true))}
   if(t.length<50)throw new Error('tiene muy pocas lecturas válidas ('+t.length+').');
-  const raw={t:Float64Array.from(t),lat:Float64Array.from(lat),lon:Float64Array.from(lon),spd:Float64Array.from(spd)};
+  const raw={t:Float64Array.from(t),lat:Float64Array.from(lat),lon:Float64Array.from(lon),spd:Float64Array.from(spd),sig};
   return{raw,pitch:fitPitch(raw),pod:v.getUint32(12,true),start:v.getUint32(8,true),imu};
 }
 // Pod real por Web Bluetooth
@@ -1871,7 +1873,7 @@ const SX=(()=>{
     for(let i=0;i<N;i++)if(X[i]===X[i]){c++;const o=Math.max(-X[i],X[i]-P.L,-Y[i],Y[i]-P.W);if(o>6)far++;else{ins++;th[Math.max(0,Math.min(2,Math.floor(X[i]/P.L*3)))]++}}
     const free=P.sized||P.mk?far>c*.25:pc(X,.97)-pc(X,.03)>130||pc(Y,.97)-pc(Y,.03)>100,mg=P.L*.05;let view=[-mg,-mg,P.L+2*mg,P.W+2*mg],box=[0,0,P.L,P.W];
     if(free){const co=M*Math.cos(r.lat[0]*Math.PI/180);[X,Y]=pos(i=>(r.lon[i]-r.lon[0])*co,i=>(r.lat[0]-r.lat[i])*M);const x0=pc(X,.005),y0=pc(Y,.005),w=Math.max(20,pc(X,.995)-x0),h=Math.max(20,pc(Y,.995)-y0),g=Math.max(w,h)*.12,vw=Math.max(w,h*.8)+2*g,vh=Math.max(h,w*.6)+2*g;view=box=[x0+w/2-vw/2,y0+h/2-vh/2,vw,vh]}
-    const o={k,L:P.L,W:P.W,X,Y,end,mins,m:mins.length,free,view,box,th:th.map(v=>Math.round(v/(ins||1)*100)),sp:est(p)?[]:p.sprints.map(q=>[Math.floor((t[q.i0]-t0)/2),Math.floor((t[q.i1]-t0)/2)])};MEM.set(p,o);return o}
+    const o={k,L:P.L,W:P.W,X,Y,jn:Math.max(1,Math.ceil(1.25*Math.max(.6,1/(p.hz||1)))),end,mins,m:mins.length,free,view,box,th:th.map(v=>Math.round(v/(ins||1)*100)),sp:est(p)?[]:p.sprints.map(q=>[Math.floor((t[q.i0]-t0)/2),Math.floor((t[q.i1]-t0)/2)])};MEM.set(p,o);return o}
 
   /* --- cancha --- */
   const hOf=(q,w)=>Math.round(w*(q.view?q.view[3]/q.view[2]:(q.W+.04*q.L)/q.L));
@@ -1882,7 +1884,8 @@ const SX=(()=>{
   const RAMP=[[47,107,24],[140,197,38],[182,255,46],[222,255,161],[255,255,255]],ramp=v=>{const x=Math.min(3.999,v*4),i=Math.floor(x);return RAMP[i].map((c,j)=>c+(RAMP[i+1][j]-c)*(x-i))};
   function scale(g,w,h,k,north){const u=[5,10,20,50,100,200,500,1000,2000,5000].filter(z=>z*k<w*.35).pop()||5,y=h-w*.035;g.fillStyle=g.strokeStyle='#f3f8f0';g.lineWidth=w/220;g.beginPath();g.moveTo(w*.035,y-w*.015);g.lineTo(w*.035,y);g.lineTo(w*.035+u*k,y);g.lineTo(w*.035+u*k,y-w*.015);g.stroke();g.font='600 '+Math.round(w*.038)+'px Inter,sans-serif';g.textBaseline='alphabetic';g.textAlign='left';g.fillText(u<1000?u+' m':u/1000+' km',w*.035,y-w*.03);if(north){g.textAlign='right';g.fillText('Norte ↑',w*.965,w*.06)}}
   function paint(g,w,h,p,md,tm,tx){const q=data(p),v=q.view,k=Math.min(w/v[2],h/v[3]),all=tm>=q.end,n=all?q.X.length:Math.min(q.X.length,Math.floor(tm/2)+1),px=i=>q.X[i]*k,py=i=>q.Y[i]*k,has=i=>q.X[i]===q.X[i];
-    const path=(a,b,s,lw)=>{g.beginPath();let up=true;for(let i=a;i<b;i++){if(!has(i)){up=true;continue}up?g.moveTo(px(i),py(i)):g.lineTo(px(i),py(i));up=false}g.strokeStyle=s;g.lineWidth=lw;g.lineJoin=g.lineCap='round';g.stroke()},dot=(i,r,c)=>{g.beginPath();g.arc(px(i),py(i),r,0,7);g.fillStyle=c;g.fill();g.strokeStyle='#0a0c0a';g.lineWidth=w/140;g.stroke()};
+    // donde faltó señal, el último punto y el primero de vuelta se unen con una línea punteada: es una estimación
+    const path=(a,b,s,lw)=>{for(const cut of[false,true]){g.beginPath();g.setLineDash(cut?[lw*.6,lw*2]:[]);let j=-1;for(let i=a;i<b;i++)if(has(i)){if(j>=0&&i-j>q.jn==cut){g.moveTo(px(j),py(j));g.lineTo(px(i),py(i))}else if(!cut&&j<0){g.moveTo(px(i),py(i));g.lineTo(px(i),py(i))}j=i}g.strokeStyle=s;g.lineWidth=lw;g.lineJoin=g.lineCap='round';g.stroke()}g.setLineDash([])},dot=(i,r,c)=>{g.beginPath();g.arc(px(i),py(i),r,0,7);g.fillStyle=c;g.fill();g.strokeStyle='#0a0c0a';g.lineWidth=w/140;g.stroke()};
     g.save();g.beginPath();g.rect(0,0,w,h);g.clip();g.fillStyle='#0d170e';g.fillRect(0,0,w,h);g.translate((w-v[2]*k)/2-v[0]*k,(h-v[3]*k)/2-v[1]*k);if(!q.free)lines(g,q.L,q.W,k);
     if(md=='h'){const[bx,by,bw,bh]=q.box,c=bw/60,X=60,Y=Math.max(1,Math.ceil(bh/c)),D=new Float32Array(X*Y),K=[];for(let i=0;i<n;i++)if(has(i)){const a=Math.floor((q.X[i]-bx)/c),b=Math.floor((q.Y[i]-by)/c),e=q.free?0:Math.ceil(2/c);if(a>=-e&&b>=-e&&a<X+e&&b<Y+e)D[Math.max(0,Math.min(Y-1,b))*X+Math.max(0,Math.min(X-1,a))]++}
       for(let i=-6;i<=6;i++)K.push(Math.exp(-i*i/(q.free?4:11)));const blur=(A,dx,dy)=>{const O=new Float32Array(X*Y);for(let b=0;b<Y;b++)for(let a=0;a<X;a++){let s=0;for(let i=-6;i<=6;i++){const u=a+i*dx,z=b+i*dy;if(u>=0&&z>=0&&u<X&&z<Y)s+=A[z*X+u]*K[i+6]}O[b*X+a]=s}return O},H=blur(blur(D,1,0),0,1);let mx=0;for(const z of H)mx=Math.max(mx,z);
@@ -1890,7 +1893,8 @@ const SX=(()=>{
       og.putImageData(im,0,0);g.imageSmoothingQuality='high';g.globalCompositeOperation='lighter';g.drawImage(o,bx*k,by*k,X*c*k,Y*c*k);g.globalCompositeOperation='source-over'}
     else{path(0,n,q.free?(all?'#b6ff2e':'rgba(182,255,46,.45)'):'rgba(255,255,255,'+(all?.38:.2)+')',q.free?w/130:w/420);q.sp.forEach(z=>{if(z[0]<n)path(z[0],Math.min(n,z[1]+2),q.free?'#fff':'#b6ff2e',w/95)})}
     let a=0,b=n-1;while(a<b&&!has(a))a++;while(b>a&&!has(b))b--;
-    if(!all){path(Math.max(0,n-31),n,'#fff',w/150);if(b>=n-2&&has(b))dot(b,w/42,'#b6ff2e')}else if(q.free&&md=='t'){dot(b,w/50,'#0a0c0a');g.strokeStyle='#fff';g.lineWidth=w/220;g.stroke();dot(a,w/70,'#fff')}
+    if(!all){path(Math.max(0,n-31),n,'#fff',w/150);let c=n;while(c<q.X.length&&!has(c))c++;
+      if(b>=n-1-q.jn&&has(b))dot(b,w/42,'#b6ff2e');else if(has(b)&&c<q.X.length){const u=Math.min(1,(tm/2-b)/(c-b)),x=(q.X[b]+(q.X[c]-q.X[b])*u)*k,y=(q.Y[b]+(q.Y[c]-q.Y[b])*u)*k;g.setLineDash([w/250,w/75]);g.beginPath();g.moveTo(px(b),py(b));g.lineTo(x,y);g.strokeStyle='#fff';g.lineWidth=w/150;g.stroke();g.setLineDash([]);g.beginPath();g.arc(x,y,w/42,0,7);g.fillStyle='#ff8a7d';g.fill();g.strokeStyle='#0a0c0a';g.lineWidth=w/140;g.stroke()}}else if(q.free&&md=='t'){dot(b,w/50,'#0a0c0a');g.strokeStyle='#fff';g.lineWidth=w/220;g.stroke();dot(a,w/70,'#fff')}
     g.restore();
     // recorrido fuera de una cancha: barra de escala y norte
     if(q.free&&tx)scale(g,w,h,k,true)}
@@ -1916,10 +1920,14 @@ const SX=(()=>{
     line(at(f,Math.max(0,s-near)).i,at(f,s+near).i,'#3c5a2c',w/260);line(at(f,Math.max(0,s-TRAIL)).i,o.i,'#fff',w/110,true);
     g.beginPath();g.arc(o.x*k,o.y*k,w/45,0,7);g.fillStyle=o.lost?'#ff8a7d':'#b6ff2e';g.fill();g.strokeStyle='#0a0c0a';g.lineWidth=w/140;g.stroke();g.restore();scale(g,w,h,k,q.free);return o}
 
+  // cortes de señal: los mismos tramos que se dibujan punteados
+  function sigTxt(p){const f=fine(p),G=[];for(let i=1;i<f.n;i++){const d=f.t[i]-f.t[i-1];if(d>f.cut)G.push(d)}const sm=G.reduce((a,b)=>a+b,0),s=p.raw.sig&&p.raw.sig.s.filter(v=>v>0),z=v=>v<60?Math.round(v)+' s':mmss(v)+' min';
+    return'<b>Señal GPS:</b> '+(!G.length?'sin cortes':G.length==1?'1 corte de '+z(sm):G.length+' cortes, '+z(sm)+' en total (el más largo, '+z(Math.max(...G))+')')+(s&&s.length?'. Satélites en promedio: '+Math.round(s.reduce((a,b)=>a+b,0)/s.length):'')+'.'}
+
   /* --- repetición minuto a minuto --- */
   const q$=s=>root.querySelector(s);
   function frame(){const c=q$('.cvp'),x=c&&cur();if(!x)return stop();const q=data(x.p);
-    if(mode=='d'){if(T>q.end)T=0;const o=paintD(c.getContext('2d'),c.width,c.height,x.p,T),z=Math.floor(T);q$('.rg').value=z;const h=mmss(T)+(o.lost?'<':'>')+Math.round(x.p.S[o.i]*36);if(h!=lastM){lastM=h;q$('.mnt').innerHTML='<b>'+mmss(T)+'</b> · '+(o.lost?'sin señal GPS':fmt(x.p.S[o.i]*3.6,1)+' km/h');q$('.rg').setAttribute('aria-valuetext',mmss(T))}return}
+    if(mode=='d'){if(T>q.end)T=0;const o=paintD(c.getContext('2d'),c.width,c.height,x.p,T),z=Math.floor(T);q$('.rg').value=z;const h=mmss(T)+(o.lost?'<':'>')+Math.round(x.p.S[o.i]*36);if(h!=lastM){lastM=h;q$('.mnt').innerHTML='<b>'+mmss(T)+'</b> · '+(o.lost?'sin señal, tramo estimado':fmt(x.p.S[o.i]*3.6,1)+' km/h');q$('.rg').setAttribute('aria-valuetext',mmss(T))}return}
     const all=T>=q.end,m=Math.min(q.m,Math.max(1,Math.ceil(T/60)));paint(c.getContext('2d'),c.width,c.height,x.p,mode,T,1);
     q$('.rg').value=all?q.m:m;const k=all?0:m;if(k!=lastM){lastM=k;q$(".mnt").innerHTML=k?'<b>Minuto '+k+'</b> · corriste '+fmt(q.mins[k-1])+' metros':'<b>Partido completo</b> · '+q.m+(q.m==1?' minuto':' minutos')}}
   let lk=null;// a velocidad real dura lo mismo que el partido: la pantalla no se apaga mientras se mira
@@ -1977,7 +1985,7 @@ const SX=(()=>{
     cancha(){const x=cur();if(!x)return none();const{S,p}=x,q=data(p),fr=q.free,k=known(S)&&!fr,h=q.th.indexOf(Math.max(...q.th)),mn=typed(S)?MODS[S.mod].name.split(' /')[0]:'';if(fr&&!SEEN.has(p)){SEEN.add(p);mode='t'}
       return'<h1>'+(k?['Jugaste más cerca de tu arco','Jugaste más por el medio','Jugaste más cerca del rival'][h]:fr?'Este fue tu recorrido':'Así te moviste')+'</h1><button type="button" class="ty" data-a="chg"><span>'+(fr?'<b>Completo</b> · a escala':typed(S)?'<b>'+esc(mn)+'</b> · '+Math.round(q.L)+' × '+Math.round(q.W)+' m':'<b>¿En qué cancha fue?</b>')+'</span><u>'+(typed(S)?'Cambiar':'Elegir')+'</u></button>'+
         '<div class="sg"><button type="button" data-a="mode" data-v="h" aria-pressed="'+(mode=='h')+'">Dónde estuve</button><button type="button" data-a="mode" data-v="t" aria-pressed="'+(mode=='t')+'">Por dónde corrí</button><button type="button" data-a="mode" data-v="d" aria-pressed="'+(mode=='d')+'">Paso a paso</button></div><div class="cvw"><canvas class="cvp" width="900" height="'+(mode=='d'?740:hOf(q,900))+'" role="img" aria-label="'+(fr?'Dibujo a escala con ':'Cancha con ')+(mode=='h'?'las zonas donde más estuviste':mode=='d'?'tu recorrido de cerca, segundo a segundo':'tu recorrido')+'"></canvas>'+(mode=='d'?'<div class="zm"><button type="button" data-a="zoom" data-v="-1" aria-label="Acercar"'+(zi?'':' disabled')+'>+</button><button type="button" data-a="zoom" data-v="1" aria-label="Alejar"'+(zi<ZW.length-1?'':' disabled')+'>–</button></div>':'')+'</div>'+
-        (fr?'':'<div class="dir"><span>'+(k?'Tu arco':'')+'</span><button type="button" data-a="flip">Dar vuelta la cancha</button><span>'+(k?'Atacas →':'')+'</span></div>')+(mode=='d'?'<p class="mnt"></p><input type="range" class="rg" min="0" max="'+Math.floor(q.end)+'" step="1" aria-label="Momento del partido"><div class="rp"><button type="button" data-a="sec" data-v="-5" aria-label="5 segundos atrás">– 5 s</button><button type="button" class="pl" data-a="pl">Reproducir</button><button type="button" data-a="sec" data-v="5" aria-label="5 segundos adelante">+ 5 s</button></div><div class="sg" role="group" aria-label="Velocidad de la repetición">'+SPD.map(v=>'<button type="button" data-a="spd" data-v="'+v[0]+'" aria-pressed="'+(v[0]==spd)+'">'+v[1]+'</button>').join('')+'</div><p class="mut">En blanco, tus últimos '+TRAIL+' segundos. Una línea punteada es un momento sin señal GPS.'+(est(p)?' Con el GPS del celular los giros cortos pueden no verse.':'')+'</p>':
+        (fr?'':'<div class="dir"><span>'+(k?'Tu arco':'')+'</span><button type="button" data-a="flip">Dar vuelta la cancha</button><span>'+(k?'Atacas →':'')+'</span></div>')+(mode=='d'?'<p class="mnt"></p><input type="range" class="rg" min="0" max="'+Math.floor(q.end)+'" step="1" aria-label="Momento del partido"><div class="rp"><button type="button" data-a="sec" data-v="-5" aria-label="5 segundos atrás">– 5 s</button><button type="button" class="pl" data-a="pl">Reproducir</button><button type="button" data-a="sec" data-v="5" aria-label="5 segundos adelante">+ 5 s</button></div><div class="sg" role="group" aria-label="Velocidad de la repetición">'+SPD.map(v=>'<button type="button" data-a="spd" data-v="'+v[0]+'" aria-pressed="'+(v[0]==spd)+'">'+v[1]+'</button>').join('')+'</div><p class="mut">En blanco, tus últimos '+TRAIL+' segundos. La línea punteada une el último punto antes de perder la señal con el primero al recuperarla: es una estimación y no suma metros en los cortes de más de 10 segundos.'+(est(p)?' Con el GPS del celular los giros cortos pueden no verse.':'')+'</p><p>'+sigTxt(p)+'</p>':
         '<p class="mnt"></p><input type="range" class="rg" min="1" max="'+q.m+'" step="1" aria-label="Minuto del partido"><div class="rp"><button type="button" data-a="min" data-v="-1" aria-label="Un minuto atrás">– 1 min</button><button type="button" class="pl" data-a="pl">Ver el partido</button><button type="button" data-a="min" data-v="1" aria-label="Un minuto adelante">+ 1 min</button></div>')+
         (k?'<div class="th">'+['Cerca de tu arco','En el medio','Cerca del rival'].map((t,i)=>'<div'+(i==h?' class="m"':'')+'>'+t+'<span class="n">'+q.th[i]+' %</span></div>').join('')+'</div>':
           fr?'<div class="warn"><p><b>'+(mn?'No cabe en la cancha de '+esc(mn.toLowerCase()):'Es más grande que una cancha')+'.</b> Por eso lo mostramos completo, sin la cancha. Si fue un partido, revisa qué cancha elegiste.</p></div>':
@@ -2119,7 +2127,7 @@ fillCfg();brand();gate();navUI();sessLoad();SX.start();
 if(!SX.on()&&!cfg.welcomed&&$('#welcome').showModal)$('#welcome').showModal();
 if('serviceWorker' in navigator&&location.protocol=='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- aviso de versión nueva (la pestaña puede quedar abierta días sin recargarse) ---------- */
-const APPV='2026.12.27-1';$('#appV').textContent=APPV;$('#upd').hidden=true;
+const APPV='2026.12.27-2';$('#appV').textContent=APPV;$('#upd').hidden=true;
 async function updCheck(manual){try{const t=await (await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPV='([^']+)'/);
   const nw=!!(m&&m[1]!=APPV);verDot(nw?'new':'ok');
   if(nw){$('#upd').hidden=false;$('#upd').style.display='flex'}else if(manual)toast('Ya tienes la última versión ('+APPV+').');return nw}catch(e){if(manual)toast('Sin conexión: no se pudo revisar.')}}
