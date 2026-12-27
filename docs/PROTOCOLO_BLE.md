@@ -5,7 +5,7 @@ Este documento lo comparten el firmware del pod y la app. Si algo cambia, se sub
 ## 1. Cómo se graba una sesión en el pod
 
 - El pod graba mientras está encendido en modo partido. Cada sesión es un archivo en la memoria flash (LittleFS), por ejemplo `/s/0003.bin`.
-- Frecuencia: 10 registros por segundo (GNSS MAX-M10S a 10 Hz).
+- Frecuencia: la dice el byte 5 del encabezado. Hasta el firmware 1.0.4, 10 registros por segundo; desde el 1.0.5, 5 por segundo, para que el MAX-M10S pueda usar más constelaciones a la vez.
 - Tamaño: 16 bytes de encabezado + 20 bytes por registro. Un partido de 90 minutos ocupa unos 1,08 MB, así que caben varias sesiones en los 8 MB de flash (descontando el firmware).
 
 ### Encabezado (16 bytes, little-endian)
@@ -13,8 +13,8 @@ Este documento lo comparten el firmware del pod y la app. Si algo cambia, se sub
 | Byte | Tipo | Contenido |
 |---|---|---|
 | 0–3 | ascii | `ARTY` |
-| 4 | u8 | versión del formato = 1 |
-| 5 | u8 | frecuencia en Hz = 10 |
+| 4 | u8 | versión del formato: 1, o 2 desde el firmware 1.0.5. La app lee las dos |
+| 5 | u8 | frecuencia en Hz: 10 (versión 1) o 5 (versión 2) |
 | 6–7 | u16 | tamaño de registro = 20 |
 | 8–11 | u32 | inicio de la sesión (Unix, segundos, hora del GPS) |
 | 12–15 | u32 | id del pod (últimos bytes de la MAC) |
@@ -27,12 +27,16 @@ Este documento lo comparten el firmware del pod y la app. Si algo cambia, se sub
 | 4–7 | i32 | latitud × 10⁷ |
 | 8–11 | i32 | longitud × 10⁷ |
 | 12–13 | u16 | velocidad del GNSS en cm/s (campo gSpeed de UBX-NAV-PVT) |
-| 14–15 | u16 | pico de aceleración dinámica de la IMU en ese 0,1 s, en mg (BMI323, sin gravedad) |
+| 14–15 | u16 | pico de aceleración dinámica de la IMU entre un registro y el siguiente, en mg (BMI323, sin gravedad) |
 | 16 | u8 | satélites usados |
 | 17 | u8 | HDOP × 10 |
-| 18–19 | u16 | flags: bit 0 = fix válido; el resto, reservado (0) |
+| 18–19 | u16 | flags: bit 0 = fix válido. Versión 1: el resto, reservado (0). Versión 2: bits 1–6 = error horizontal estimado por el GPS (hAcc) en pasos de 0,5 m, 63 = 31,5 m o más; bits 7–15 = rumbo en pasos de 360/512 grados, 0 = norte, en sentido horario, útil solo en movimiento |
 
 La app descarta los registros sin fix válido.
+
+### Corrección automática en la app
+
+El pod guarda lo que midió, sin corregir. La app corrige el recorrido al mostrarlo (`fixRaw` en `index.html`): combina la posición con la velocidad, da menos peso a las lecturas con mala señal (HDOP, o hAcc y rumbo en la versión 2) y marca como estimado lo que no calza. Los datos originales son los que se guardan y se envían a otro celular. La distancia y la velocidad salen siempre de la velocidad medida, no del trazo corregido. La precisión que se publique debe medirse contra una referencia, no contra el trazo corregido.
 
 ## 2. Bluetooth (GATT)
 
@@ -64,6 +68,10 @@ La app descarta los registros sin fix válido.
 ### Cómo se recupera un corte
 
 La app lleva la cuenta de cuántos bytes tiene. Si llega un paquete con un offset mayor (se perdió uno) o pasan 3 segundos sin datos, pide `GET <sid> <bytes que tiene>` y sigue. Al final compara el CRC32 y, si no coincide, avisa. Así una descarga cortada nunca deja datos dañados.
+
+### Apagado al terminar (firmware 1.0.5)
+
+Sin USB, el pod se apaga solo 5 segundos después de un `OK` válido, o 1 minuto después si le quedan sesiones pendientes. Un `GET` o una conexión nueva cancela el apagado. La app avisa «El pod se apaga solo» si `fw` es 1.0.5 o posterior y `usb` no es 1.
 
 ### Cuándo borra el pod (firmware 1.0.3)
 
